@@ -19,6 +19,10 @@ for (const [name, actual] of Object.entries({ root, icons })) {
   assert.deepEqual(Object.keys(actual).sort(), expected[name].toSorted());
 }
 
+const defaultIcon = await renderToString(createSSRApp(icons.DrPinFilledIcon));
+assert.match(defaultIcon, /\bwidth="1em"/);
+assert.match(defaultIcon, /\bheight="1em"/);
+
 const html = await renderToString(createSSRApp(() => h(root.DrButton, null, () => 'Package button')));
 
 const serverPrompt = { inheritAttrs: false, async setup() {
@@ -104,20 +108,13 @@ const source = program.getSourceFile(join(consumer, 'contracts.ts'));
 
 assert.ok(source, 'Consumer contracts source must exist.');
 
-const rootImport = source.statements.find((node) => ts.isImportDeclaration(node) && node.moduleSpecifier.text === packageName);
-
-assert.ok(
-  rootImport != null && ts.isStringLiteral(rootImport.moduleSpecifier),
-  'Consumer contracts must import the public package root.',
-);
-
-const rootModule = checker.getSymbolAtLocation(rootImport.moduleSpecifier);
-
-assert.ok(rootModule, 'The installed public root must have a TypeScript module symbol.');
-
-const expectedRootExports = [...new Set([...expected.root, ...expected.types])].sort();
-
-assert.deepEqual(
-  checker.getExportsOfModule(rootModule).map((symbol) => symbol.name).sort(),
-  expectedRootExports,
-);
+for (const [entrypoint, names] of [
+  [packageName, [...new Set([...expected.root, ...expected.types])]],
+  [`${packageName}/icons`, expected.icons],
+]) {
+  const declaration = source.statements.find(node => ts.isImportDeclaration(node) && node.moduleSpecifier.text === entrypoint);
+  assert.ok(declaration && ts.isStringLiteral(declaration.moduleSpecifier), `Consumer contracts must import ${entrypoint}.`);
+  const symbol = checker.getSymbolAtLocation(declaration.moduleSpecifier);
+  assert.ok(symbol, `The installed ${entrypoint} entry must have a TypeScript module symbol.`);
+  assert.deepEqual(checker.getExportsOfModule(symbol).map(item => item.name).sort(), names.toSorted());
+}

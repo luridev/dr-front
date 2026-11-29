@@ -18,7 +18,9 @@ export const publicTypeExports = [
 ];
 
 export const publicIconExports = [
-  'DrArrowLeftIcon', 'DrCheckIcon', 'DrChevronDownIcon', 'DrChevronUpIcon', 'DrCloseIcon', 'DrPlusMinusIcon',
+  'DrArrowLeftIcon', 'DrCheckIcon', 'DrChevronDownIcon', 'DrChevronUpIcon', 'DrCloseIcon',
+  'DrFolderOpenIcon', 'DrPanelLeftIcon', 'DrPinIcon', 'DrPinFilledIcon', 'DrPlusIcon', 'DrPlusMinusIcon',
+  'DrRefreshIcon', 'DrSaveIcon', 'DrSearchIcon', 'DrSettingsIcon',
 ];
 
 export const publicEntrypoints = ['.', './icons', './styles.css'];

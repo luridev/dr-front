@@ -1,4 +1,8 @@
-export const icons = ['arrow-left', 'check', 'chevron-down', 'chevron-up', 'close', 'plus-minus'] as const;
+export const icons = [
+  'arrow-left', 'check', 'chevron-down', 'chevron-up', 'close', 'folder-open', 'panel-left',
+  'pin', 'pin-filled', 'plus', 'plus-minus', 'refresh', 'save', 'search', 'settings',
+] as const;
+
 export const projectRootURL = new URL('../../', import.meta.url);
 export const iconsSourcePath = 'src/assets/icons/system';
 export const iconsOutputPath = 'src/icons/components';

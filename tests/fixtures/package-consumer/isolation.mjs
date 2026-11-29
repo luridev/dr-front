@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
 
@@ -43,6 +44,10 @@ async function buildConsumer(entries) {
       }}).mount('#app');
     `,
   ]));
+  return buildSources(sources);
+}
+
+async function buildSources(sources) {
   const result = await build({
     configFile: false,
     logLevel: 'error',
@@ -108,6 +113,16 @@ for (const [scenario, components] of Object.entries(scenarios)) {
 
   process.stdout.write(`[isolation] ${scenario}: ${minified} bytes, gzip ${gzip} bytes, IMask modules ${maskModules.size}\n`);
 }
+
+const iconChunks = await buildSources(new Map([['\0dr-front-consumer-icon', `
+  import { createApp, h } from 'vue';
+  import { DrSearchIcon } from '@protoapps/dr-front/icons';
+  createApp({ render: () => h(DrSearchIcon, { size: 20 }) }).mount('#app');
+`]]));
+const { icons } = JSON.parse(readFileSync(new URL('./expected-exports.json', import.meta.url), 'utf8'));
+const includedIcons = icons.filter(name => iconChunks.some(chunk => chunk.code.includes(name)));
+assert.deepEqual(includedIcons, ['DrSearchIcon'], 'Only the imported icon should occur in the consumer bundle.');
+process.stdout.write('[isolation] single icon: only DrSearchIcon retained\n');
 
 const chunks = await buildConsumer({
   plain: scenarios.plain,

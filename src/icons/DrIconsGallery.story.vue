@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { DrArrowLeftIcon, DrCheckIcon, DrChevronDownIcon, DrChevronUpIcon, DrCloseIcon, DrPlusMinusIcon } from '@/icons';
-import { DrCheckbox } from '@/index';
+import * as icons from '@/icons';
+import { DrCheckbox, DrIconButton } from '@/index';
 
 defineOptions({ inheritAttrs: false });
 
 const large = ref(false);
 const accent = ref(false);
-const size = computed(() => (large.value ? 40 : 24));
+const sizes = computed(() => large.value ? [16, 20, 24, 40] : [16, 20, 24]);
 </script>
 
 <template>
@@ -15,53 +15,52 @@ const size = computed(() => (large.value ? 40 : 24));
     <div class="GalleryExample__row">
       <DrCheckbox
         v-model="large"
-        label="Large (40 px)"
+        label="Include 40 px"
       />
 
       <DrCheckbox
         v-model="accent"
         label="Accent color"
       />
+
+      <span class="GalleryExample__output">Bottom row uses DrIconButton.</span>
     </div>
 
     <div
       class="DrIconsGallery__grid"
       :class="{ DrIconsGallery__grid_accent: accent }"
     >
-      <figure class="DrIconsGallery__item">
-        <DrArrowLeftIcon :size="size" />
+      <figure
+        v-for="(icon, name) in icons"
+        :key="name"
+        class="DrIconsGallery__item"
+      >
+        <figcaption>{{ name }}</figcaption>
 
-        <figcaption>DrArrowLeftIcon</figcaption>
-      </figure>
+        <div class="DrIconsGallery__sizes">
+          <div
+            v-for="size in sizes"
+            :key="size"
+            class="DrIconsGallery__sample"
+          >
+            <span>{{ size }} px</span>
 
-      <figure class="DrIconsGallery__item">
-        <DrCheckIcon :size="size" />
+            <component
+              :is="icon"
+              :size="size"
+            />
 
-        <figcaption>DrCheckIcon</figcaption>
-      </figure>
-
-      <figure class="DrIconsGallery__item">
-        <DrChevronDownIcon :size="size" />
-
-        <figcaption>DrChevronDownIcon</figcaption>
-      </figure>
-
-      <figure class="DrIconsGallery__item">
-        <DrChevronUpIcon :size="size" />
-
-        <figcaption>DrChevronUpIcon</figcaption>
-      </figure>
-
-      <figure class="DrIconsGallery__item">
-        <DrCloseIcon :size="size" />
-
-        <figcaption>DrCloseIcon</figcaption>
-      </figure>
-
-      <figure class="DrIconsGallery__item">
-        <DrPlusMinusIcon :size="size" />
-
-        <figcaption>DrPlusMinusIcon</figcaption>
+            <DrIconButton
+              class="DrIconsGallery__button"
+              :title="`${name}, ${size} px`"
+            >
+              <component
+                :is="icon"
+                :size="size"
+              />
+            </DrIconButton>
+          </div>
+        </div>
       </figure>
     </div>
   </div>
@@ -70,7 +69,7 @@ const size = computed(() => (large.value ? 40 : 24));
 <style scoped>
   .DrIconsGallery__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
     gap: var(--dr-space-medium);
   }
 
@@ -90,5 +89,30 @@ const size = computed(() => (large.value ? 40 : 24));
     font-size: var(--dr-font-size-small);
     text-align: center;
     overflow-wrap: anywhere;
+  }
+
+  .DrIconsGallery__sizes {
+    display: grid;
+    grid-auto-columns: max-content;
+    grid-auto-flow: column;
+    gap: var(--dr-space-small);
+  }
+
+  .DrIconsGallery__sample {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    place-items: center;
+    gap: var(--dr-space-small);
+  }
+
+  .DrIconsGallery__sample > span {
+    color: var(--dr-color-text-secondary);
+  }
+
+  .DrIconsGallery__button {
+    min-width: 32px;
+    min-height: 32px;
+    padding: var(--dr-space-xsmall);
+    border: 1px solid var(--dr-color-border-primary);
   }
 </style>

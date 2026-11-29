@@ -84,7 +84,15 @@ try {
   await repeated.fill('98765');
   await expect(repeated).toHaveValue('98765');
   await expect(page.locator('#masked-models')).toHaveText('123456|001234567890|CD5678|98765');
-  await page.getByRole('button', { name: 'Feedback', exact: true }).click();
+  const feedback = page.getByRole('button', { name: 'Feedback', exact: true });
+  const icon = feedback.locator('svg.feedback-icon');
+  await expect(icon).toHaveCSS('width', '20px');
+  await expect(icon).toHaveCSS('height', '20px');
+  await expect(icon).toHaveAttribute('aria-hidden', 'true');
+  await expect(icon).toHaveAttribute('focusable', 'false');
+  await feedback.evaluate(button => { button.style.color = 'rgb(37, 91, 118)'; });
+  await expect(icon.locator('path')).toHaveCSS('stroke', 'rgb(37, 91, 118)');
+  await feedback.click();
   await expect(page.getByText('Package consumer notification', { exact: true })).toBeVisible();
   const templateOpener = page.getByRole('button', { name: 'Open package dialog' });
   await templateOpener.press('Enter');

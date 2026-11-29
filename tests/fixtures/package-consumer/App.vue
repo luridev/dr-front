@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DrConfigProvider, DrButton, DrIconButton, DrDialog, DrOutput, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrInputAria, DrLocale, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus } from '@protoapps/dr-front';
-import { DrCloseIcon } from '@protoapps/dr-front/icons';
+import { DrPlusIcon } from '@protoapps/dr-front/icons';
 import { reactive, ref, useTemplateRef } from 'vue';
 
 defineOptions({ inheritAttrs: false });
@@ -65,7 +65,7 @@ function showFeedback() {
   </DrDialog>
   <label>Locale <select v-model="locale"><option>en-US</option><option>ru-RU</option><option>en-GB</option></select></label>
   <DrConfigProvider :translate="translate" :locale="locale">
-    <DrIconButton id="feedback" title="Feedback" focus-ring="inside" @click="showFeedback"><DrCloseIcon /></DrIconButton>
+    <DrIconButton id="feedback" title="Feedback" focus-ring="inside" @click="showFeedback"><DrPlusIcon class="feedback-icon" :size="20" /></DrIconButton>
     <DrInput v-model="text" label="Text" :aria="{ ariaInvalid: true }" />
     <DrInputDate v-model="date" label="Date" :aria="temporalAria" :disabled="controlsState.controls.date.disabled" @update:model-value="updates += 1" />
     <DrInputTime v-model="time" label="Time" state="error" :aria="temporalAria" @update:model-value="updates += 1" />

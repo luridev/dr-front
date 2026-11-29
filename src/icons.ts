@@ -3,4 +3,13 @@ export { default as DrCheckIcon } from '@/icons/components/DrCheckIcon/DrCheckIc
 export { default as DrChevronDownIcon } from '@/icons/components/DrChevronDownIcon/DrChevronDownIcon.generated.vue';
 export { default as DrChevronUpIcon } from '@/icons/components/DrChevronUpIcon/DrChevronUpIcon.generated.vue';
 export { default as DrCloseIcon } from '@/icons/components/DrCloseIcon/DrCloseIcon.generated.vue';
+export { default as DrFolderOpenIcon } from '@/icons/components/DrFolderOpenIcon/DrFolderOpenIcon.generated.vue';
+export { default as DrPanelLeftIcon } from '@/icons/components/DrPanelLeftIcon/DrPanelLeftIcon.generated.vue';
+export { default as DrPinIcon } from '@/icons/components/DrPinIcon/DrPinIcon.generated.vue';
+export { default as DrPinFilledIcon } from '@/icons/components/DrPinFilledIcon/DrPinFilledIcon.generated.vue';
+export { default as DrPlusIcon } from '@/icons/components/DrPlusIcon/DrPlusIcon.generated.vue';
 export { default as DrPlusMinusIcon } from '@/icons/components/DrPlusMinusIcon/DrPlusMinusIcon.generated.vue';
+export { default as DrRefreshIcon } from '@/icons/components/DrRefreshIcon/DrRefreshIcon.generated.vue';
+export { default as DrSaveIcon } from '@/icons/components/DrSaveIcon/DrSaveIcon.generated.vue';
+export { default as DrSearchIcon } from '@/icons/components/DrSearchIcon/DrSearchIcon.generated.vue';
+export { default as DrSettingsIcon } from '@/icons/components/DrSettingsIcon/DrSettingsIcon.generated.vue';
