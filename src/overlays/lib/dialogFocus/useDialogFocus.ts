@@ -18,7 +18,11 @@ export function useDialogFocus(context: DialogFocusSetup) {
     }
 
     if (!active) {
-      trap?.pause();
+      await nextTick();
+
+      if (!context.active.value && trap?.paused === false) {
+        trap.pause();
+      }
 
       return;
     }
@@ -39,21 +43,32 @@ export function useDialogFocus(context: DialogFocusSetup) {
         allowOutsideClick: true,
         preventScroll: true,
         delayInitialFocus: false,
-        initialFocus: () => root.querySelector<HTMLElement>('[data-dr-dialog-initial-focus], [autofocus]') ?? root,
-        fallbackFocus: root,
-        ...(context.returnFocus == null
-          ? {}
-          : {
-              setReturnFocus: () => {
-                const target = context.returnFocus?.();
+        initialFocus: () => {
+          const target = context.initialFocus?.(root);
+          const elementType = document.defaultView?.HTMLElement;
 
-                return target != null && target !== false && isFocusable(target) ? target : false;
-              },
-            }),
+          if (elementType != null && target instanceof elementType && root.contains(target) && isFocusable(target)) {
+            return target;
+          }
+
+          const marked = root.querySelectorAll<HTMLElement>('[data-dr-dialog-initial-focus], [autofocus]');
+
+          return Array.from(marked).find((element) => isFocusable(element)) ?? context.defaultFocus?.() ?? root;
+        },
+        fallbackFocus: root,
+        setReturnFocus(previous) {
+          if (context.returnFocus == null) {
+            return previous;
+          }
+
+          const target = context.returnFocus();
+
+          return target !== false && target.ownerDocument === document && isFocusable(target) ? target : false;
+        },
       });
 
       trap.activate();
-    } else {
+    } else if (trap.paused) {
       trap.unpause();
     }
   }, { flush: 'post', immediate: true });

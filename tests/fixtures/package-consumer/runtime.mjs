@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -20,6 +20,13 @@ for (const [name, actual] of Object.entries({ root, icons })) {
 }
 
 const html = await renderToString(createSSRApp(() => h(root.DrButton, null, () => 'Package button')));
+
+const { createDialogApp } = await import('./dialogHydration.ts');
+const dialogHtml = await renderToString(createDialogApp());
+assert.match(dialogHtml, /hydrated-background/);
+assert.doesNotMatch(dialogHtml, /role="dialog"|Opened after hydration/);
+const dialogPage = new URL('./dialog.html', import.meta.url);
+writeFileSync(dialogPage, readFileSync(dialogPage, 'utf8').replace('<!--server-rendered-->', dialogHtml));
 
 assert.match(html, /<button/);
 assert.equal('Temporal' in globalThis, false, 'Root import/render must not install a polyfill.');

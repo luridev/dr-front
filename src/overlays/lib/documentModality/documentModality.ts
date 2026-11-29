@@ -60,6 +60,15 @@ function createDocumentModality(document: Document) {
     }
   }
 
+  function focusElement(candidate: Element | null) {
+    const elementType = document.defaultView?.HTMLElement;
+
+    return elementType != null && candidate instanceof elementType &&
+      candidate !== document.body && candidate !== document.documentElement
+      ? candidate
+      : null;
+  }
+
   function register(token: symbol, backgroundRoot: HTMLElement, close: () => void, opener?: HTMLElement | null) {
     if (layers.value.some((layer) => layer.token === token)) {
       return;
@@ -79,13 +88,7 @@ function createDocumentModality(document: Document) {
       document.addEventListener('keydown', handleKeydown);
     }
 
-    const activeElement = opener === undefined ? document.activeElement : opener;
-    const elementType = document.defaultView?.HTMLElement;
-
-    const restoreFocusTo = elementType != null && activeElement instanceof elementType &&
-      activeElement !== document.body && activeElement !== document.documentElement
-      ? activeElement
-      : undefined;
+    const restoreFocusTo = focusElement(opener === undefined ? document.activeElement : opener);
 
     acquireBackground(backgroundRoot, token);
     layers.value = [...layers.value, { token, backgroundRoot, close, restoreFocusTo }];
@@ -132,16 +135,26 @@ function createDocumentModality(document: Document) {
     layer.backgroundRoot = backgroundRoot;
   }
 
-  function focusReturnFor(token: symbol) {
+  function setLayerElement(token: symbol, element: HTMLElement) {
+    const layer = layers.value.find((entry) => entry.token === token);
+
+    if (layer != null) {
+      layer.element = element;
+    }
+  }
+
+  function focusReturnFor(token: symbol, resolveTarget?: (opener: HTMLElement | null) => HTMLElement | null) {
     const layer = layers.value.find((entry) => entry.token === token);
 
     return (): HTMLElement | false => {
-      const target = layer?.restoreFocusTo;
+      if (layer?.canReturnFocus?.() !== true) {
+        return false;
+      }
 
-      return layer?.canReturnFocus?.() === true && target?.isConnected === true &&
-        target.closest('[inert]') == null
-        ? target
-        : false;
+      const target = resolveTarget == null ? layer.restoreFocusTo : focusElement(resolveTarget(layer.restoreFocusTo));
+      const top = layers.value.at(-1);
+
+      return target != null && (top == null || top.element?.contains(target) === true) ? target : false;
     };
   }
 
@@ -150,6 +163,7 @@ function createDocumentModality(document: Document) {
     register,
     release,
     updateBackground,
+    setLayerElement,
     focusReturnFor,
     isTop: (token: symbol) => topToken() === token,
     order: (token: symbol) => layers.value.findIndex((layer) => layer.token === token),

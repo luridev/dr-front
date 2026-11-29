@@ -2,7 +2,8 @@ export type DocumentLayer = {
   token: symbol;
   backgroundRoot: HTMLElement;
   close: () => void;
-  restoreFocusTo: HTMLElement | undefined;
+  restoreFocusTo: HTMLElement | null;
+  element?: HTMLElement;
   canReturnFocus?: () => boolean;
 };
 

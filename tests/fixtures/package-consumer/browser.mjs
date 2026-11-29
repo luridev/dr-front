@@ -77,6 +77,45 @@ try {
   await expect(page.locator('#masked-models')).toHaveText('123456|001234567890|CD5678|98765');
   await page.getByRole('button', { name: 'Feedback', exact: true }).click();
   await expect(page.getByText('Package consumer notification', { exact: true })).toBeVisible();
+  const templateOpener = page.getByRole('button', { name: 'Open package dialog' });
+  await templateOpener.press('Enter');
+  const templateDialog = page.getByRole('dialog', { name: 'Package dialog' });
+  await expect(templateDialog).toHaveAccessibleDescription('Installed Vue template');
+  const done = templateDialog.getByRole('button', { name: 'Done' });
+  await expect(done).toBeFocused();
+  await expect(templateDialog.getByRole('button')).toHaveCount(1);
+  await done.press('Escape');
+  await expect(done).toBeFocused();
+  await done.press('Enter');
+  await expect(templateOpener).toBeFocused();
+
+  const csp = [];
+  page.on('console', message => { if (/hydration/i.test(message.text())) errors.push(message.text()); });
+  await page.exposeFunction('recordCspViolation', directive => csp.push(directive));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', event => window.recordCspViolation(event.effectiveDirective));
+  });
+  await page.goto(new URL('dialog.html', server.resolvedUrls.local[0]).href);
+  const dialog = page.getByRole('dialog', { name: 'Hydrated dialog' });
+  await expect(dialog).toHaveAccessibleDescription('Opened after hydration');
+  await expect(dialog).toHaveCSS('width', '640px');
+  await expect(page.locator('#hydrated-background')).toHaveAttribute('inert');
+  await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+  await dialog.getByRole('button', { name: 'Open nested' }).press('Enter');
+  const nested = page.getByRole('dialog', { name: 'Nested dialog' });
+  await expect(nested.getByRole('heading')).toBeFocused();
+  const orders = await page.locator('.DrOverlayLayer').evaluateAll(layers => layers.map(layer => Number(getComputedStyle(layer).zIndex)));
+  assert.equal(orders.length, 2);
+  assert.ok(orders[1] > orders[0], 'CSP must allow the dynamic layer order');
+  await page.keyboard.press('Escape');
+  await expect(nested).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Open nested' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('#hydrated-background')).not.toHaveAttribute('inert');
+  await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+  assert.deepEqual(csp, []);
+  process.stdout.write('[dialog] installed package SSR hydration, strict CSP, nested focus and layer styles verified\n');
   assert.deepEqual(errors, []);
   process.stdout.write(`[browser] installed package: 3 locales, model preservation, ARIA overrides, AM/PM, precision, edits, toast and CSS (Chromium ${browser.version()})\n`);
 } finally {

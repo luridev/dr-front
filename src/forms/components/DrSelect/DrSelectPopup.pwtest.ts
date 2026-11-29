@@ -131,7 +131,7 @@ test.describe('DrSelectPopup', () => {
 
       await expect.poll(() => active.evaluate((option) => {
         const listbox = option.closest<HTMLElement>('[role="listbox"]');
-        const body = option.closest<HTMLElement>('.DrDialog__body');
+        const body = option.closest<HTMLElement>('.DrDialogSurface__body');
 
         if (listbox == null || body == null) {
           return null;

@@ -11,8 +11,12 @@ export const galleryGroups: Array<GalleryGroup> = [
   },
   { title: 'Dialogs',
     stories: [{
-      id: 'dialogs/components/DrDialog/DrDialogFocus/DrDialogFocus',
+      id: 'dialogs/components/DrDialog/DrDialogGallery',
       title: 'DrDialog',
+      description: 'Messages, confirmations and forms with controlled visibility.',
+    }, {
+      id: 'dialogs/components/DrDialog/DrDialogFocus/DrDialogFocus',
+      title: 'Dialog focus',
       description: 'Nested dialogs, focus containment and explicit return targets.',
     }] },
   {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useTemplateRef } from 'vue';
+import { computed, onMounted, provide, useTemplateRef } from 'vue';
 import { drConfigKey } from '@/configuration/keys';
 import DrComponent from '@/dynamicComponents/components/DrComponent/DrComponent.vue';
 import { drToastKey } from '@/feedback/toasts/keys';
@@ -13,10 +13,23 @@ defineOptions({
 });
 
 const props = defineProps<DrOverlayLayerProps>();
+const layerElement = useTemplateRef<HTMLElement>('layerElement');
 const floatingTarget = useTemplateRef<HTMLElement>('floatingTarget');
 
-// eslint-disable-next-line vue/no-setup-props-reactivity-loss -- The keyed layer token is immutable.
-provide(dialogReturnFocusKey, getDocumentModality(props.layer.document).focusReturnFor(props.layer.token));
+function resolveReturnFocus(opener: HTMLElement | null) {
+  return props.returnFocus === undefined ? opener : props.returnFocus(opener);
+}
+
+// eslint-disable-next-line vue/no-setup-props-reactivity-loss -- Capture the registered token of this keyed layer.
+const restoreFocus = getDocumentModality(props.layer.document).focusReturnFor(props.layer.token, resolveReturnFocus);
+
+provide(dialogReturnFocusKey, restoreFocus);
+
+onMounted(() => {
+  if (layerElement.value != null) {
+    getDocumentModality(props.layer.document).setLayerElement(props.layer.token, layerElement.value);
+  }
+});
 
 provide(floatingScopeKey, {
   target: floatingTarget,
@@ -26,7 +39,7 @@ provide(floatingScopeKey, {
 function handleBackdropPointerdown(event: PointerEvent) {
   if (props.isTopLayer && props.layer.closeOnBackdrop) {
     event.preventDefault();
-    props.layer.close();
+    props.layer.requestClose();
   }
 }
 
@@ -40,6 +53,7 @@ const layerStyle = computed(() => ({ '--dr-overlay-layer-order': props.order }))
 
 <template>
   <div
+    ref="layerElement"
     class="DrOverlayLayer"
     :class="[{ DrOverlayLayer_top: props.isTopLayer }, $attrs.class]"
     :style="layerStyle"

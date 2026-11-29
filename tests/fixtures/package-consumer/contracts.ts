@@ -1,7 +1,32 @@
-import { DrFrontProvider, DrConfigProvider, DrButton, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
-import type { DrFrontProviderProps, DrConfigProviderProps, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
+import { DrFrontProvider, DrConfigProvider, DrButton, DrDialog, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
+import type { DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
 import type { DrInputType } from '@protoapps/dr-front';
+
+declare const dialog: InstanceType<typeof DrDialog>;
+const dialogProps: DrDialogProps = {
+  modelValue: false, title: 'Delete?', role: 'alertdialog', description: 'Remove the draft?',
+  mode: 'explicit', initialFocus: root => root, returnFocus: opener => opener,
+};
+const componentDialogProps: typeof dialog.$props = dialogProps;
+const value: DrDialogEmits['update:modelValue'] = [false];
+dialog.$emit('update:modelValue', ...value);
+const dialogSlots: DrDialogSlots = dialog.$slots;
+// @ts-expect-error Dialog visibility is controlled by a required model.
+const missingModel: typeof dialog.$props = { title: 'Delete?' };
+// @ts-expect-error A title is required to name the dialog.
+const missingTitle: typeof dialog.$props = { modelValue: true };
+// @ts-expect-error A focus callback must resolve a DOM element or null.
+const invalidFocus: DrDialogProps = { ...dialogProps, initialFocus: () => 'button' };
+// @ts-expect-error Only the two named dismissal modes are supported.
+const invalidMode: DrDialogProps = { ...dialogProps, mode: 'manual' };
+// @ts-expect-error Dismissal is configured through mode.
+const oldDismissible: DrDialogProps = { ...dialogProps, dismissible: false };
+// @ts-expect-error The public dialog has no separate backdrop flag.
+const oldBackdrop: DrDialogProps = { ...dialogProps, closeOnBackdrop: true };
+// @ts-expect-error The model event carries a boolean.
+dialog.$emit('update:modelValue', 'no');
+void [componentDialogProps, dialogSlots, missingModel, missingTitle, invalidFocus, invalidMode, oldDismissible, oldBackdrop];
 
 declare const button: InstanceType<typeof DrButton>;
 const buttonProps: typeof button.$props = { variant: 'outline', size: 'small', state: 'warning', form: 'parameters', type: 'submit' };

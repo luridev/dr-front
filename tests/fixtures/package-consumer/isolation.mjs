@@ -5,6 +5,7 @@ import { build } from 'vite';
 const scenarios = {
   button: ['DrButton'],
   select: ['DrSelect'],
+  dialog: ['DrDialog', 'DrModalHost'],
   plain: ['DrInput'],
   pattern: ['DrMaskedInput'],
   regexp: ['DrMaskedInput'],
@@ -52,7 +53,7 @@ function getMaskModules(chunks) {
 
 function getServiceModules(chunks) {
   return chunks.flatMap((chunk) => Object.entries(chunk.modules)
-    .filter(([id, module]) => /[/\\](?:overlays|feedback[/\\]toasts)[/\\]/.test(id) && module.renderedLength !== 0)
+    .filter(([id, module]) => /[/\\](?:dialogs|overlays|feedback[/\\]toasts)[/\\]/.test(id) && module.renderedLength !== 0)
     .map(([id]) => id));
 }
 
@@ -70,11 +71,17 @@ for (const [scenario, components] of Object.entries(scenarios)) {
     assert.equal(maskModules.size, 0, 'DrButton must not bundle IMask.');
     assert.deepEqual(getFloatingModules(chunks), [], 'DrButton must not bundle Floating UI, focus-trap or tabbable.');
     assert.deepEqual(getServiceModules(chunks), [], 'DrButton must not bundle overlay or toast infrastructure.');
+  } else if (scenario === 'dialog') {
+    const modules = getFloatingModules(chunks);
+    assert.ok(modules.some(id => id.includes('focus-trap')), 'DrDialog must include its focus trap.');
+    assert.ok(modules.every(id => !id.includes('@floating-ui')), 'DrDialog must not load Select positioning.');
+    assert.equal(maskModules.size, 0);
   } else if (scenario === 'select') {
     assert.ok(getFloatingModules(chunks).length > 0, 'DrSelect must retain its floating and focus engines.');
     assert.equal(maskModules.size, 0, 'DrSelect must not bundle IMask.');
   } else if (scenario === 'plain') {
     assert.equal(maskModules.size, 0, 'A consumer importing only DrInput must not bundle IMask.');
+    assert.deepEqual(getFloatingModules(chunks), [], 'DrInput must not bundle floating or dialog focus engines.');
     assert.deepEqual(getServiceModules(chunks), [], 'DrInput configuration must not bring toast or overlay infrastructure.');
   } else {
     assert.ok(maskModules.size > 0, `${scenario} must retain the mask engine.`);
@@ -86,11 +93,16 @@ for (const [scenario, components] of Object.entries(scenarios)) {
   process.stdout.write(`[isolation] ${scenario}: ${minified} bytes, gzip ${gzip} bytes, IMask modules ${maskModules.size}\n`);
 }
 
-const chunks = await buildConsumer({ plain: scenarios.plain, masked: ['DrMaskedInput', 'DrInputNumber', 'DrInputDate', 'DrInputTime'] });
+const chunks = await buildConsumer({
+  plain: scenarios.plain,
+  masked: ['DrMaskedInput', 'DrInputNumber', 'DrInputDate', 'DrInputTime'],
+  dialog: scenarios.dialog,
+});
 const plain = chunks.find((chunk) => chunk.facadeModuleId === '\0dr-front-consumer-plain');
 
 assert.ok(plain, 'The plain-field entry must exist.');
 assert.ok(getMaskModules(chunks).size > 0, 'The other entry must retain its masks.');
+assert.ok(getFloatingModules(chunks).some(id => id.includes('focus-trap')), 'The dialog entry must retain its focus trap.');
 
 const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
 const reachable = new Set();
@@ -107,4 +119,5 @@ function visit(chunk) {
 visit(plain);
 assert.equal(getMaskModules([...reachable]).size, 0, 'The plain page must not statically load IMask from shared chunks.');
 assert.deepEqual(getServiceModules([...reachable]), [], 'The plain page must not load service infrastructure through configuration.');
-process.stdout.write('[isolation] multi-page plain dependency graph: IMask modules 0\n');
+assert.deepEqual(getFloatingModules([...reachable]), [], 'The plain page must not load floating or focus engines through shared chunks.');
+process.stdout.write('[isolation] multi-page plain dependency graph: no IMask, dialogs, overlays or focus engines\n');

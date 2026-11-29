@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T">
 import { useTemplateRef } from 'vue';
-import DrDialog from '@/dialogs/components/DrDialog/DrDialog.vue';
+import DrDialogSurface from '@/dialogs/components/DrDialogSurface/DrDialogSurface.vue';
 import DrSelectList from '@/forms/components/DrSelect/components/DrSelectList/DrSelectList.vue';
 import DrOverlayLayer from '@/overlays/components/DrOverlayLayer/DrOverlayLayer.vue';
 import type { DrSelectListSlots } from '@/forms/components/DrSelect/components/DrSelectList/types';
@@ -32,7 +32,7 @@ defineExpose<DrSelectMobileDialogExposed>({
       :is-top-layer="props.isTopLayer"
       :order="props.order"
     >
-      <DrDialog
+      <DrDialogSurface
         :id="props.dialogId"
         :title="props.accessibleLabel"
         :close="props.layer.close"
@@ -65,7 +65,7 @@ defineExpose<DrSelectMobileDialogExposed>({
             />
           </template>
         </DrSelectList>
-      </DrDialog>
+      </DrDialogSurface>
     </DrOverlayLayer>
   </Teleport>
 </template>

@@ -1,7 +1,7 @@
 import { computed, shallowRef } from 'vue';
-import { defaultOverlayCloseOnBackdrop } from '@/overlays/config';
+import { defaultOverlayCloseOnBackdrop, modalHostErrors } from '@/overlays/config';
 import { getDocumentModality } from '@/overlays/lib/documentModality/documentModality';
-import type { DrOverlayLayer, OverlayContextSnapshot, OverlayHandle, OverlayOptions } from '@/overlays/types';
+import type { DrOverlayLayer, ModalReadiness, OverlayContextSnapshot, OverlayHandle, OverlayOptions } from '@/overlays/types';
 
 export function createOverlayContext() {
   const layers = shallowRef<ReadonlyArray<DrOverlayLayer>>([]);
@@ -36,7 +36,7 @@ export function createOverlayContext() {
     const root = availableBackgroundRoot.value;
 
     if (root == null) {
-      throw new Error('Opening a modal requires a mounted <DrModalHost> with a backgroundRoot and a separate, connected portal in the same document. The backgroundRoot cannot be body, html or contain the portal.');
+      throw new Error(modalHostErrors.invalid);
     }
 
     const token = Symbol();
@@ -62,11 +62,12 @@ export function createOverlayContext() {
       context,
       ...(options.content === undefined ? {} : { content: options.content }),
       closeOnBackdrop: options.closeOnBackdrop ?? defaultOverlayCloseOnBackdrop,
+      requestClose: options.onRequestClose ?? close,
       close,
     };
 
     layers.value = [...layers.value, layer];
-    modality.value?.register(token, root, close, options.opener);
+    modality.value?.register(token, root, layer.requestClose, options.opener);
 
     return { layer, close };
   }
@@ -135,6 +136,13 @@ export function createOverlayContext() {
 
   return {
     canOpenModal,
+    getModalReadiness(): ModalReadiness {
+      if (backgroundRoot.value == null || portalTarget.value == null) {
+        return 'pending';
+      }
+
+      return resolveBackgroundRoot() == null ? 'invalid' : 'ready';
+    },
     isModalAvailable: () => !disposed.value && resolveBackgroundRoot() != null,
     portalTarget: computed(() => portalTarget.value),
     layers: computed(() => layers.value),

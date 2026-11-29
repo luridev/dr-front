@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DrDialog from '@/dialogs/components/DrDialog/DrDialog.vue';
+import DrDialogSurface from '@/dialogs/components/DrDialogSurface/DrDialogSurface.vue';
 import DrComponent from '@/dynamicComponents/components/DrComponent/DrComponent.vue';
 import type { DrDialogOverlayContentProps } from '@/dialogs/components/DrDialogOverlayContent/types';
 
@@ -11,7 +11,7 @@ const props = defineProps<DrDialogOverlayContentProps>();
 </script>
 
 <template>
-  <DrDialog
+  <DrDialogSurface
     :id="props.id"
     :title="props.title"
     :close="props.close"
@@ -24,5 +24,5 @@ const props = defineProps<DrDialogOverlayContentProps>();
     >
       <DrComponent :definition="props.footer" />
     </template>
-  </DrDialog>
+  </DrDialogSurface>
 </template>

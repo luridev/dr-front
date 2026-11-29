@@ -49,3 +49,30 @@ To enable the modal mode of `DrSelect`, pass a mounted application container (`H
 `DrConfigProvider`, `DrToastHost` and `DrModalHost` can also be used independently.
 
 Supported languages: `en`, `ru`. Supported locales: `en-US`, `en-GB`, `ru-RU`. The defaults are `en` and `en-US`. Set `language` and `locale` independently to choose UI messages and regional number, date and time formatting.
+
+## Dialogs
+
+`DrDialog` uses a boolean `v-model` and a required `title`. Pass a template ref for the application content to the nearest `DrModalHost` or `DrFrontProvider`. The host makes that content inert while a modal is open.
+
+```vue
+<script setup lang="ts">
+import { ref, useTemplateRef } from 'vue';
+import { DrDialog, DrModalHost } from '@protoapps/dr-front';
+
+defineOptions({ inheritAttrs: false });
+
+const background = useTemplateRef<HTMLElement>('background');
+const open = ref(false);
+</script>
+
+<template>
+  <DrModalHost :background-root="background">
+    <main ref="background">
+      <button @click="open = true">Import summary</button>
+      <DrDialog v-model="open" title="Import complete">Twelve notes were imported.</DrDialog>
+    </main>
+  </DrModalHost>
+</template>
+```
+
+The [dialog gallery](src/dialogs/components/DrDialog/DrDialogGallery.story.vue) shows both modes, focus management, nested forms and scrollable content.

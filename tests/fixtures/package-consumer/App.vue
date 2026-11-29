@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { DrConfigProvider, DrButton, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
+import { DrConfigProvider, DrButton, DrDialog, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrLocale, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
-import { ref } from 'vue';
+import { ref, useTemplateRef } from 'vue';
+
+defineOptions({ inheritAttrs: false });
 
 const toast = useDrToast();
+const dialogOpen = ref(false);
+const done = useTemplateRef<HTMLButtonElement>('done');
 const text = ref('Package text');
 const date = ref<Temporal.PlainDate | null>(Temporal.PlainDate.from('2026-12-31'));
 const time = ref<Temporal.PlainTime | null>(Temporal.PlainTime.from('23:45:56.123456789'));
@@ -38,6 +42,10 @@ function showFeedback() {
 </script>
 
 <template>
+  <DrButton @click="dialogOpen = true">Open package dialog</DrButton>
+  <DrDialog v-model="dialogOpen" title="Package dialog" mode="explicit" description="Installed Vue template" :initial-focus="() => done">
+    <template #footer><button ref="done" @click="dialogOpen = false">Done</button></template>
+  </DrDialog>
   <label>Locale <select v-model="locale"><option>en-US</option><option>ru-RU</option><option>en-GB</option></select></label>
   <DrConfigProvider :translate="translate" :locale="locale">
     <DrButton @click="showFeedback"><DrCloseIcon /> Feedback</DrButton>

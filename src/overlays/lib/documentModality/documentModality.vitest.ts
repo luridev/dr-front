@@ -3,6 +3,46 @@ import { createDocumentFixture, FocusTarget } from '@/overlays/lib/documentModal
 import { getDocumentModality } from '@/overlays/lib/documentModality/documentModality';
 
 describe('document resource ownership', () => {
+  it('resolves a replacement opener only after an eligible close and inside the remaining layer', () => {
+    const fixture = createDocumentFixture();
+    const modality = getDocumentModality(fixture.document);
+    const root = fixture.background();
+    const panel = fixture.background();
+    const parent = Symbol();
+    const child = Symbol();
+    const opener = new FocusTarget();
+    const next = Object.assign(new FocusTarget(), fixture.background());
+    const resolve = vi.fn(() => next);
+    modality.register(parent, root, vi.fn());
+    fixture.focus(opener);
+    modality.register(child, root, vi.fn());
+    modality.setLayerElement(child, fixture.background());
+    const returnFocus = modality.focusReturnFor(child, resolve);
+    expect(returnFocus()).toBe(false);
+    expect(resolve).not.toHaveBeenCalled();
+    modality.release(child);
+    opener.isConnected = false;
+    expect(returnFocus()).toBe(false);
+    expect(resolve).toHaveBeenCalledWith(opener);
+    panel.appendChild(next);
+    modality.setLayerElement(parent, panel);
+    modality.setLayerElement(child, fixture.background());
+    expect(returnFocus()).toBe(next);
+    modality.release(parent);
+    expect(returnFocus()).toBe(false);
+  });
+
+  it.each(['body', 'documentElement'] as const)('skips the document %s returned by a custom resolver', (target) => {
+    const fixture = createDocumentFixture();
+    const modality = getDocumentModality(fixture.document);
+    const token = Symbol();
+
+    modality.register(token, fixture.background(), vi.fn());
+    const returnFocus = modality.focusReturnFor(token, () => fixture.document[target]);
+    modality.release(token);
+    expect(returnFocus()).toBe(false);
+  });
+
   it('shares only a Document coordinator and restores original overflow/inert after the last owner', () => {
     const fixture = createDocumentFixture();
     const { document } = fixture;
@@ -69,20 +109,17 @@ describe('document resource ownership', () => {
     expect(replacementOpener.focus).not.toHaveBeenCalled();
   });
 
-  it.each(['disconnected', 'inert', 'suppressed'] as const)('skips %s return-focus targets', (reason) => {
+  it('skips the application resolver when restoration is suppressed', () => {
     const fixture = createDocumentFixture();
     const modality = getDocumentModality(fixture.document);
-    const target = new FocusTarget();
     const token = Symbol();
+    const resolve = vi.fn(() => fixture.document.body);
 
-    fixture.focus(target);
     modality.register(token, fixture.background(), vi.fn());
-    const returnFocus = modality.focusReturnFor(token);
-    target.isConnected = reason !== 'disconnected';
-    target.inert = reason === 'inert';
-    modality.release(token, reason !== 'suppressed');
+    const returnFocus = modality.focusReturnFor(token, resolve);
+    modality.release(token, false);
     expect(returnFocus()).toBe(false);
-    expect(target.focus).not.toHaveBeenCalled();
+    expect(resolve).not.toHaveBeenCalled();
   });
 
   it('captures an explicit opener without focusing it', () => {

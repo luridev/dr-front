@@ -2,6 +2,8 @@ import type { DrConfigContext } from '@/configuration/types';
 import type { DrComponentDefinition } from '@/dynamicComponents/types';
 import type { DrToastService } from '@/feedback/toasts/types';
 
+export type ModalReadiness = 'missing' | 'pending' | 'invalid' | 'ready';
+
 export type OverlayContextSnapshot = {
   config: DrConfigContext;
   toast: DrToastService | undefined;
@@ -16,6 +18,7 @@ export type OverlayOptions = {
   opener?: HTMLElement | null;
   content?: DrComponentDefinition;
   closeOnBackdrop?: boolean;
+  onRequestClose?: () => void;
   onClose?: () => void;
 };
 
@@ -26,5 +29,6 @@ export type DrOverlayLayer = {
   context: OverlayContextSnapshot;
   content?: DrComponentDefinition;
   closeOnBackdrop: boolean;
+  requestClose: () => void;
   close: (restoreFocus?: boolean) => void;
 };

@@ -3,10 +3,11 @@ export const publicRuntimeExports = [
   'DrCheckbox', 'DrControl', 'DrControlGroup', 'DrFilePickerButton',
   'DrInput', 'DrMaskedInput', 'DrInputDate', 'DrInputNumber', 'DrInputTime', 'DrRadioGroup', 'DrSelect', 'DrTextarea',
   'useControlsState', 'DrExpandableSection', 'DrGrid', 'DrGridItem', 'DrSection',
-  'DrTabPanel', 'DrTabSwitcher', 'DrModalHost',
+  'DrTabPanel', 'DrTabSwitcher', 'DrModalHost', 'DrDialog',
 ];
 
 export const publicTypeExports = [
+  'DrDialogProps', 'DrDialogEmits', 'DrDialogSlots',
   'DrLanguage', 'DrLocale', 'DrFrontProviderProps', 'DrConfigProviderProps', 'DrMessageKey', 'DrTranslationRequest', 'DrTranslateOverride',
   'DrToastService', 'DrToastOptions', 'DrToastVariantOptions', 'DrToastVariant',
   'DrButtonVariant', 'DrButtonAria', 'DrFocusRing', 'DrAlertData', 'DrErrorAlertData', 'DrInputDateStatus', 'DrInputNumberStatus',

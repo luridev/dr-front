@@ -28,7 +28,7 @@ export default createProtoConfig(
   globalIgnores([
     'node_modules/**', 'dist/**', 'gallery-dist/**', 'coverage/**', '*.log',
     'test-results/**', 'playwright-report/**', '.stryker-tmp/**', 'reports/**',
-    'tests/fixtures/package-consumer/**',
+    'tests/fixtures/package-consumer/**', '.local/**',
   ], 'dr-front/ignores'),
   {
     name: 'dr-front/browser',

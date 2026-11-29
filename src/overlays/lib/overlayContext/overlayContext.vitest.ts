@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { defaultConfig } from '@/configuration/config';
 import { createDocumentFixture, FocusTarget } from '@/overlays/lib/documentModality/document.support';
 import { getDocumentModality } from '@/overlays/lib/documentModality/documentModality';
@@ -8,6 +8,28 @@ import { requireValue } from '~/tests/vitest/setup.support';
 const snapshot = { toast: undefined, config: defaultConfig };
 
 describe('modal background boundaries', () => {
+  it('distinguishes a pending host and routes Escape through the owner until the layer actually closes', () => {
+    const fixture = createDocumentFixture();
+    const context = createOverlayContext();
+    const request = vi.fn();
+    expect(context.getModalReadiness()).toBe('pending');
+    context.setPortalTarget(fixture.background());
+    expect(context.getModalReadiness()).toBe('pending');
+    context.setBackgroundRoot(fixture.document.body);
+    expect(context.getModalReadiness()).toBe('invalid');
+    context.setBackgroundRoot(fixture.background());
+    expect(context.getModalReadiness()).toBe('ready');
+
+    const handle = requireValue(context.open({ onRequestClose: request }, snapshot));
+    fixture.keydown();
+    expect(request).toHaveBeenCalledOnce();
+    expect(context.isTop(handle.layer.token)).toBe(true);
+    context.setPortalTarget(null);
+    expect(context.getModalReadiness()).toBe('pending');
+    expect(context.layers.value).toHaveLength(0);
+    expect(request).toHaveBeenCalledOnce();
+  });
+
   it.each(['body', 'html', 'portal', 'ancestor', 'disconnected', 'other-document'] as const)(
     'rejects a %s background without acquiring document resources',
     (kind) => {

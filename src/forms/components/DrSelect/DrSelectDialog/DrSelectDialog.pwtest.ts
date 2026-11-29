@@ -9,7 +9,7 @@ test.describe('DrSelectDialog', () => {
     const root = await mount(selectDialogStoryId);
     await root.getByRole('button', { name: 'Open dialog', exact: true }).click();
     const dialog = page.getByRole('dialog');
-    const body = dialog.locator('.DrDialog__body');
+    const body = dialog.locator('.DrDialogSurface__body');
     const header = dialog.locator('header');
     const footer = dialog.locator('footer');
 
@@ -46,9 +46,9 @@ test.describe('DrSelectDialog', () => {
     await root.getByRole('button', { name: 'Open dialog', exact: true }).click();
     const dialog = page.getByRole('dialog');
     const trigger = dialog.getByRole('combobox');
-    const body = dialog.locator('.DrDialog__body');
+    const body = dialog.locator('.DrDialogSurface__body');
 
-    await dialog.locator('.DrDialog__panel').evaluate((element: HTMLElement) => {
+    await dialog.locator('.DrDialogSurface__panel').evaluate((element: HTMLElement) => {
       element.style.transform = 'translateZ(0)';
     });
 
@@ -57,7 +57,7 @@ test.describe('DrSelectDialog', () => {
     const list = dialog.getByRole('listbox');
     await expect(list.getByRole('option').last()).toBeInViewport({ ratio: 1 });
     expect(await body.evaluate((element) => [element.scrollHeight, element.scrollTop, scrollY])).toEqual(before);
-    const panel = await dialog.locator('.DrDialog__panel').boundingBox();
+    const panel = await dialog.locator('.DrDialogSurface__panel').boundingBox();
     const popup = await list.boundingBox();
     expect((popup?.y ?? 0) + (popup?.height ?? 0)).toBeGreaterThan((panel?.y ?? 0) + (panel?.height ?? 0));
     await expect(trigger).toBeFocused();

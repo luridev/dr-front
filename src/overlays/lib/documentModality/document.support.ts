@@ -2,12 +2,7 @@ import { vi } from 'vitest';
 
 export class FocusTarget {
   isConnected = true;
-  inert = false;
   focus = vi.fn();
-
-  closest(selector: string) {
-    return selector === '[inert]' && this.inert ? this : null;
-  }
 }
 
 export function createDocumentFixture() {

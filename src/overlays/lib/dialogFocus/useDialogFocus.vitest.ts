@@ -1,4 +1,5 @@
 import { createFocusTrap } from 'focus-trap';
+import { isFocusable } from 'tabbable';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { computed, nextTick, shallowRef } from 'vue';
 import { useDialogFocus } from '@/overlays/lib/dialogFocus/useDialogFocus';
@@ -19,6 +20,8 @@ vi.mock(import('focus-trap'), () => ({
   })),
 }));
 
+vi.mock(import('tabbable'), () => ({ isFocusable: vi.fn() }));
+
 async function openTrap(context: DialogFocusSetup) {
   const app = mountSetup(() => {
     useDialogFocus(context);
@@ -37,45 +40,39 @@ function createContext(returnFocus: DialogFocusSetup['returnFocus']): DialogFocu
   return { root: shallowRef(createDocumentFixture().document.body), active: computed(() => true), returnFocus };
 }
 
-function resolveTarget(setReturnFocus: Options['setReturnFocus']) {
+function resolveTarget(setReturnFocus: Options['setReturnFocus'], previous = createDocumentFixture().document.body) {
   if (typeof setReturnFocus !== 'function') {
     throw new Error('Expected a return-focus callback.');
   }
 
-  return setReturnFocus(createDocumentFixture().document.body);
+  return setReturnFocus(previous);
 }
 
 describe('dialog return focus', () => {
-  it('leaves focus restoration to the trap when no callback is provided', async () => {
+  it('keeps the trap’s previous target when there is no coordinator', async () => {
+    const previous = createDocumentFixture().document.body;
     const setReturnFocus = await openTrap(createContext(undefined));
 
-    expect(createFocusTrap).toHaveBeenCalledOnce();
-    expect(setReturnFocus).toBeUndefined();
+    expect(resolveTarget(setReturnFocus, previous)).toBe(previous);
   });
 
-  it('consults the current callback and tolerates its removal', async () => {
-    const original = vi.fn<() => false>(() => false);
-    const replacement = vi.fn<() => false>(() => false);
-    const context = createContext(original);
-    const setReturnFocus = await openTrap(context);
-
-    context.returnFocus = replacement;
-    const result = resolveTarget(setReturnFocus);
-
-    expect(result).toBe(false);
-    expect(replacement).toHaveBeenCalledOnce();
-    expect(original).not.toHaveBeenCalled();
-
-    context.returnFocus = undefined;
-    expect(resolveTarget(setReturnFocus)).toBe(false);
-    expect(replacement).toHaveBeenCalledOnce();
-  });
-
-  it.each([null, undefined])('declines a %s target returned by JavaScript', async (target) => {
-    const context = createContext(undefined);
-    Object.assign(context, { returnFocus: () => target });
+  it('returns only focusable candidates from the trap’s document', async () => {
+    const context = createContext(() => false);
+    const fixture = createDocumentFixture();
+    context.root = shallowRef(fixture.document.body);
+    const candidate = fixture.background();
     const setReturnFocus = await openTrap(context);
 
     expect(resolveTarget(setReturnFocus)).toBe(false);
+    context.returnFocus = () => createDocumentFixture().background();
+    expect(resolveTarget(setReturnFocus)).toBe(false);
+    expect(isFocusable).not.toHaveBeenCalled();
+
+    context.returnFocus = () => candidate;
+    vi.mocked(isFocusable).mockReturnValue(false);
+    expect(resolveTarget(setReturnFocus)).toBe(false);
+    vi.mocked(isFocusable).mockReturnValue(true);
+    expect(resolveTarget(setReturnFocus)).toBe(candidate);
+    expect(isFocusable).toHaveBeenCalledWith(candidate);
   });
 });

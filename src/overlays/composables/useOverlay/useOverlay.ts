@@ -2,6 +2,7 @@ import { computed, getCurrentInstance, inject } from 'vue';
 import { useDrConfig } from '@/configuration/composables/useDrConfig/useDrConfig';
 import { drToastKey } from '@/feedback/toasts/keys';
 import { useOverlayLifecycle } from '@/overlays/composables/useOverlayLifecycle/useOverlayLifecycle';
+import { modalHostErrors } from '@/overlays/config';
 import { drOverlayKey } from '@/overlays/keys';
 import type { UseOverlay } from '@/overlays/composables/useOverlay/types';
 import type { OverlayHandle, OverlayOptions } from '@/overlays/types';
@@ -27,7 +28,7 @@ export function useOverlay(): UseOverlay {
     }
 
     if (context == null) {
-      throw new Error('Opening a modal requires an ancestor <DrModalHost>.');
+      throw new Error(modalHostErrors.missing);
     }
 
     const handle = context.open({
@@ -51,6 +52,7 @@ export function useOverlay(): UseOverlay {
   return {
     isActive,
     canOpenModal,
+    getModalReadiness: () => context?.getModalReadiness() ?? 'missing',
     isModalAvailable: () => isActive.value && context?.isModalAvailable() === true,
     portalTarget,
     isTop: (token) => context?.isTop(token) ?? false,
