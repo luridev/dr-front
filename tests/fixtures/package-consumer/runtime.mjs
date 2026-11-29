@@ -21,6 +21,15 @@ for (const [name, actual] of Object.entries({ root, icons })) {
 
 const html = await renderToString(createSSRApp(() => h(root.DrButton, null, () => 'Package button')));
 
+const serverPrompt = { inheritAttrs: false, async setup() {
+  const service = root.useDrDialog();
+  await assert.rejects(service.confirm({ title: 'Server prompt' }), /mounted <DrModalHost>/);
+  return () => h('span', 'Server ready');
+} };
+const promptHtml = await renderToString(createSSRApp(() => h(root.DrModalHost, { backgroundRoot: null }, () => h(serverPrompt))));
+assert.match(promptHtml, /Server ready/);
+assert.doesNotMatch(promptHtml, /Server prompt|role="dialog"/);
+
 const { createDialogApp } = await import('./dialogHydration.ts');
 const dialogHtml = await renderToString(createDialogApp());
 assert.match(dialogHtml, /hydrated-background/);

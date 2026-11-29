@@ -1,5 +1,25 @@
-import { DrDialog, DrModalHost } from '@protoapps/dr-front';
-import { createSSRApp, h, ref, useTemplateRef } from 'vue';
+import { DrConfigProvider, DrDialog, DrModalHost, useDrDialog } from '@protoapps/dr-front';
+import { createSSRApp, defineComponent, h, ref, useTemplateRef } from 'vue';
+
+const ReviewAction = defineComponent({
+  inheritAttrs: false,
+  setup() {
+    const dialog = useDrDialog();
+    const reviewed = ref(false);
+
+    async function review() {
+      if (await dialog.confirm({ title: 'Approve import?' })) {
+        await dialog.message({ title: 'Import approved' });
+        reviewed.value = true;
+      }
+    }
+
+    return () => h('div', [
+      h('button', { onClick: review }, 'Review import'),
+      h('output', reviewed.value ? 'Reviewed' : ''),
+    ]);
+  },
+});
 
 export function createDialogApp() {
   return createSSRApp({
@@ -18,6 +38,9 @@ export function createDialogApp() {
             'onUpdate:modelValue': value => { open.value = value; },
           }, {
             default: () => [
+              h(DrConfigProvider, {
+                translate: ({ key }) => key === 'dialog.cancel' ? 'Keep reviewing' : undefined,
+              }, () => h(ReviewAction)),
               h('button', { onClick: () => { nested.value = true; } }, 'Open nested'),
               h(DrDialog, {
                 modelValue: nested.value, title: 'Nested dialog',

@@ -6,6 +6,7 @@ const scenarios = {
   button: ['DrButton'],
   select: ['DrSelect'],
   dialog: ['DrDialog', 'DrModalHost'],
+  service: ['useDrDialog', 'DrModalHost'],
   plain: ['DrInput'],
   pattern: ['DrMaskedInput'],
   regexp: ['DrMaskedInput'],
@@ -18,7 +19,18 @@ const scenarios = {
 async function buildConsumer(entries) {
   const sources = new Map(Object.entries(entries).map(([name, components]) => [
     `\0dr-front-consumer-${name}`,
-    `
+    components.includes('useDrDialog') ? `
+      import { createApp, h, ref } from 'vue';
+      import { DrModalHost, useDrDialog } from '@protoapps/dr-front';
+      const Action = { setup() {
+        const dialog = useDrDialog();
+        return () => h('button', { onClick: () => dialog.confirm({ title: 'Continue?' }) }, 'Review');
+      } };
+      createApp({ setup() {
+        const background = ref(null);
+        return () => h(DrModalHost, { backgroundRoot: background.value }, () => h('main', { ref: background }, [h(Action)]));
+      }}).mount('#app');
+    ` : `
       import { createApp, h, ref } from 'vue';
       import { ${components.join(', ')} } from '@protoapps/dr-front';
       createApp({ setup() {
@@ -53,7 +65,9 @@ function getMaskModules(chunks) {
 
 function getServiceModules(chunks) {
   return chunks.flatMap((chunk) => Object.entries(chunk.modules)
-    .filter(([id, module]) => /[/\\](?:dialogs|overlays|feedback[/\\]toasts)[/\\]/.test(id) && module.renderedLength !== 0)
+    .filter(([id, module]) => module.renderedLength !== 0 && (
+      /[/\\](?:dialogs|overlays|feedback[/\\]toasts)[/\\]/.test(id) || /[/\\]configuration[/\\]messages[/\\]dialog\.js$/.test(id)
+    ))
     .map(([id]) => id));
 }
 
@@ -71,10 +85,12 @@ for (const [scenario, components] of Object.entries(scenarios)) {
     assert.equal(maskModules.size, 0, 'DrButton must not bundle IMask.');
     assert.deepEqual(getFloatingModules(chunks), [], 'DrButton must not bundle Floating UI, focus-trap or tabbable.');
     assert.deepEqual(getServiceModules(chunks), [], 'DrButton must not bundle overlay or toast infrastructure.');
-  } else if (scenario === 'dialog') {
+  } else if (scenario === 'dialog' || scenario === 'service') {
     const modules = getFloatingModules(chunks);
     assert.ok(modules.some(id => id.includes('focus-trap')), 'DrDialog must include its focus trap.');
     assert.ok(modules.every(id => !id.includes('@floating-ui')), 'DrDialog must not load Select positioning.');
+    const prompt = getServiceModules(chunks).some(id => id.includes('DrDialogPrompt'));
+    assert.equal(prompt, scenario === 'service', 'Only the service entry should include its prompt.');
     assert.equal(maskModules.size, 0);
   } else if (scenario === 'select') {
     assert.ok(getFloatingModules(chunks).length > 0, 'DrSelect must retain its floating and focus engines.');
@@ -97,6 +113,7 @@ const chunks = await buildConsumer({
   plain: scenarios.plain,
   masked: ['DrMaskedInput', 'DrInputNumber', 'DrInputDate', 'DrInputTime'],
   dialog: scenarios.dialog,
+  service: scenarios.service,
 });
 const plain = chunks.find((chunk) => chunk.facadeModuleId === '\0dr-front-consumer-plain');
 

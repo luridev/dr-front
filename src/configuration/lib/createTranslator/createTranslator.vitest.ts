@@ -3,10 +3,16 @@ import { computed, reactive, ref } from 'vue';
 import { dictionaries } from '@/configuration/config';
 import { createTranslator } from '@/configuration/lib/createTranslator/createTranslator';
 import { resolveConfig } from '@/configuration/lib/resolveConfig/resolveConfig';
+import { dialogMessages } from '@/configuration/messages/dialog';
 import { en } from '@/configuration/messages/en';
 import { ru } from '@/configuration/messages/ru';
 import { requireValue } from '~/tests/vitest/setup.support';
 import type { DrConfigProviderProps, DrTranslateOverride } from '@/configuration/types';
+
+const messages = {
+  en: { ...en, ...dialogMessages.en },
+  ru: { ...ru, ...dialogMessages.ru },
+};
 
 describe('translations', () => {
   it('has complete dictionaries of reusable functions', () => {
@@ -25,7 +31,7 @@ describe('translations', () => {
     ['en', 'Close', 'Clear $& {name} <b>Email</b>'],
     ['ru', 'Закрыть', 'Очистить поле «$& {name} <b>Email</b>»'],
   ] as const)('calls ordinary and parameterized %s messages', (language, close, clear) => {
-    const t = createTranslator(computed(() => resolveConfig({ language })));
+    const t = createTranslator(computed(() => resolveConfig({ language })), messages);
 
     expect(t('dialog.close')).toBe(close);
     expect(t('input.clearNamed', { label: '$& {name} <b>Email</b>' })).toBe(clear);
@@ -33,7 +39,7 @@ describe('translations', () => {
 
   it('rejects unknown runtime keys before invoking application callbacks', () => {
     const translate = vi.fn<DrTranslateOverride>(() => 'Application text');
-    const t = createTranslator(computed(() => resolveConfig({ translate })));
+    const t = createTranslator(computed(() => resolveConfig({ translate })), messages);
 
     expect(() => {
       Reflect.apply(t, undefined, ['unknown.key']);
@@ -47,7 +53,7 @@ describe('translations', () => {
       ? `Reset ${request.params.label}`
       : undefined);
 
-    const t = createTranslator(computed(() => resolveConfig({ language: 'ru', translate })));
+    const t = createTranslator(computed(() => resolveConfig({ language: 'ru', translate })), messages);
 
     expect(t('input.clearNamed', { label: 'Email' })).toBe('Reset Email');
     expect(translate).toHaveBeenLastCalledWith({ language: 'ru', key: 'input.clearNamed', params: { label: 'Email' } });
@@ -67,7 +73,7 @@ describe('translations', () => {
     const context = computed(() => resolveConfig({ translate: child },
       resolveConfig({ translate: parent }, resolveConfig({ translate: grandparent }))));
 
-    const t = createTranslator(context);
+    const t = createTranslator(context, messages);
 
     expect(t('dialog.close')).toBe('Parent close');
     expect(child).toHaveBeenCalledOnce();
@@ -90,7 +96,7 @@ describe('translations', () => {
   it('does not repeat the same callback reused in nested providers', () => {
     const translate = vi.fn<DrTranslateOverride>(() => undefined);
     const context = computed(() => resolveConfig({ translate }, resolveConfig({ translate })));
-    const t = createTranslator(context);
+    const t = createTranslator(context, messages);
 
     expect(t('dialog.close')).toBe('Close');
     expect(translate).toHaveBeenCalledOnce();
@@ -106,7 +112,7 @@ describe('translations', () => {
     });
 
     const parent = computed(() => resolveConfig(outer));
-    const t = createTranslator(computed(() => resolveConfig(inner, parent.value)));
+    const t = createTranslator(computed(() => resolveConfig(inner, parent.value)), messages);
     const close = computed(() => t('dialog.close'));
 
     expect(close.value).toBe('Child close');
@@ -135,7 +141,7 @@ describe('translations', () => {
 
     const inner = reactive<DrConfigProviderProps>({ language: 'ru' });
     const parent = computed(() => resolveConfig(outer));
-    const t = createTranslator(computed(() => resolveConfig(inner, parent.value)));
+    const t = createTranslator(computed(() => resolveConfig(inner, parent.value)), messages);
     const clear = computed(() => t('input.clearNamed', { label: label.value }));
 
     expect(clear.value).toBe('Очистить поле «Email»');

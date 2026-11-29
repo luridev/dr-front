@@ -30,6 +30,8 @@ export { default as DrTabPanel } from '@/navigation/tabs/components/DrTabPanel/D
 export { default as DrTabSwitcher } from '@/navigation/tabs/components/DrTabSwitcher/DrTabSwitcher.vue';
 export { default as DrModalHost } from '@/overlays/components/DrModalHost/DrModalHost.vue';
 export { default as DrDialog } from '@/dialogs/components/DrDialog/DrDialog.vue';
+export { useDrDialog } from '@/dialogs/composables/useDrDialog/useDrDialog';
+export type { DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService } from '@/dialogs/types';
 export type { DrDialogProps, DrDialogEmits, DrDialogSlots } from '@/dialogs/components/DrDialog/types';
 export type { DrButtonVariant, DrButtonAria, DrFocusRing } from '@/actions/components/DrButton/types';
 export type { DrAlertData, DrErrorAlertData } from '@/feedback/types';

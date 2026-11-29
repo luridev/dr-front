@@ -1,9 +1,9 @@
 import { ru } from '@/configuration/messages/ru';
-import type { DrMessages, DrTranslate } from '@/configuration/types';
+import type { DrMessageKey, DrMessages, DrTranslate } from '@/configuration/types';
 
 const russian: DrMessages = ru;
 
-export function translationTypeContracts(t: DrTranslate) {
+export function translationTypeContracts(t: DrTranslate<DrMessageKey>) {
   t('dialog.close');
   t('input.clearNamed', { label: 'Email' });
   // @ts-expect-error Messages without parameters take no arguments.

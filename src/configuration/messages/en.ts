@@ -1,5 +1,4 @@
 export const en = Object.freeze({
-  'dialog.close': () => 'Close',
   'filePicker.choose': () => 'Choose file',
   'input.clear': () => 'Clear field',
   'input.clearNamed': ({ label }: { label: string }) => `Clear ${label}`,

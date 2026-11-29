@@ -1,4 +1,6 @@
 import type { Component, ComputedRef, MaybeRef, Ref } from 'vue';
+import type { DrButtonSize, DrButtonState, DrButtonVariant } from '@/actions/components/DrButton/types';
+import type { DrDialogProps } from '@/dialogs/components/DrDialog/types';
 import type {
   DrComponentDefinition,
   DrComponentProperties,
@@ -32,4 +34,27 @@ export type UseDialog<TEvents extends object> = {
 
 export type DialogOpenOptions = {
   opener?: HTMLElement | null;
+};
+
+export type DrDialogOptions = Pick<DrDialogProps, 'title' | 'description' | 'role' | 'mode'>;
+
+export type DrDialogButtonOptions = {
+  label?: string | undefined;
+  state?: DrButtonState | undefined;
+  size?: DrButtonSize | undefined;
+  variant?: DrButtonVariant | undefined;
+};
+
+export type DrDialogMessageOptions = DrDialogOptions & {
+  button?: DrDialogButtonOptions | undefined;
+};
+
+export type DrDialogConfirmOptions = DrDialogOptions & {
+  confirmButton?: DrDialogButtonOptions | undefined;
+  cancelButton?: DrDialogButtonOptions | undefined;
+};
+
+export type DrDialogService = {
+  message: (options: DrDialogMessageOptions) => Promise<void>;
+  confirm: (options: DrDialogConfirmOptions) => Promise<boolean>;
 };

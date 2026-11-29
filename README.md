@@ -76,3 +76,16 @@ const open = ref(false);
 ```
 
 The [dialog gallery](src/dialogs/components/DrDialog/DrDialogGallery.story.vue) shows both modes, focus management, nested forms and scrollable content.
+
+Call `useDrDialog()` in a descendant’s `setup()`, then open a prompt from an action once the host is mounted.
+
+```ts
+import { useDrDialog } from '@protoapps/dr-front';
+
+const dialog = useDrDialog();
+async function reviewImport() {
+  if (await dialog.confirm({ title: 'Import these notes?' })) {
+    await dialog.message({ title: 'Import approved' });
+  }
+}
+```

@@ -1,13 +1,16 @@
-import { dictionaries } from '@/configuration/config';
 import type {
-  DrConfigContext, DrMessageKey, DrTranslate, DrTranslationRequest, MessageArguments,
+  DrConfigContext, DrLanguage, DrMessageKey, DrMessages, DrTranslate, DrTranslationRequest, MessageArguments,
 } from '@/configuration/types';
 
-export function createTranslator(context: DrConfigContext): DrTranslate {
-  return <K extends DrMessageKey>(key: K, ...args: MessageArguments<K>) => {
+export function createTranslator<Keys extends DrMessageKey>(
+  context: DrConfigContext,
+  messages: Record<DrLanguage, DrMessages<Keys>>,
+): DrTranslate<Keys> {
+  return <K extends Keys>(key: K, ...args: MessageArguments<K>) => {
     const { language, translators } = context.value;
+    const dictionary = messages[language];
 
-    if (!Object.hasOwn(dictionaries[language], key)) {
+    if (!Object.hasOwn(dictionary, key)) {
       throw new Error(`Dr Front: unknown message "${key}".`);
     }
 
@@ -23,8 +26,6 @@ export function createTranslator(context: DrConfigContext): DrTranslate {
       }
     }
 
-    const message = dictionaries[language][key] as (...params: MessageArguments<K>) => string;
-
-    return message(...args);
+    return dictionary[key](...args);
   };
 }

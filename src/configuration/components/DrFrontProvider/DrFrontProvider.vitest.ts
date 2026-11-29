@@ -4,13 +4,13 @@ import { renderToString } from 'vue/server-renderer';
 import DrConfigProvider from '@/configuration/components/DrConfigProvider/DrConfigProvider.vue';
 import DrFrontProvider from '@/configuration/components/DrFrontProvider/DrFrontProvider.vue';
 import { useDrConfig } from '@/configuration/composables/useDrConfig/useDrConfig';
-import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
+import { useDialogTranslation } from '@/dialogs/composables/useDialogTranslation/useDialogTranslation';
 import { useDrToast } from '@/feedback/toasts/composables/useDrToast/useDrToast';
 
 const Probe = defineComponent({
   setup() {
     const config = useDrConfig();
-    const t = useDrTranslation();
+    const t = useDialogTranslation();
 
     useDrToast();
 

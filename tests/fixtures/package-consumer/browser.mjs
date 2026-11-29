@@ -110,6 +110,16 @@ try {
   await page.keyboard.press('Escape');
   await expect(nested).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Open nested' })).toBeFocused();
+  const review = dialog.getByRole('button', { name: 'Review import' });
+  await review.press('Enter');
+  const confirm = page.getByRole('dialog', { name: 'Approve import?' });
+  await expect(confirm.getByRole('button', { name: 'Keep reviewing' })).toBeFocused();
+  await confirm.getByRole('button', { name: 'OK' }).press('Enter');
+  const ack = page.getByRole('dialog', { name: 'Import approved' }).getByRole('button', { name: 'OK' });
+  await expect(ack).toBeFocused();
+  await ack.press('Enter');
+  await expect(dialog.locator('output')).toHaveText('Reviewed');
+  await expect(review).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#hydrated-background')).not.toHaveAttribute('inert');

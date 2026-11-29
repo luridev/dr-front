@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, provide, useId, useTemplateRef } from 'vue';
 import DrIconButton from '@/actions/components/DrIconButton/DrIconButton.vue';
-import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
+import { useDialogTranslation } from '@/dialogs/composables/useDialogTranslation/useDialogTranslation';
 import DrCloseIcon from '@/icons/components/DrCloseIcon/DrCloseIcon.generated.vue';
 import { dialogReturnFocusKey } from '@/overlays/lib/dialogFocus/dialogFocus';
 import { useDialogFocus } from '@/overlays/lib/dialogFocus/useDialogFocus';
@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<DrDialogSurfaceProps>(), {
 
 const slots = defineSlots<DrDialogSurfaceSlots>();
 
-const t = useDrTranslation();
+const t = useDialogTranslation();
 
 const titleId = useId();
 const descriptionId = useId();

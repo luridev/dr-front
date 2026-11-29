@@ -3,13 +3,13 @@ import { createSSRApp, defineComponent, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import DrConfigProvider from '@/configuration/components/DrConfigProvider/DrConfigProvider.vue';
 import { useDrConfig } from '@/configuration/composables/useDrConfig/useDrConfig';
-import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
+import { useDialogTranslation } from '@/dialogs/composables/useDialogTranslation/useDialogTranslation';
 import DrInput from '@/forms/components/DrInput/DrInput.vue';
 
 const Probe = defineComponent({
   setup() {
     const config = useDrConfig();
-    const t = useDrTranslation();
+    const t = useDialogTranslation();
 
     return () => h('span', `${config.value.language}/${config.value.locale}/${t('dialog.close')}`);
   },

@@ -1,5 +1,5 @@
-import { DrFrontProvider, DrConfigProvider, DrButton, DrDialog, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
-import type { DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
+import { DrFrontProvider, DrConfigProvider, DrButton, DrDialog, useDrDialog, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
+import type { DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
 import type { DrInputType } from '@protoapps/dr-front';
 
@@ -27,6 +27,23 @@ const oldBackdrop: DrDialogProps = { ...dialogProps, closeOnBackdrop: true };
 // @ts-expect-error The model event carries a boolean.
 dialog.$emit('update:modelValue', 'no');
 void [componentDialogProps, dialogSlots, missingModel, missingTitle, invalidFocus, invalidMode, oldDismissible, oldBackdrop];
+
+const prompts: DrDialogService = useDrDialog();
+const options: DrDialogOptions = { title: 'Ready?', role: 'alertdialog', description: undefined, mode: 'dismissible' };
+const action: DrDialogButtonOptions = { label: undefined, state: 'danger', size: 'large', variant: 'ghost' };
+const notice: DrDialogMessageOptions = { ...options, button: action };
+const question: DrDialogConfirmOptions = { ...options, confirmButton: action, cancelButton: undefined };
+const acknowledged: Promise<void> = prompts.message(notice);
+const confirmed: Promise<boolean> = prompts.confirm(question);
+// @ts-expect-error A programmatic prompt requires a title.
+prompts.message({ description: 'Missing title' });
+// @ts-expect-error Actions accept the variants of DrButton.
+prompts.confirm({ title: 'Ready?', cancelButton: { variant: 'secondary' } });
+// @ts-expect-error Custom focus belongs to the declarative dialog.
+prompts.message({ title: 'Ready?', initialFocus: () => null });
+// @ts-expect-error Arbitrary components are outside the service API.
+prompts.open(DrInput);
+void [acknowledged, confirmed];
 
 declare const button: InstanceType<typeof DrButton>;
 const buttonProps: typeof button.$props = { variant: 'outline', size: 'small', state: 'warning', form: 'parameters', type: 'submit' };

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { defaultConfig } from '@/configuration/config';
+import { defaultConfig, dictionaries } from '@/configuration/config';
 import { createTranslator } from '@/configuration/lib/createTranslator/createTranslator';
 import { getToastDuration, getToastTitle } from '@/feedback/toasts/lib/toastPresentation/toastPresentation';
 import { createToastState } from '@/feedback/toasts/lib/toastState/toastState';
 import { requireValue } from '~/tests/vitest/setup.support';
 
-const t = createTranslator(defaultConfig);
+const t = createTranslator(defaultConfig, dictionaries);
 
 describe('Host-owned toast queue', () => {
   it('keeps FIFO order, replaces queued duplicates in place and ignores stale dismissals', () => {

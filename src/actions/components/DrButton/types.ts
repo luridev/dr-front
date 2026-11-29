@@ -20,9 +20,9 @@ export type DrButtonProps = {
   id?: string;
   form?: ButtonHTMLAttributes['form'];
   type?: 'button' | 'submit' | 'reset';
-  state?: DrButtonState;
-  variant?: DrButtonVariant;
-  size?: DrButtonSize;
+  state?: DrButtonState | undefined;
+  variant?: DrButtonVariant | undefined;
+  size?: DrButtonSize | undefined;
   focusRing?: DrFocusRing | undefined;
   disabled?: boolean;
   loading?: boolean;
