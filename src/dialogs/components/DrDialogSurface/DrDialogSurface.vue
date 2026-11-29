@@ -69,7 +69,7 @@ provide(floatingScopeKey, {
         <DrIconButton
           v-if="props.close != null"
           class="DrDialogSurface__close"
-          :aria="{ ariaLabel: t('dialog.close') }"
+          :title="t('dialog.close')"
           @click="props.close"
         >
           <DrCloseIcon :size="20" />

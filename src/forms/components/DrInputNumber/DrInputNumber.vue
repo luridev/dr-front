@@ -213,11 +213,9 @@ function handleWheel(event: WheelEvent) {
         class="DrInputNumber__signButton"
         :disabled="isSignToggleDisabled"
         :tabindex="-1"
-        :aria="{
-          ariaLabel: signAriaLabel,
-          ariaControls: inputId,
-        }"
-        data-dr-focus-inset
+        :title="signAriaLabel"
+        :aria="{ ariaControls: inputId }"
+        focus-ring="inside"
         @pointerdown.prevent
         @click="handleSignToggle"
       >
@@ -231,11 +229,9 @@ function handleWheel(event: WheelEvent) {
           class="DrInputNumber__stepperButton"
           :disabled="!canIncrement"
           :tabindex="-1"
-          :aria="{
-            ariaLabel: incrementAriaLabel,
-            ariaControls: inputId,
-          }"
-          data-dr-focus-inset
+          :title="incrementAriaLabel"
+          :aria="{ ariaControls: inputId }"
+          focus-ring="inside"
           @pointerdown.prevent
           @click="handleIncrement"
         >
@@ -246,11 +242,9 @@ function handleWheel(event: WheelEvent) {
           class="DrInputNumber__stepperButton"
           :disabled="!canDecrement"
           :tabindex="-1"
-          :aria="{
-            ariaLabel: decrementAriaLabel,
-            ariaControls: inputId,
-          }"
-          data-dr-focus-inset
+          :title="decrementAriaLabel"
+          :aria="{ ariaControls: inputId }"
+          focus-ring="inside"
           @pointerdown.prevent
           @click="handleDecrement"
         >

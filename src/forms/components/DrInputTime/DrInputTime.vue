@@ -124,8 +124,9 @@ function handleBlur(event: FocusEvent) {
         v-if="hourCycle === 12"
         class="DrInputTime__periodButton"
         :disabled="props.disabled || props.readonly"
-        :aria="{ ariaLabel: periodAriaLabel, ariaControls: inputId }"
-        data-dr-focus-inset
+        :title="periodAriaLabel"
+        :aria="{ ariaControls: inputId }"
+        focus-ring="inside"
         @pointerdown.prevent
         @click="handlePeriodToggle"
       >

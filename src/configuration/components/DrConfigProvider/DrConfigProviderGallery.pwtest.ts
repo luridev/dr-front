@@ -23,7 +23,7 @@ test.describe('DrConfigProviderGallery', () => {
     await expect(email).toHaveAttribute('data-retained', 'yes');
     await expect(email).toHaveValue('Retained text');
     await expect(configured.getByTestId('resolved-config')).toHaveText('ru / ru-RU');
-    await expect(configured.getByRole('button', { name: 'Очистить поле «Email»', exact: true })).toBeVisible();
+    await expect(configured.getByRole('button', { name: 'Очистить поле «Email»', exact: true })).toHaveAttribute('title', 'Очистить поле «Email»');
     await expect(configured.getByRole('button', { name: 'Application clear', exact: true })).toBeVisible();
     await expect(configured.getByRole('button', { name: 'Увеличить значение поля «Count»' })).toBeVisible();
     await expect(configured.getByRole('button', { name: 'Выбрать файл', exact: true })).toBeVisible();

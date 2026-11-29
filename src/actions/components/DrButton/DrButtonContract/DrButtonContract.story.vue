@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { DrButton } from '@/index';
+import { DrCloseIcon } from '@/icons';
+import { DrButton, DrIconButton } from '@/index';
 import type { DrButtonContractProps } from '@/actions/components/DrButton/DrButtonContract/types.support';
 
 defineOptions({ inheritAttrs: false });
@@ -8,6 +9,7 @@ defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<DrButtonContractProps>(), {
   incomingClass: 'DrButtonContract__incoming',
   conditionalClass: true,
+  message: '',
 });
 
 const consumerClasses = computed(() => [
@@ -46,6 +48,10 @@ function handleUnexpectedMousedown(): void {
     v-bind="ignoredAttrs"
     id="contract-button"
     :class="consumerClasses"
+    :title="props.title"
+    :tabindex="props.tabindex"
+    :aria="props.aria ?? {}"
+    :message="props.message"
     :disabled="props.disabled"
     :loading="props.loading"
     :focus-ring="props.focusRing"
@@ -55,7 +61,26 @@ function handleUnexpectedMousedown(): void {
     Action
   </DrButton>
 
-  <p data-testid="clicks">{{ clicks }}</p>
+  <DrIconButton
+    v-bind="ignoredAttrs"
+    id="contract-icon"
+    :title="props.title ?? 'Icon action'"
+    :tabindex="props.tabindex"
+    :aria="props.aria"
+    :disabled="props.disabled"
+    :focus-ring="props.focusRing"
+    @click="handleClick"
+    @pointerdown="handlePointerdown"
+  >
+    <DrCloseIcon />
+  </DrIconButton>
+
+  <p id="action-hint">External hint</p>
+
+  <p
+    id="action-result"
+    data-testid="clicks"
+  >{{ clicks }}</p>
 
   <p data-testid="pointerdowns">{{ pointerdowns }}</p>
 

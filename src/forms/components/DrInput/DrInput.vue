@@ -173,11 +173,9 @@ defineExpose({
         <DrIconButton
           v-if="isClearButtonVisible"
           class="DrInput__clearButton"
-          :aria="{
-            ariaLabel: clearButtonAriaLabel,
-            ariaControls: slot.id,
-          }"
-          data-dr-focus-inset
+          :title="clearButtonAriaLabel"
+          :aria="{ ariaControls: slot.id }"
+          focus-ring="inside"
           @pointerdown.prevent
           @click="handleClear"
         >

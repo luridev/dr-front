@@ -1,6 +1,5 @@
 import type { ButtonHTMLAttributes } from 'vue';
-
-export type DrFocusRing = 'outside' | 'inside';
+import type { ActionAria, DrFocusRing } from '@/actions/types';
 
 export type DrButtonState = 'normal' | 'warning' | 'danger';
 
@@ -10,14 +9,14 @@ export type DrButtonSize = 'small' | 'medium' | 'large';
 
 export type DrButtonMessage = string | ReadonlyArray<string>;
 
-export type DrButtonAria = {
-  ariaLabel?: string;
-  ariaDescribedBy?: string;
-  ariaInvalid?: boolean;
+export type DrButtonAria = ActionAria & {
+  ariaInvalid?: boolean | undefined;
 };
 
 export type DrButtonProps = {
   id?: string;
+  title?: string | undefined;
+  tabindex?: number | undefined;
   form?: ButtonHTMLAttributes['form'];
   type?: 'button' | 'submit' | 'reset';
   state?: DrButtonState | undefined;

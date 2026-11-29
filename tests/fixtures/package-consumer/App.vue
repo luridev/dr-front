@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DrConfigProvider, DrButton, DrDialog, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
+import { DrConfigProvider, DrButton, DrIconButton, DrDialog, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrLocale, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
 import { ref, useTemplateRef } from 'vue';
@@ -42,13 +42,18 @@ function showFeedback() {
 </script>
 
 <template>
-  <DrButton @click="dialogOpen = true">Open package dialog</DrButton>
-  <DrDialog v-model="dialogOpen" title="Package dialog" mode="explicit" description="Installed Vue template" :initial-focus="() => done">
+  <DrButton
+    title="Review the package dialog"
+    :tabindex="0"
+    :aria="{ ariaControls: 'package-dialog', ariaExpanded: dialogOpen, ariaHasPopup: 'dialog' }"
+    @click="dialogOpen = true"
+  >Open package dialog</DrButton>
+  <DrDialog v-model="dialogOpen" id="package-dialog" title="Package dialog" mode="explicit" description="Installed Vue template" :initial-focus="() => done">
     <template #footer><button ref="done" @click="dialogOpen = false">Done</button></template>
   </DrDialog>
   <label>Locale <select v-model="locale"><option>en-US</option><option>ru-RU</option><option>en-GB</option></select></label>
   <DrConfigProvider :translate="translate" :locale="locale">
-    <DrButton @click="showFeedback"><DrCloseIcon /> Feedback</DrButton>
+    <DrIconButton id="feedback" title="Feedback" focus-ring="inside" @click="showFeedback"><DrCloseIcon /></DrIconButton>
     <DrInput v-model="text" label="Text" :aria="{ ariaInvalid: true }" />
     <DrInputDate v-model="date" label="Date" :aria="{ ariaInvalid: true }" :disabled="controlsState.controls.date.disabled" @update:model-value="updates += 1" />
     <DrInputTime v-model="time" label="Time" state="error" :aria="{ ariaInvalid: false }" @update:model-value="updates += 1" />

@@ -33,7 +33,9 @@ export { default as DrDialog } from '@/dialogs/components/DrDialog/DrDialog.vue'
 export { useDrDialog } from '@/dialogs/composables/useDrDialog/useDrDialog';
 export type { DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService } from '@/dialogs/types';
 export type { DrDialogProps, DrDialogEmits, DrDialogSlots } from '@/dialogs/components/DrDialog/types';
-export type { DrButtonVariant, DrButtonAria, DrFocusRing } from '@/actions/components/DrButton/types';
+export type { DrButtonVariant, DrButtonAria } from '@/actions/components/DrButton/types';
+export type { DrIconButtonAria } from '@/actions/components/DrIconButton/types';
+export type { DrFocusRing } from '@/actions/types';
 export type { DrAlertData, DrErrorAlertData } from '@/feedback/types';
 export type { DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@/feedback/toasts/types';
 export type { DrInputDateStatus } from '@/forms/components/DrInputDate/types';

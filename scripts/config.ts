@@ -11,7 +11,7 @@ export const publicTypeExports = [
   'DrDialogOptions', 'DrDialogButtonOptions', 'DrDialogMessageOptions', 'DrDialogConfirmOptions', 'DrDialogService',
   'DrLanguage', 'DrLocale', 'DrFrontProviderProps', 'DrConfigProviderProps', 'DrMessageKey', 'DrTranslationRequest', 'DrTranslateOverride',
   'DrToastService', 'DrToastOptions', 'DrToastVariantOptions', 'DrToastVariant',
-  'DrButtonVariant', 'DrButtonAria', 'DrFocusRing', 'DrAlertData', 'DrErrorAlertData', 'DrInputDateStatus', 'DrInputNumberStatus',
+  'DrButtonVariant', 'DrButtonAria', 'DrIconButtonAria', 'DrFocusRing', 'DrAlertData', 'DrErrorAlertData', 'DrInputDateStatus', 'DrInputNumberStatus',
   'DrInputTimeSmallestUnit', 'DrInputTimeStatus', 'DrTextareaProps', 'DrTextareaEmits', 'DrTextareaExposed',
   'ControlStateDescriptor', 'DrMask', 'DrMaskedInputStatus', 'DrInputType',
 ];

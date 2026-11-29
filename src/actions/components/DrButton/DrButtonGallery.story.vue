@@ -8,9 +8,14 @@ defineOptions({ inheritAttrs: false });
 const disabled = ref(false);
 const loading = ref(false);
 const clicks = ref(0);
+const reviewed = ref(false);
 
 function handleClick() {
   clicks.value += 1;
+}
+
+function toggleReviewed() {
+  reviewed.value = !reviewed.value;
 }
 
 function handleReset() {
@@ -113,7 +118,7 @@ function handleReset() {
       <div class="GalleryExample__row">
         <DrIconButton
           class="DrButtonGallery__iconButton"
-          :aria="{ ariaLabel: 'Reset count' }"
+          title="Reset count"
           @click="handleReset"
         >
           <DrCloseIcon :size="24" />
@@ -121,7 +126,17 @@ function handleReset() {
 
         <DrIconButton
           class="DrButtonGallery__iconButton"
-          :aria="{ ariaLabel: 'Save unavailable' }"
+          title="Mark as reviewed"
+          :aria="{ ariaPressed: reviewed }"
+          focus-ring="inside"
+          @click="toggleReviewed"
+        >
+          <DrCheckIcon :size="24" />
+        </DrIconButton>
+
+        <DrIconButton
+          class="DrButtonGallery__iconButton"
+          title="Save unavailable"
           disabled
         >
           <DrCheckIcon :size="24" />
@@ -141,6 +156,10 @@ function handleReset() {
     height: 44px;
     border: 1px solid var(--dr-color-border-primary);
     border-radius: var(--dr-border-radius-control);
+  }
+
+  .DrButtonGallery__iconButton[aria-pressed='true'] {
+    background: var(--dr-color-background-highlight);
   }
 
   .DrButtonGallery__iconButton:disabled {

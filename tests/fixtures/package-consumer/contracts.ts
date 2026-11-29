@@ -1,5 +1,5 @@
-import { DrFrontProvider, DrConfigProvider, DrButton, DrDialog, useDrDialog, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
-import type { DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
+import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
+import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
 import type { DrInputType } from '@protoapps/dr-front';
 
@@ -45,8 +45,29 @@ prompts.message({ title: 'Ready?', initialFocus: () => null });
 prompts.open(DrInput);
 void [acknowledged, confirmed];
 
+declare const iconButton: InstanceType<typeof DrIconButton>;
+const iconAria = {
+  ariaLabel: undefined, ariaControls: 'panel', ariaDescribedBy: 'hint',
+  ariaPressed: 'mixed', ariaExpanded: false, ariaHasPopup: 'menu',
+} satisfies DrIconButtonAria;
+const iconButtonProps: typeof iconButton.$props = {
+  title: 'Pin', id: undefined, aria: iconAria, disabled: undefined, tabindex: -1, focusRing: 'inside',
+};
+// @ts-expect-error The tooltip is required even when an accessible name is supplied.
+const missingIconTitle: typeof iconButton.$props = { aria: { ariaLabel: 'Pin' } };
+// @ts-expect-error Only a pressed state can be mixed.
+const invalidExpanded: DrIconButtonAria = { ariaExpanded: 'mixed' };
+// @ts-expect-error Use a boolean for a two-state toggle.
+const invalidPressed: DrButtonAria = { ariaPressed: 'false' };
+// @ts-expect-error A tooltip is not an ARIA popup type.
+const invalidPopup: DrIconButtonAria = { ariaHasPopup: 'tooltip' };
+void [iconButtonProps, missingIconTitle, invalidExpanded, invalidPressed, invalidPopup];
+
 declare const button: InstanceType<typeof DrButton>;
-const buttonProps: typeof button.$props = { variant: 'outline', size: 'small', state: 'warning', form: 'parameters', type: 'submit' };
+const buttonProps: typeof button.$props = {
+  variant: 'outline', size: 'small', state: 'warning', form: 'parameters', type: 'submit',
+  title: undefined, tabindex: undefined, aria: { ...iconAria, ariaInvalid: undefined },
+};
 // @ts-expect-error Form association uses an HTML id string.
 const invalidButtonForm: typeof button.$props = { form: 42 };
 void invalidButtonForm;

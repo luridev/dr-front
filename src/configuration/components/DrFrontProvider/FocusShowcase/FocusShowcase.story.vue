@@ -246,7 +246,7 @@ function handleShowToast() {
 
         <DrIconButton
           class="DrFocusShowcase__iconButton"
-          :aria="{ ariaLabel: 'Save with icon' }"
+          title="Save with icon"
           @click="handleSave"
         >
           <DrCheckIcon :size="24" />

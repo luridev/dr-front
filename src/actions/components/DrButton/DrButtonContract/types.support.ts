@@ -1,6 +1,6 @@
 import type { DrButtonProps } from '@/actions/components/DrButton/types';
 
-export type DrButtonContractProps = Pick<DrButtonProps, 'disabled' | 'loading' | 'focusRing'> & {
+export type DrButtonContractProps = Pick<DrButtonProps, 'title' | 'tabindex' | 'aria' | 'message' | 'disabled' | 'loading' | 'focusRing'> & {
   incomingClass?: string;
   conditionalClass?: boolean;
 };

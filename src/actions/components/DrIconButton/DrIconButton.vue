@@ -7,6 +7,7 @@ defineOptions({
 
 const props = withDefaults(defineProps<DrIconButtonProps>(), {
   disabled: false,
+  focusRing: 'outside',
 });
 
 const emit = defineEmits<DrIconButtonEmits>();
@@ -24,14 +25,20 @@ function handleClick(event: MouseEvent) {
 
 <template>
   <button
+    :id="props.id"
     class="DrIconButton"
     :class="$attrs.class"
     type="button"
+    :title="props.title"
     :disabled="props.disabled"
     :tabindex="props.tabindex"
-    :aria-label="props.aria.ariaLabel"
-    :aria-controls="props.aria.ariaControls"
-    :data-dr-focus-inset="$attrs['data-dr-focus-inset']"
+    :aria-label="props.aria?.ariaLabel ?? props.title"
+    :aria-controls="props.aria?.ariaControls"
+    :aria-describedby="props.aria?.ariaDescribedBy"
+    :aria-pressed="props.aria?.ariaPressed"
+    :aria-expanded="props.aria?.ariaExpanded"
+    :aria-haspopup="props.aria?.ariaHasPopup"
+    :data-dr-focus-inset="props.focusRing === 'inside' ? '' : undefined"
     @pointerdown="handlePointerdown"
     @click="handleClick"
   >
@@ -55,5 +62,9 @@ function handleClick(event: MouseEvent) {
     color: inherit;
     font: inherit;
     cursor: pointer;
+  }
+
+  :where(.DrIconButton:disabled) {
+    cursor: var(--dr-disabled-cursor);
   }
 </style>

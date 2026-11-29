@@ -71,7 +71,7 @@ function handleFocusOut(event: FocusEvent) {
     <DrIconButton
       class="DrToast__close"
       :tabindex="props.closeButtonTabindex"
-      :aria="{ ariaLabel: t('toast.close') }"
+      :title="t('toast.close')"
       @click="handleClose"
     >
       <DrCloseIcon :size="16" />

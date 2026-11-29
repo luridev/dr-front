@@ -1,12 +1,14 @@
-export type DrIconButtonAria = {
-  ariaLabel: string;
-  ariaControls?: string;
-};
+import type { ActionAria, DrFocusRing } from '@/actions/types';
+
+export type DrIconButtonAria = ActionAria;
 
 export type DrIconButtonProps = {
-  aria: DrIconButtonAria;
-  disabled?: boolean;
+  title: string;
+  id?: string | undefined;
+  aria?: DrIconButtonAria | undefined;
+  disabled?: boolean | undefined;
   tabindex?: number | undefined;
+  focusRing?: DrFocusRing | undefined;
 };
 
 export type DrIconButtonEmits = {
