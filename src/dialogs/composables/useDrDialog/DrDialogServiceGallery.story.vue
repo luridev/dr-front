@@ -22,7 +22,7 @@ async function removeDraft() {
   const confirmed = await dialog.confirm({
     title: 'Delete draft?',
     description: 'The draft will be permanently removed.',
-    role: 'alertdialog',
+    aria: { role: 'alertdialog' },
     mode: 'dismissible',
     confirmButton: { label: 'Delete', state: 'danger', size: 'small' },
     cancelButton: { label: 'Keep draft', variant: 'ghost' },

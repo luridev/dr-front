@@ -3,6 +3,26 @@ import { expect, test } from '~/tests/playwright/fixtures';
 const story = 'forms/components/DrSelect/DrSelectHostReadiness/DrSelectHostReadiness';
 
 test.describe('DrSelectHostReadiness', () => {
+  test('updates the closed trigger on resize and keeps the open dialog until dismissal', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 900, height: 844 });
+    const component = await mount(story, { ready: true });
+    const trigger = component.getByRole('combobox', { includeHidden: true });
+    const dialog = page.getByRole('dialog', { name: 'Ready select' });
+
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await page.setViewportSize({ width: 900, height: 844 });
+    await expect(dialog).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+    await trigger.click();
+    await expect(page.getByRole('listbox', { name: 'Ready select' })).toBeVisible();
+  });
+
   test('a detached and reattached background selects the current presentation on the first opening', async ({ mount, page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
 
@@ -67,6 +87,7 @@ test.describe('DrSelectHostReadiness', () => {
     const trigger = component.getByRole('combobox', { name: 'Ready select' });
     const popup = page.getByRole('listbox', { name: 'Ready select', exact: true });
 
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
     await trigger.click();
     await expect(popup).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -87,6 +108,7 @@ test.describe('DrSelectHostReadiness', () => {
     await popup.getByRole('option', { name: 'Option 20 with a longer label', exact: true }).click();
     await expect(trigger).toHaveText('Option 20 with a longer label');
     await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await trigger.click();
 
     const dialog = page.getByRole('dialog', { name: 'Ready select' });
@@ -119,6 +141,7 @@ test.describe('DrSelectHostReadiness', () => {
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole('listbox')).toHaveCount(0);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
     await expect(trigger).toBeFocused();
     await expect(background).not.toHaveAttribute('inert');
     await expect(page.locator('body')).toHaveCSS('overflow', 'clip');
@@ -129,6 +152,7 @@ test.describe('DrSelectHostReadiness', () => {
     await page.getByRole('option', { name: 'Option 2 with a longer label', exact: true }).click();
     await expect(trigger).toHaveText('Option 2 with a longer label');
     await component.update({ ready: true });
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     await trigger.click();
     await expect(dialog).toBeVisible();
     await component.unmount();

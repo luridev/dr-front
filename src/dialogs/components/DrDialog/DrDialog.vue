@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
         :class="$attrs.class"
         :title="props.title"
         :description="props.description"
-        :role="props.role"
+        :role="props.aria?.role"
         :initial-focus="props.initialFocus"
         :close="dismissible ? requestClose : undefined"
         focus-title

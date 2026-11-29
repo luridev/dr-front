@@ -1,8 +1,10 @@
+import type { DrDialogAria } from '@/dialogs/components/DrDialog/types';
+
 export type DrDialogSurfaceProps = {
   id: string;
   title: string;
   description?: string | undefined;
-  role?: 'dialog' | 'alertdialog' | undefined;
+  role?: DrDialogAria['role'];
   close?: (() => void) | undefined;
   initialFocus?: ((root: HTMLElement) => HTMLElement | null) | undefined;
   focusTitle?: boolean;

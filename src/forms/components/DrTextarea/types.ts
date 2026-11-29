@@ -2,7 +2,7 @@ import type { ControlState, DrControlFieldProps, DrControlKind } from '@/forms/c
 import type { DrTextareaBaseEmits, DrTextareaBaseProps } from '@/forms/components/DrTextareaBase/types';
 
 export type DrTextareaAria = {
-  clearButtonAriaLabel?: string;
+  clearButtonAriaLabel?: string | undefined;
 };
 
 export type DrTextareaMode = 'textarea' | 'content';
@@ -12,7 +12,7 @@ export type DrTextareaProps = DrControlFieldProps &
     DrTextareaBaseProps,
     'maxLength' | 'placeholder' | 'rows' | 'readonly' | 'inputMode' | 'enterKeyHint' | 'spellCheck' | 'autoCapitalize' | 'autoCorrect'
   > & {
-    aria?: DrTextareaAria;
+    aria?: DrTextareaAria | undefined;
     clearable?: boolean;
     kind?: DrControlKind;
     mode?: DrTextareaMode;

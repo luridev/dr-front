@@ -7,6 +7,7 @@ export const publicRuntimeExports = [
 ];
 
 export const publicTypeExports = [
+  'DrDialogAria', 'DrOutputAria', 'DrInputAria', 'DrInputDateAria', 'DrInputNumberAria', 'DrInputTimeAria', 'DrTextareaAria', 'DrTabSwitcherAria',
   'DrDialogProps', 'DrDialogEmits', 'DrDialogSlots',
   'DrDialogOptions', 'DrDialogButtonOptions', 'DrDialogMessageOptions', 'DrDialogConfirmOptions', 'DrDialogService',
   'DrLanguage', 'DrLocale', 'DrFrontProviderProps', 'DrConfigProviderProps', 'DrMessageKey', 'DrTranslationRequest', 'DrTranslateOverride',

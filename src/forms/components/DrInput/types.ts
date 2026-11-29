@@ -3,7 +3,7 @@ import type { DrControlFieldProps } from '@/forms/components/DrControl/types';
 
 export type DrInputAria = {
   ariaInvalid?: boolean | undefined;
-  role?: string;
+  role?: string | undefined;
   ariaValueMin?: number | undefined;
   ariaValueMax?: number | undefined;
   ariaValueNow?: number | undefined;

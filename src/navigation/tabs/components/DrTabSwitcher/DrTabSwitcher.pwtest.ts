@@ -5,10 +5,10 @@ test.describe('DrTabSwitcher', () => {
     const component = await mount('navigation/tabs/components/DrTabSwitcher/DrTabsGallery', { sparse: true });
     const tabs = component.getByRole('tablist', { name: 'Project sections' });
     const overview = tabs.getByRole('tab', { name: 'Overview' });
-    const settings = tabs.getByRole('tab', { name: 'Settings' });
+    const settings = tabs.getByRole('tab', { name: 'Project settings' });
     const history = tabs.getByRole('tab', { name: 'History' });
 
-    await expect(tabs.getByRole('tab')).toHaveText(['Overview', 'Settings', 'History']);
+    await expect(tabs.getByRole('tab')).toHaveText(['Overview', 'Project settings', 'History']);
     await overview.press('ArrowRight');
     await expect(settings).toHaveAttribute('aria-selected', 'true');
     await expect(settings).toBeFocused();
@@ -25,8 +25,12 @@ test.describe('DrTabSwitcher', () => {
     const overview = tabs.getByRole('tab', { name: 'Overview', exact: true });
 
     await component.getByRole('checkbox', { name: 'Reverse order', exact: true }).check();
-    await expect(tabs.getByRole('tab')).toHaveText(['History', 'Settings', 'Overview']);
-    await tabs.getByRole('tab', { name: 'Settings', exact: true }).click();
+    await expect(tabs.getByRole('tab')).toHaveText(['History', 'Project settings', 'Overview']);
+    await tabs.getByRole('tab', { name: 'Project settings', exact: true }).click();
+    const panel = component.getByRole('tabpanel', { name: 'Project settings' });
+    const selectedTab = tabs.getByRole('tab', { selected: true });
+    await expect(panel).toBeVisible();
+    await expect(selectedTab).toHaveAttribute('aria-controls', await panel.getAttribute('id') ?? '');
     await page.keyboard.press('ArrowRight');
 
     await expect(overview).toHaveAttribute('aria-selected', 'true');

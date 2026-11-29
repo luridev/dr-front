@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import { DrConfigProvider, DrButton, DrIconButton, DrDialog, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
-import type { DrLocale, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus } from '@protoapps/dr-front';
+import { DrConfigProvider, DrButton, DrIconButton, DrDialog, DrOutput, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
+import type { DrInputAria, DrLocale, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
-import { ref, useTemplateRef } from 'vue';
+import { reactive, ref, useTemplateRef } from 'vue';
 
 defineOptions({ inheritAttrs: false });
 
 const toast = useDrToast();
+const temporalAria = reactive<DrInputAria>({
+  ariaInvalid: true, clearButtonAriaLabel: 'Clear temporal field', role: 'spinbutton',
+  ariaValueMin: 0, ariaValueMax: 60, ariaValueNow: 7, ariaValueText: 'Seven',
+});
+
 const dialogOpen = ref(false);
 const done = useTemplateRef<HTMLButtonElement>('done');
 const text = ref('Package text');
@@ -32,6 +37,13 @@ const translate: DrTranslateOverride = ({ language, key, params }) => language =
   ? `Стереть ${params.label}`
   : undefined;
 
+function updateTemporalAria() {
+  temporalAria.ariaInvalid = false;
+  temporalAria.clearButtonAriaLabel = 'Reset temporal field';
+  temporalAria.role = 'slider';
+  temporalAria.ariaValueNow = 8;
+}
+
 function setNativeNumber() {
   nativeNumber.value = '2';
 }
@@ -48,15 +60,15 @@ function showFeedback() {
     :aria="{ ariaControls: 'package-dialog', ariaExpanded: dialogOpen, ariaHasPopup: 'dialog' }"
     @click="dialogOpen = true"
   >Open package dialog</DrButton>
-  <DrDialog v-model="dialogOpen" id="package-dialog" title="Package dialog" mode="explicit" description="Installed Vue template" :initial-focus="() => done">
+  <DrDialog v-model="dialogOpen" id="package-dialog" title="Package dialog" :aria="{ role: 'alertdialog' }" mode="explicit" description="Installed Vue template" :initial-focus="() => done">
     <template #footer><button ref="done" @click="dialogOpen = false">Done</button></template>
   </DrDialog>
   <label>Locale <select v-model="locale"><option>en-US</option><option>ru-RU</option><option>en-GB</option></select></label>
   <DrConfigProvider :translate="translate" :locale="locale">
     <DrIconButton id="feedback" title="Feedback" focus-ring="inside" @click="showFeedback"><DrCloseIcon /></DrIconButton>
     <DrInput v-model="text" label="Text" :aria="{ ariaInvalid: true }" />
-    <DrInputDate v-model="date" label="Date" :aria="{ ariaInvalid: true }" :disabled="controlsState.controls.date.disabled" @update:model-value="updates += 1" />
-    <DrInputTime v-model="time" label="Time" state="error" :aria="{ ariaInvalid: false }" @update:model-value="updates += 1" />
+    <DrInputDate v-model="date" label="Date" :aria="temporalAria" :disabled="controlsState.controls.date.disabled" @update:model-value="updates += 1" />
+    <DrInputTime v-model="time" label="Time" state="error" :aria="temporalAria" @update:model-value="updates += 1" />
     <DrInputNumber v-model="number" label="Number" :min="1" :max="10" :aria="{ ariaInvalid: false }" @update:model-value="updates += 1" @update:status="numberStatus = $event" />
     <DrMaskedInput v-model="code" mask="000-000" label="Code" :aria="{ ariaInvalid: true }" @update:status="status = $event" />
     <DrMaskedInput v-model="digits" :mask="digitsMask" label="Digits" />
@@ -68,7 +80,8 @@ function showFeedback() {
     <output id="native-number-updates">{{ nativeNumberUpdates }}</output>
     <output id="masked-models">{{ code }}|{{ digits }}|{{ serial }}|{{ repeated }}</output>
     <span>{{ status }}</span>
-    <output id="models">{{ date }}|{{ time }}|{{ number }}</output>
+    <button @click="updateTemporalAria">Update field ARIA</button>
+    <DrOutput :aria="{ ariaLabel: 'Temporal models' }">{{ date }}|{{ time }}|{{ number }}</DrOutput>
     <output id="updates">{{ updates }}</output>
     <output id="number-status">{{ numberStatus }}</output>
   </DrConfigProvider>

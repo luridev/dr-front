@@ -14,7 +14,7 @@ export type DrButtonAria = ActionAria & {
 };
 
 export type DrButtonProps = {
-  id?: string;
+  id?: string | undefined;
   title?: string | undefined;
   tabindex?: number | undefined;
   form?: ButtonHTMLAttributes['form'];
@@ -26,7 +26,7 @@ export type DrButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   message?: DrButtonMessage;
-  aria?: DrButtonAria;
+  aria?: DrButtonAria | undefined;
 };
 
 export type DrButtonEmits = {

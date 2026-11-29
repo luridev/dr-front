@@ -64,7 +64,7 @@ const tabs = computed(() => {
       <DrTabPanel
         class="GalleryExample__panel"
         switcher-id="gallery-tabs"
-        panel-id="Settings"
+        panel-id="Project settings"
         :current="current"
       >
         <DrInput

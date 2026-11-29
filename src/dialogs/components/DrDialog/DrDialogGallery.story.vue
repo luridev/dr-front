@@ -188,7 +188,7 @@ onScopeDispose(stopSave);
       v-model="deleting"
       title="Delete draft?"
       description="The draft will be permanently removed from this project."
-      role="alertdialog"
+      :aria="{ role: 'alertdialog' }"
       mode="explicit"
       :initial-focus="initialCancel"
       :return-focus="returnToProjects"

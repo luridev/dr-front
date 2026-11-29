@@ -3,7 +3,7 @@ import { nextTick, useId, useTemplateRef } from 'vue';
 import { useCollectionKeys } from '@/collections/composables/useCollectionKeys/useCollectionKeys';
 import DrControl from '@/forms/components/DrControl/DrControl.vue';
 import { isSameValue } from '@/forms/lib/isSameValue/isSameValue';
-import type { DrRadioGroupDirection, DrRadioGroupProps } from '@/forms/components/DrRadioGroup/types';
+import type { DrRadioGroupDirection, DrRadioGroupProps, DrRadioGroupSlots } from '@/forms/components/DrRadioGroup/types';
 
 defineOptions({
   inheritAttrs: false,
@@ -16,6 +16,8 @@ const props = withDefaults(defineProps<DrRadioGroupProps<T>>(), {
 });
 
 const model = defineModel<T>({ required: true });
+
+defineSlots<DrRadioGroupSlots<T>>();
 
 const directionClasses = {
   row: 'DrRadioGroup_row',

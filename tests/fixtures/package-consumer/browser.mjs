@@ -23,14 +23,23 @@ try {
   const date = page.getByRole('textbox', { name: 'Date', exact: true });
   const time = page.getByRole('textbox', { name: 'Time', exact: true });
   const number = page.getByRole('spinbutton', { name: 'Number', exact: true });
-  const models = page.locator('#models');
+  const models = page.locator('output').and(page.getByRole('status', { name: 'Temporal models', exact: true }));
   const updates = page.locator('#updates');
 
   for (const input of [page.getByRole('textbox', { name: 'Text', exact: true }), date, page.getByRole('textbox', { name: 'Code', exact: true })]) {
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(input.locator('xpath=ancestor::*[@data-dr-focus-surface][1]')).not.toHaveClass(/DrControl__control_error/);
   }
-  await expect(time).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(time).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByRole('button', { name: 'Clear temporal field' })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Update field ARIA' }).click();
+  await expect(page.getByRole('button', { name: 'Reset temporal field' })).toHaveCount(2);
+  for (const input of [date, time]) {
+    await expect(input).not.toHaveAttribute('aria-invalid');
+    for (const attribute of ['role', 'aria-valuenow', 'aria-valuemin', 'aria-valuemax', 'aria-valuetext']) {
+      await expect(input).not.toHaveAttribute(attribute);
+    }
+  }
   await expect(time.locator('xpath=ancestor::*[@data-dr-focus-surface][1]')).toHaveClass(/DrControl__control_error/);
   await expect(number).not.toHaveAttribute('aria-invalid', 'true');
   await expect(number).toHaveAttribute('aria-valuenow', '1234567');
@@ -79,7 +88,7 @@ try {
   await expect(page.getByText('Package consumer notification', { exact: true })).toBeVisible();
   const templateOpener = page.getByRole('button', { name: 'Open package dialog' });
   await templateOpener.press('Enter');
-  const templateDialog = page.getByRole('dialog', { name: 'Package dialog' });
+  const templateDialog = page.getByRole('alertdialog', { name: 'Package dialog' });
   await expect(templateDialog).toHaveAccessibleDescription('Installed Vue template');
   const done = templateDialog.getByRole('button', { name: 'Done' });
   await expect(done).toBeFocused();
@@ -115,7 +124,7 @@ try {
   const confirm = page.getByRole('dialog', { name: 'Approve import?' });
   await expect(confirm.getByRole('button', { name: 'Keep reviewing' })).toBeFocused();
   await confirm.getByRole('button', { name: 'OK' }).press('Enter');
-  const ack = page.getByRole('dialog', { name: 'Import approved' }).getByRole('button', { name: 'OK' });
+  const ack = page.getByRole('alertdialog', { name: 'Import approved' }).getByRole('button', { name: 'OK' });
   await expect(ack).toBeFocused();
   await ack.press('Enter');
   await expect(dialog.locator('output')).toHaveText('Reviewed');

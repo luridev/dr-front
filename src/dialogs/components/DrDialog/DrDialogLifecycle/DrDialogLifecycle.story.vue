@@ -55,7 +55,7 @@ function returnFocus() {
           :model-value="props.open"
           :title="props.title"
           :description="props.description"
-          :role="props.role"
+          :aria="props.aria"
           :initial-focus="initialFocus"
           :return-focus="returnFocus"
           :mode="props.mode"

@@ -1,1 +1,1 @@
-export const galleryTabs = ['Overview', 'Settings', 'History'] as const;
+export const galleryTabs = ['Overview', 'Project settings', 'History'] as const;

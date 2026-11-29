@@ -1,3 +1,7 @@
+export type DrTabSwitcherSlots<T extends string> = {
+  item: (props: { item: T; index: number; selected: boolean }) => unknown;
+};
+
 export type DrTabSwitcherOrientation = 'horizontal' | 'vertical';
 
 export type DrTabSwitcherAria = {

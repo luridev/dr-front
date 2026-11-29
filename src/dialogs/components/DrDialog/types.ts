@@ -1,9 +1,13 @@
+export type DrDialogAria = {
+  role?: 'dialog' | 'alertdialog' | undefined;
+};
+
 export type DrDialogProps = {
   modelValue: boolean;
   id?: string | undefined;
   title: string;
   description?: string | undefined;
-  role?: 'dialog' | 'alertdialog' | undefined;
+  aria?: DrDialogAria | undefined;
   mode?: 'explicit' | 'dismissible' | undefined;
   initialFocus?: ((root: HTMLElement) => HTMLElement | null) | undefined;
   returnFocus?: ((opener: HTMLElement | null) => HTMLElement | null) | undefined;

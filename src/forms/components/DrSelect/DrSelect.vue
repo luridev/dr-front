@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import { computed, nextTick, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue';
 import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
 import DrControl from '@/forms/components/DrControl/DrControl.vue';
 import DrSelectList from '@/forms/components/DrSelect/components/DrSelectList/DrSelectList.vue';
@@ -77,7 +77,8 @@ watch(model, () => {
   navigation.activateInitialItem();
 });
 
-const presentation = ref<DrSelectPresentation>('listbox');
+const isMobile = ref(false);
+let viewport: MediaQueryList | undefined;
 const dialogInitialActiveIndex = ref<number>();
 
 const hasSelection = computed(() => model.value !== undefined);
@@ -156,7 +157,7 @@ function closeItemsDialog() {
 }
 
 const { triggerAria } = useDrSelectAria({
-  presentation,
+  presentation: getPreferredPresentation,
   isDesktopOpen: desktopPopup.isOpen,
   isDialogOpen: isItemsDialogOpen,
   desktopListboxId,
@@ -165,8 +166,12 @@ const { triggerAria } = useDrSelectAria({
   itemsCount: () => props.items.length,
 });
 
-function updatePresentation() {
-  presentation.value = overlay.isModalAvailable() && window.matchMedia(mobileMediaQuery).matches ? 'dialog' : 'listbox';
+function getPreferredPresentation(mobile = isMobile.value): DrSelectPresentation {
+  return mobile && overlay.isModalAvailable() ? 'dialog' : 'listbox';
+}
+
+function handleViewportChange(event: MediaQueryListEvent) {
+  isMobile.value = event.matches;
 }
 
 function openOptions(initialActiveItem: DrSelectInitialActiveItem = 'selected') {
@@ -174,15 +179,15 @@ function openOptions(initialActiveItem: DrSelectInitialActiveItem = 'selected') 
     return;
   }
 
-  updatePresentation();
+  const presentation = getPreferredPresentation(viewport?.matches);
 
-  if (presentation.value === 'listbox' && !desktopPopup.ownerActive.value) {
+  if (presentation === 'listbox' && !desktopPopup.ownerActive.value) {
     return;
   }
 
   navigation.activateInitialItem(initialActiveItem);
 
-  if (presentation.value === 'dialog') {
+  if (presentation === 'dialog') {
     dialogInitialActiveIndex.value = navigation.activeIndex.value;
 
     openItemsDialog();
@@ -250,8 +255,12 @@ watch(effectiveDisabled, (disabled) => {
 });
 
 onMounted(() => {
-  updatePresentation();
+  viewport = window.matchMedia(mobileMediaQuery);
+  isMobile.value = viewport.matches;
+  viewport.addEventListener('change', handleViewportChange);
 });
+
+onBeforeUnmount(() => viewport?.removeEventListener('change', handleViewportChange));
 
 defineExpose<DrSelectExposed>({
   focus,

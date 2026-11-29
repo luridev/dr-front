@@ -1,4 +1,8 @@
+export type DrOutputAria = {
+  ariaLabel?: string | undefined;
+};
+
 export type DrOutputProps = {
-  accessibleLabel?: string;
+  aria?: DrOutputAria | undefined;
   loading?: boolean;
 };

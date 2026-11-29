@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<DrOutputProps>(), {
   <output
     class="DrOutput"
     :class="$attrs.class"
-    :aria-label="props.accessibleLabel"
+    :aria-label="props.aria?.ariaLabel"
     aria-live="polite"
     aria-atomic="true"
     :aria-busy="props.loading"

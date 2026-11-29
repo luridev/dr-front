@@ -1,8 +1,8 @@
-import type { DrDialogButtonOptions, DrDialogOptions } from '@/dialogs/types';
+import type { DrDialogSurfaceProps } from '@/dialogs/components/DrDialogSurface/types';
+import type { DrDialogButtonOptions } from '@/dialogs/types';
 
-export type DrDialogPromptProps = Omit<DrDialogOptions, 'mode'> & {
+export type DrDialogPromptProps = Pick<DrDialogSurfaceProps, 'title' | 'description' | 'role' | 'close'> & {
   button?: DrDialogButtonOptions | undefined;
   cancelButton?: DrDialogButtonOptions | undefined;
-  close?: (() => void) | undefined;
   answer: (confirmed: boolean) => void;
 };

@@ -20,7 +20,7 @@ export function useDrSelectAria({
     return {
       expanded: desktopOpen || dialogOpen,
       controls: desktopOpen ? desktopListboxId : dialogOpen ? dialogId : undefined,
-      hasPopup: toValue(presentation),
+      hasPopup: desktopOpen ? 'listbox' : dialogOpen ? 'dialog' : toValue(presentation),
       activeDescendant:
         desktopOpen && index >= 0 && index < itemCount ? `${desktopListboxId}-option-${index}` : undefined,
     };

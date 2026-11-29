@@ -6,6 +6,7 @@ import type { ComponentPublicInstance } from 'vue';
 import type {
   DrTabSwitcherOrientation,
   DrTabSwitcherProps,
+  DrTabSwitcherSlots,
 } from '@/navigation/tabs/components/DrTabSwitcher/types';
 
 defineOptions({
@@ -18,6 +19,8 @@ const props = withDefaults(defineProps<DrTabSwitcherProps<T>>(), {
 
 const model = defineModel<T>({ required: true });
 
+defineSlots<DrTabSwitcherSlots<T>>();
+
 const orientationClasses = {
   horizontal: 'DrTabSwitcher_horizontal',
   vertical: 'DrTabSwitcher_vertical',
@@ -27,7 +30,6 @@ const tabButtonRefs = new Map<T, HTMLButtonElement>();
 
 const rootAriaOrientation = computed(() => (props.orientation === 'vertical' ? 'vertical' : undefined));
 
-// flat(0) skips array holes so rendering, keyboard navigation and slot indices agree.
 const items = computed(() => props.items.flat(0));
 
 const selectedIndex = computed(() => {

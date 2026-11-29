@@ -81,7 +81,10 @@ function handleBlur(event: FocusEvent) {
     :autocomplete="props.autocomplete"
     :input-mode="props.inputMode"
     :enter-key-hint="props.enterKeyHint"
-    :aria="props.aria"
+    :aria="{
+      ariaInvalid: props.aria?.ariaInvalid,
+      clearButtonAriaLabel: props.aria?.clearButtonAriaLabel,
+    }"
     @update:model-value="updateInputValue"
     @focus="handleFocus"
     @blur="handleBlur"

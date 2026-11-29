@@ -7,7 +7,7 @@ export type DialogLifecycleProps = {
   active?: boolean;
   title?: string;
   description?: string;
-  role?: DrDialogProps['role'];
+  aria?: DrDialogProps['aria'];
   mode?: DrDialogProps['mode'];
   contextLabel?: string;
   outsideFocus?: boolean;

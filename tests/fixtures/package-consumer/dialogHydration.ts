@@ -9,7 +9,7 @@ const ReviewAction = defineComponent({
 
     async function review() {
       if (await dialog.confirm({ title: 'Approve import?' })) {
-        await dialog.message({ title: 'Import approved' });
+        await dialog.message({ title: 'Import approved', aria: { role: 'alertdialog' } });
         reviewed.value = true;
       }
     }

@@ -30,7 +30,13 @@ export function useDrDialog(): DrDialogService {
       const close = options.mode === 'dismissible' ? cancel : undefined;
 
       const props: DrDialogPromptProps = {
-        title: options.title, description: options.description, role: options.role, button, cancelButton, close, answer,
+        title: options.title,
+        description: options.description,
+        role: options.aria?.role,
+        button,
+        cancelButton,
+        close,
+        answer,
       };
 
       const handle = overlay.open({

@@ -43,19 +43,20 @@ test.describe('DrDialog', () => {
   });
 
   test('uses the supplied role, title and description as given', async ({ mount, page }) => {
-    const root = await mount(lifecycle, { open: true, title: '', role: 'alertdialog' });
+    const root = await mount(lifecycle, { open: true, title: '', aria: { role: 'alertdialog' } });
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAccessibleName('');
     const heading = dialog.getByRole('heading');
     await expect(heading).toHaveAttribute('id', await dialog.getAttribute('aria-labelledby') ?? '');
     await expect(dialog).not.toHaveAttribute('aria-describedby');
-    await root.update({ open: true, title: 'Decision', description: '', role: 'alertdialog' });
-    await expect(dialog).toHaveAccessibleName('Decision');
-    const descriptionId = await dialog.getAttribute('aria-describedby');
-    await expect(dialog).toHaveAttribute('aria-describedby', /.+/);
-    await expect(dialog.locator('p')).toHaveAttribute('id', descriptionId ?? '');
-    await expect(dialog.locator('p')).toBeEmpty();
+    await root.update({ open: true, title: 'Decision', description: '' });
+    const updated = page.getByRole('dialog', { name: 'Decision' });
+    await expect(updated).toBeVisible();
+    const descriptionId = await updated.getAttribute('aria-describedby');
+    await expect(updated).toHaveAttribute('aria-describedby', /.+/);
+    await expect(updated.locator('p')).toHaveAttribute('id', descriptionId ?? '');
+    await expect(updated.locator('p')).toBeEmpty();
     await expect(root.locator('output')).toHaveText('0');
   });
 

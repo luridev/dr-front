@@ -36,7 +36,7 @@ export type DialogOpenOptions = {
   opener?: HTMLElement | null;
 };
 
-export type DrDialogOptions = Pick<DrDialogProps, 'title' | 'description' | 'role' | 'mode'>;
+export type DrDialogOptions = Pick<DrDialogProps, 'title' | 'description' | 'aria' | 'mode'>;
 
 export type DrDialogButtonOptions = {
   label?: string | undefined;

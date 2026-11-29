@@ -38,7 +38,7 @@ function handleRefresh() {
 
       <DrOutput
         class="GalleryExample__panel"
-        accessible-label="Live result"
+        :aria="{ ariaLabel: 'Live result' }"
         :loading="loading"
       >{{ result }}</DrOutput>
     </DrSection>
@@ -46,7 +46,7 @@ function handleRefresh() {
     <DrSection title="Custom content">
       <DrOutput
         class="GalleryExample__panel"
-        accessible-label="Export details"
+        :aria="{ ariaLabel: 'Export details' }"
       >
         <strong>Export ready</strong>
 

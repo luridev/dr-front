@@ -1,14 +1,23 @@
-import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
+import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrOutput, DrRadioGroup, DrTabSwitcher, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
-import type { DrInputType } from '@protoapps/dr-front';
+import type {
+  DrDialogAria, DrOutputAria, DrInputAria, DrInputDateAria, DrInputNumberAria, DrInputTimeAria,
+  DrTabSwitcherAria, DrTextareaAria, DrInputType,
+} from '@protoapps/dr-front';
 
 declare const dialog: InstanceType<typeof DrDialog>;
 const dialogProps: DrDialogProps = {
-  modelValue: false, title: 'Delete?', role: 'alertdialog', description: 'Remove the draft?',
+  modelValue: false, title: 'Delete?', aria: { role: 'alertdialog' }, description: 'Remove the draft?',
   mode: 'explicit', initialFocus: root => root, returnFocus: opener => opener,
 };
 const componentDialogProps: typeof dialog.$props = dialogProps;
+const dialogAria: DrDialogAria = { role: undefined };
+// @ts-expect-error The dialog owns its surface and accepts only dialog roles.
+const invalidDialogAria: DrDialogAria = { role: 'menu' };
+// @ts-expect-error The public role is nested in aria.
+const oldDialogRole: DrDialogProps = { ...dialogProps, role: 'alertdialog' };
+void [dialogAria, invalidDialogAria, oldDialogRole];
 const value: DrDialogEmits['update:modelValue'] = [false];
 dialog.$emit('update:modelValue', ...value);
 const dialogSlots: DrDialogSlots = dialog.$slots;
@@ -29,10 +38,12 @@ dialog.$emit('update:modelValue', 'no');
 void [componentDialogProps, dialogSlots, missingModel, missingTitle, invalidFocus, invalidMode, oldDismissible, oldBackdrop];
 
 const prompts: DrDialogService = useDrDialog();
-const options: DrDialogOptions = { title: 'Ready?', role: 'alertdialog', description: undefined, mode: 'dismissible' };
+const options: DrDialogOptions = { title: 'Ready?', aria: { role: 'alertdialog' }, description: undefined, mode: 'dismissible' };
 const action: DrDialogButtonOptions = { label: undefined, state: 'danger', size: 'large', variant: 'ghost' };
 const notice: DrDialogMessageOptions = { ...options, button: action };
 const question: DrDialogConfirmOptions = { ...options, confirmButton: action, cancelButton: undefined };
+// @ts-expect-error Programmatic dialogs use the same nested role contract.
+prompts.message({ title: 'Notice', role: 'alertdialog' });
 const acknowledged: Promise<void> = prompts.message(notice);
 const confirmed: Promise<boolean> = prompts.confirm(question);
 // @ts-expect-error A programmatic prompt requires a title.
@@ -44,6 +55,21 @@ prompts.message({ title: 'Ready?', initialFocus: () => null });
 // @ts-expect-error Arbitrary components are outside the service API.
 prompts.open(DrInput);
 void [acknowledged, confirmed];
+
+declare const output: InstanceType<typeof DrOutput>;
+const outputAria: DrOutputAria = { ariaLabel: undefined };
+// @ts-expect-error The accessible name is nested in aria.
+const oldOutputLabel: typeof output.$props = { accessibleLabel: 'Result' };
+void [outputAria, oldOutputLabel];
+
+const tabAria: DrTabSwitcherAria = { ariaLabel: 'Sections' };
+const tabSlots: NonNullable<Parameters<typeof DrTabSwitcher<string>>[1]>['slots'] = { item: ({ item, selected, index }) => selected ? item : index };
+const radioSlots: NonNullable<Parameters<typeof DrRadioGroup<number>>[1]>['slots'] = { item: ({ item, checked, disabled, index }) => checked || disabled ? item : index };
+// @ts-expect-error Tabs require an item renderer.
+const missingTabItem: typeof tabSlots = {};
+// @ts-expect-error A group label does not render its radio options.
+const missingRadioItem: typeof radioSlots = { label: () => 'Options' };
+void [tabAria, tabSlots, radioSlots, missingTabItem, missingRadioItem];
 
 declare const iconButton: InstanceType<typeof DrIconButton>;
 const iconAria = {
@@ -150,10 +176,10 @@ dateInput.$emit('focus', new FocusEvent('focus'));
 
 for (const ariaInvalid of [true, false, undefined]) {
   const aria = { ariaInvalid };
-  const textAria: NonNullable<typeof textInput.$props.aria> = aria;
-  const numberAria: NonNullable<typeof numberInput.$props.aria> = aria;
-  const dateAria: NonNullable<typeof dateInput.$props.aria> = aria;
-  const timeAria: NonNullable<typeof timeInput.$props.aria> = aria;
+  const textAria: NonNullable<typeof textInput.$props.aria> = { ...aria, role: undefined } satisfies DrInputAria;
+  const numberAria: NonNullable<typeof numberInput.$props.aria> = aria satisfies DrInputNumberAria;
+  const dateAria: NonNullable<typeof dateInput.$props.aria> = aria satisfies DrInputDateAria;
+  const timeAria: NonNullable<typeof timeInput.$props.aria> = aria satisfies DrInputTimeAria;
   const maskedAria: NonNullable<typeof maskedInput.$props.aria> = aria;
   void [textAria, numberAria, dateAria, timeAria, maskedAria];
 }
@@ -175,7 +201,11 @@ textarea.$emit('update:modelValue', 'next');
 textarea.$emit('limitExceeded', 50);
 
 const forwardedProps = [
-  { focusRing: undefined } satisfies typeof button.$props,
+  { id: undefined, aria: undefined, focusRing: undefined } satisfies typeof button.$props,
+  { modelValue: false, title: 'Notice', aria: undefined } satisfies typeof dialog.$props,
+  { aria: undefined } satisfies typeof output.$props,
+  { modelValue: '', aria: undefined } satisfies typeof textarea.$props,
+  { modelValue: '', aria: { clearButtonAriaLabel: undefined } satisfies DrTextareaAria } satisfies typeof textarea.$props,
   { modelValue: '', type: undefined, labelPosition: undefined, state: undefined, autocomplete: undefined } satisfies typeof textInput.$props,
   { modelValue: null, step: undefined } satisfies typeof numberInput.$props,
   { modelValue: null, smallestUnit: undefined } satisfies typeof timeInput.$props,
