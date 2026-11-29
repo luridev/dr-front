@@ -163,6 +163,7 @@ provide(floatingScopeKey, {
 
   .DrDialogSurface__description {
     margin: var(--dr-space-medium);
+    overflow-wrap: anywhere;
   }
 
   .DrDialogSurface__footer {

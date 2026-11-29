@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue';
 import { DialogField, LocalProvider } from '@/dialogs/components/DrDialog/DrDialogLifecycle/content.support';
-import { DrDialog, DrModalHost } from '@/index';
+import { DrDialog, DrModalHost, useDrDialog } from '@/index';
 import type { DialogLifecycleProps } from '@/dialogs/components/DrDialog/DrDialogLifecycle/types.support';
 
 defineOptions({ inheritAttrs: false });
@@ -13,6 +13,7 @@ const props = withDefaults(defineProps<DialogLifecycleProps>(), {
 const background = useTemplateRef<HTMLElement>('background');
 const outside = useTemplateRef<HTMLButtonElement>('outside');
 const root = computed(() => props.invalidRoot ? document.body : background.value);
+const dialog = useDrDialog();
 const requests = ref(0);
 const nested = ref(false);
 
@@ -22,6 +23,10 @@ function countRequest() {
 
 function openChild() {
   nested.value = true;
+}
+
+function openConfirmation() {
+  return dialog.confirm({ title: props.title, description: props.description });
 }
 
 function initialFocus(panel: HTMLElement) {
@@ -44,6 +49,11 @@ function returnFocus() {
         ref="outside"
         type="button"
       >Return here</button>
+
+      <button
+        type="button"
+        @click="openConfirmation"
+      >Open confirmation</button>
     </div>
 
     <output aria-label="Close requests">{{ requests }}</output>

@@ -60,6 +60,39 @@ test.describe('DrDialog', () => {
     await expect(root.locator('output')).toHaveText('0');
   });
 
+  test('wraps long descriptions in both APIs and keeps wide slot content scrollable', async ({ mount, page }) => {
+    const noteTitle = 'W'.repeat(96);
+    const props = { title: 'Delete note?', description: noteTitle };
+    const root = await mount(lifecycle, { ...props, open: false });
+    const dialog = page.getByRole('dialog', { name: props.title });
+    const body = dialog.locator('.DrDialogSurface__body');
+    const paragraph = dialog.getByRole('paragraph');
+
+    async function expectDescriptionWraps() {
+      await expect(paragraph).toHaveText(noteTitle);
+
+      const lineCount = await paragraph.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+
+        return range.getClientRects().length;
+      });
+
+      expect(lineCount).toBeGreaterThan(1);
+      expect(await body.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+    }
+
+    await root.getByRole('button', { name: 'Open confirmation' }).click();
+    await expectDescriptionWraps();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+    await root.update({ ...props, open: true });
+    await expectDescriptionWraps();
+
+    await root.update({ ...props, open: true, contextLabel: noteTitle });
+    expect(await body.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);
+  });
+
   test('late readiness, forced host loss and KeepAlive require a fresh opening', async ({ mount, page }) => {
     const root = await mount(lifecycle, { open: true, ready: false });
     const dialog = page.getByRole('dialog', { name: 'Controlled editor' });
