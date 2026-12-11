@@ -3,7 +3,7 @@ import { ref, shallowRef } from 'vue';
 import ConfigDialogContent from '@/configuration/components/DrConfigProvider/ConfigDialogContent.story.vue';
 import { useDrConfig } from '@/configuration/composables/useDrConfig/useDrConfig';
 import { useDialog } from '@/dialogs/composables/useDialog/useDialog';
-import DrAlert from '@/feedback/components/DrAlert/DrAlert.vue';
+import DrMessage from '@/feedback/components/DrMessage/DrMessage.vue';
 import { useDrToast } from '@/feedback/toasts/composables/useDrToast/useDrToast';
 import DrFilePickerButton from '@/forms/components/DrFilePickerButton/DrFilePickerButton.vue';
 import DrInput from '@/forms/components/DrInput/DrInput.vue';
@@ -89,7 +89,8 @@ function showExplicitToast() {
     :items="[]"
   />
 
-  <DrAlert
+  <DrMessage
+    variant="error"
     title="Operation failed"
     message="Application error details"
   />

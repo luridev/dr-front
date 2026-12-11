@@ -1,10 +1,35 @@
 import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrOutput, DrRadioGroup, DrTabSwitcher, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
+import { DrMessage } from '@protoapps/dr-front';
+import type { DrMessageAria, DrMessageData, DrErrorMessageData, DrMessageProps } from '@protoapps/dr-front';
 import type {
   DrDialogAria, DrOutputAria, DrInputAria, DrInputDateAria, DrInputNumberAria, DrInputTimeAria,
   DrTabSwitcherAria, DrTextareaAria, DrInputType,
 } from '@protoapps/dr-front';
+
+const messageData: DrMessageData = { variant: 'success', message: 'Saved' };
+const errorData: DrErrorMessageData = { variant: 'error', message: 'Unable to save' };
+const messageAria: DrMessageAria = { role: 'status' };
+const messageProps: DrMessageProps = { ...messageData, aria: messageAria, align: 'center' };
+declare const messageComponent: InstanceType<typeof DrMessage>;
+const componentMessageProps: typeof messageComponent.$props = messageProps;
+const minimalMessage: typeof messageComponent.$props = { message: 'Ready' };
+// @ts-expect-error Data always specifies the visual variant.
+const missingVariant: DrMessageData = { message: 'Ready' };
+// @ts-expect-error Error data narrows the variant.
+const invalidError: DrErrorMessageData = { variant: 'info', message: 'Ready' };
+// @ts-expect-error Layout belongs to component props.
+const alignedData: DrMessageData = { ...messageData, align: 'start' };
+// @ts-expect-error Announcement policy belongs to the consumer.
+const announcedData: DrMessageData = { ...messageData, aria: messageAria };
+// @ts-expect-error Messages require text.
+const missingMessage: typeof messageComponent.$props = { title: 'Ready' };
+// @ts-expect-error Only status and alert are message roles.
+const invalidMessageRole: typeof messageComponent.$props = { ...errorData, aria: { role: 'dialog' } };
+// @ts-expect-error Alignment uses logical start or center.
+const invalidMessageAlign: typeof messageComponent.$props = { ...messageData, align: 'left' };
+void [componentMessageProps, minimalMessage, missingVariant, invalidError, alignedData, announcedData, missingMessage, invalidMessageRole, invalidMessageAlign];
 
 declare const dialog: InstanceType<typeof DrDialog>;
 const dialogProps: DrDialogProps = {

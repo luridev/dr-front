@@ -1,13 +1,13 @@
-export type DrAlertVariant = 'error' | 'warning' | 'info';
+export type DrMessageVariant = 'info' | 'success' | 'warning' | 'error';
 
-export type DrAlertData = Readonly<{
-  variant: DrAlertVariant;
-  title: string;
+export type DrMessageData = Readonly<{
+  variant: DrMessageVariant;
+  title?: string | undefined;
   message: string;
-  note?: string;
+  note?: string | undefined;
 }>;
 
-export type DrErrorAlertData = DrAlertData &
+export type DrErrorMessageData = DrMessageData &
   Readonly<{
     variant: 'error';
   }>;

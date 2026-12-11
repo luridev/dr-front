@@ -6,7 +6,7 @@ export type { DrLanguage, DrLocale, DrConfigProviderProps, DrMessageKey, DrTrans
 export { default as DrButton } from '@/actions/components/DrButton/DrButton.vue';
 export { default as DrIconButton } from '@/actions/components/DrIconButton/DrIconButton.vue';
 export { default as DrOutput } from '@/dataDisplay/components/DrOutput/DrOutput.vue';
-export { default as DrAlert } from '@/feedback/components/DrAlert/DrAlert.vue';
+export { default as DrMessage } from '@/feedback/components/DrMessage/DrMessage.vue';
 export { default as DrToastHost } from '@/feedback/toasts/components/DrToastHost/DrToastHost.vue';
 export { useDrToast } from '@/feedback/toasts/composables/useDrToast/useDrToast';
 export { default as DrCheckbox } from '@/forms/components/DrCheckbox/DrCheckbox.vue';
@@ -38,7 +38,8 @@ export type { DrIconButtonAria } from '@/actions/components/DrIconButton/types';
 export type { DrOutputAria } from '@/dataDisplay/components/DrOutput/types';
 export type { DrTabSwitcherAria } from '@/navigation/tabs/components/DrTabSwitcher/types';
 export type { DrFocusRing } from '@/actions/types';
-export type { DrAlertData, DrErrorAlertData } from '@/feedback/types';
+export type { DrMessageData, DrErrorMessageData } from '@/feedback/types';
+export type { DrMessageAria, DrMessageProps } from '@/feedback/components/DrMessage/types';
 export type { DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@/feedback/toasts/types';
 export type { DrInputDateAria, DrInputDateStatus } from '@/forms/components/DrInputDate/types';
 export type { DrInputAria, DrInputType } from '@/forms/components/DrInput/types';

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cpSync, globSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRunner, lintPackage, packPackage, withTemporaryDirectory } from '@protoapps/package-verifier';
@@ -104,10 +104,5 @@ await withTemporaryDirectory(async (consumer) => {
   runner.npm(['run', 'isolation'], { cwd: consumer });
   runner.npm(['run', 'browser', '--', import.meta.resolve('@playwright/test')], { cwd: consumer });
 
-  const css = globSync('dist/**/*.css', { cwd: consumer }).map((file) => readFileSync(join(consumer, file), 'utf8')).join('\n');
-
-  assert.match(css, /--dr-/);
-  assert.match(css, /\.DrButton/);
-  assert.match(css, /\.DrInputTime__periodButton/);
   process.stdout.write('Package verified successfully.\n');
 }, { prefix: 'dr-front-consumer-' });

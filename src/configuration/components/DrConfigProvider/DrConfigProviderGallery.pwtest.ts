@@ -7,6 +7,7 @@ test.describe('DrConfigProviderGallery', () => {
     const component = await mount(story);
     const configured = component.getByTestId('configured');
     const email = configured.getByRole('textbox', { name: 'Email', exact: true });
+    const messageTitle = configured.getByText('Operation failed', { exact: true });
 
     await email.fill('Retained text');
 
@@ -18,7 +19,7 @@ test.describe('DrConfigProviderGallery', () => {
     await expect(configured.getByRole('button', { name: 'Choose file', exact: true })).toBeVisible();
     await expect(configured.getByRole('spinbutton')).toHaveAttribute('aria-valuetext', 'No value specified');
     await expect(configured.getByRole('combobox').last()).toHaveText('No options available');
-    await expect(configured.getByRole('alert')).toContainText('Operation failed');
+    await expect(messageTitle).toBeVisible();
     await component.getByRole('combobox', { name: 'Language', exact: true }).selectOption('ru');
     await expect(email).toHaveAttribute('data-retained', 'yes');
     await expect(email).toHaveValue('Retained text');
@@ -29,8 +30,8 @@ test.describe('DrConfigProviderGallery', () => {
     await expect(configured.getByRole('button', { name: 'Выбрать файл', exact: true })).toBeVisible();
     await expect(configured.getByRole('button', { name: 'Очистить поле «Notes»' })).toHaveText('Очистить');
     await expect(configured.getByRole('spinbutton')).toHaveAttribute('aria-valuetext', 'Значение не задано');
-    await expect(configured.getByRole('alert')).toContainText('Operation failed');
-    await expect(configured.getByRole('alert')).toContainText('Application error details');
+    await expect(messageTitle).toBeVisible();
+    await expect(configured.getByText('Application error details', { exact: true })).toBeVisible();
     await expect(component.getByTestId('providerless').getByRole('button', { name: 'Choose file' })).toBeVisible();
     await component.getByRole('combobox', { name: 'Locale', exact: true }).selectOption('en-GB');
     await expect(configured.getByTestId('resolved-config')).toHaveText('ru / en-GB');

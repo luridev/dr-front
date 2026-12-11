@@ -119,8 +119,8 @@ export const galleryGroups: Array<GalleryGroup> = [
         description: 'Results and loading.',
       },
       {
-        id: 'feedback/components/DrAlert/DrAlertGallery',
-        title: 'DrAlert',
+        id: 'feedback/components/DrMessage/DrMessageGallery',
+        title: 'DrMessage',
         description: 'Messages and errors.',
       },
       {
