@@ -387,6 +387,7 @@ defineExpose<DrSelectExposed>({
 
 <style scoped>
   .DrSelect {
+    display: flex;
     align-self: stretch;
     width: 100%;
     min-width: 0;

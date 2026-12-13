@@ -1,10 +1,11 @@
-import type { ActionAria, DrFocusRing } from '@/actions/types';
+import type { ActionAria, DrButtonSize, DrFocusRing } from '@/actions/types';
 
 export type DrIconButtonAria = ActionAria;
 
 export type DrIconButtonProps = {
   title: string;
   id?: string | undefined;
+  size?: DrButtonSize | undefined;
   aria?: DrIconButtonAria | undefined;
   disabled?: boolean | undefined;
   tabindex?: number | undefined;

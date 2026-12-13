@@ -5,7 +5,7 @@ defineOptions({
 });
 
 const props = defineProps<{
-  size?: number;
+  size?: number | undefined;
 }>();
 </script>
 

@@ -1,5 +1,6 @@
 import type { Component, ComputedRef, MaybeRef, Ref } from 'vue';
-import type { DrButtonSize, DrButtonState, DrButtonVariant } from '@/actions/components/DrButton/types';
+import type { DrButtonState, DrButtonVariant } from '@/actions/components/DrButton/types';
+import type { DrButtonSize } from '@/actions/types';
 import type { DrDialogProps } from '@/dialogs/components/DrDialog/types';
 import type {
   DrComponentDefinition,

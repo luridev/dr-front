@@ -246,6 +246,7 @@ function handleShowToast() {
 
         <DrIconButton
           class="DrFocusShowcase__iconButton"
+          size="medium"
           title="Save with icon"
           @click="handleSave"
         >
@@ -413,8 +414,6 @@ function handleShowToast() {
   }
 
   .DrFocusShowcase__iconButton {
-    width: 40px;
-    height: 40px;
     border: 1px solid var(--dr-color-border-primary);
   }
 

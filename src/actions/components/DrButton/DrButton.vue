@@ -4,10 +4,10 @@ import { isNonBlankString } from '@/strings/lib/isNonBlankString/isNonBlankStrin
 import type {
   DrButtonEmits,
   DrButtonProps,
-  DrButtonSize,
   DrButtonState,
   DrButtonVariant,
 } from '@/actions/components/DrButton/types';
+import type { DrButtonSize } from '@/actions/types';
 
 defineOptions({
   inheritAttrs: false,
@@ -205,18 +205,18 @@ function handleClick(event: MouseEvent) {
   }
 
   .DrButton_size_small {
-    min-height: 28px;
+    min-height: var(--dr-control-size-small);
     padding: var(--dr-space-xsmall) var(--dr-space-small);
     font-size: var(--dr-font-size-small);
   }
 
   .DrButton_size_medium {
-    min-height: 40px;
+    min-height: var(--dr-control-size-medium);
     padding: var(--dr-space-small) var(--dr-space-medium);
   }
 
   .DrButton_size_large {
-    min-height: 48px;
+    min-height: var(--dr-control-size-large);
     padding: var(--dr-space-medium) var(--dr-space-large);
     font-size: var(--dr-font-size-medium);
   }

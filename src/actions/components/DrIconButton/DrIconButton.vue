@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { DrIconButtonEmits, DrIconButtonProps, DrIconButtonSlots } from '@/actions/components/DrIconButton/types';
 
 defineOptions({
@@ -14,6 +15,12 @@ const emit = defineEmits<DrIconButtonEmits>();
 
 defineSlots<DrIconButtonSlots>();
 
+const sizeClass = computed(() =>
+  props.size === undefined
+    ? undefined
+    : `DrIconButton_size_${props.size}`,
+);
+
 function handlePointerdown(event: PointerEvent) {
   emit('pointerdown', event);
 }
@@ -27,7 +34,7 @@ function handleClick(event: MouseEvent) {
   <button
     :id="props.id"
     class="DrIconButton"
-    :class="$attrs.class"
+    :class="[$attrs.class, sizeClass]"
     type="button"
     :title="props.title"
     :disabled="props.disabled"
@@ -66,5 +73,29 @@ function handleClick(event: MouseEvent) {
 
   :where(.DrIconButton:disabled) {
     cursor: var(--dr-disabled-cursor);
+  }
+
+  :where(.DrIconButton_size_small, .DrIconButton_size_medium, .DrIconButton_size_large) {
+    flex: none;
+    min-width: var(--dr-icon-button-size);
+    min-height: var(--dr-icon-button-size);
+  }
+
+  :where(.DrIconButton_size_small) {
+    --dr-icon-button-size: var(--dr-control-size-small);
+
+    font-size: 16px;
+  }
+
+  :where(.DrIconButton_size_medium) {
+    --dr-icon-button-size: var(--dr-control-size-medium);
+
+    font-size: 20px;
+  }
+
+  :where(.DrIconButton_size_large) {
+    --dr-icon-button-size: var(--dr-control-size-large);
+
+    font-size: 24px;
   }
 </style>

@@ -1,4 +1,8 @@
 :root {
+  --dr-control-size-small: 32px;
+  --dr-control-size-medium: 44px;
+  --dr-control-size-large: 56px;
+
   --dr-border-radius-small: 4px;
   --dr-border-radius-medium: 8px;
   --dr-border-radius-large: 16px;

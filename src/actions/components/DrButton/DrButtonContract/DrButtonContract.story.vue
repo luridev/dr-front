@@ -48,6 +48,7 @@ function handleUnexpectedMousedown(): void {
     v-bind="ignoredAttrs"
     id="contract-button"
     :class="consumerClasses"
+    :size="props.size"
     :title="props.title"
     :tabindex="props.tabindex"
     :aria="props.aria ?? {}"
@@ -64,6 +65,8 @@ function handleUnexpectedMousedown(): void {
   <DrIconButton
     v-bind="ignoredAttrs"
     id="contract-icon"
+    :class="props.iconClass"
+    :size="props.size"
     :title="props.title ?? 'Icon action'"
     :tabindex="props.tabindex"
     :aria="props.aria"
@@ -72,7 +75,7 @@ function handleUnexpectedMousedown(): void {
     @click="handleClick"
     @pointerdown="handlePointerdown"
   >
-    <DrCloseIcon />
+    <DrCloseIcon :size="props.iconSize" />
   </DrIconButton>
 
   <p id="action-hint">External hint</p>

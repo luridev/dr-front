@@ -1,5 +1,7 @@
 import type { AriaAttributes } from 'vue';
 
+export type DrButtonSize = 'small' | 'medium' | 'large';
+
 export type DrFocusRing = 'outside' | 'inside';
 
 export type ActionAria = {

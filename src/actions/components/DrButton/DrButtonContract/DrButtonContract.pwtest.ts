@@ -1,9 +1,80 @@
+import { buttonSizes } from '@/actions/components/DrButton/config.support';
 import { expect, test } from '~/tests/playwright/fixtures';
+import type { Locator } from '@playwright/test';
 import type { DrButtonContractProps } from '@/actions/components/DrButton/DrButtonContract/types.support';
 
 const storyId = 'actions/components/DrButton/DrButtonContract/DrButtonContract';
 
+function measureSize(target: Locator) {
+  return target.evaluate((element) => {
+    const { width, height } = element.getBoundingClientRect();
+
+    return { width, height };
+  });
+}
+
 test.describe('DrButtonContract', () => {
+  test('named sizes align both actions and scale only automatic icons', async ({ mount }) => {
+    const component = await mount(storyId, { size: 'medium' });
+    const text = component.locator('#contract-button');
+    const icon = component.locator('#contract-icon');
+    const svg = icon.locator('svg');
+    const normalButton = await measureSize(text);
+    const normalIcon = await measureSize(icon);
+
+    await component.update({ size: 'medium', loading: true, disabled: true });
+    expect(await measureSize(text)).toStrictEqual(normalButton);
+    expect(await measureSize(icon)).toStrictEqual(normalIcon);
+
+    const iconSize = 13;
+    let previousHeight = 0;
+    let previousGlyphWidth = 0;
+
+    for (const size of buttonSizes) {
+      await component.update({ size });
+      const target = await measureSize(icon);
+      const glyph = await measureSize(svg);
+
+      expect((await measureSize(text)).height).toBe(target.height);
+      expect(target.height).toBeGreaterThan(previousHeight);
+      expect(glyph.width).toBeGreaterThan(previousGlyphWidth);
+      previousHeight = target.height;
+      previousGlyphWidth = glyph.width;
+
+      await component.update({ size, iconSize });
+      expect(await measureSize(svg)).toStrictEqual({ width: iconSize, height: iconSize });
+      expect(await measureSize(icon)).toStrictEqual(target);
+    }
+  });
+
+  test('icon targets can grow, return to content sizing and accept a consumer class', async ({ mount, page }) => {
+    const props = { size: 'small', iconSize: 12 } satisfies DrButtonContractProps;
+    const component = await mount(storyId, props);
+    const icon = component.locator('#contract-icon');
+    const original = await measureSize(icon);
+
+    await page.addStyleTag({ content: `
+      .CompactAction { min-width: 22px; min-height: 22px; }
+      .WideAction { min-width: 70px; }
+    ` });
+
+    await component.update({ ...props, iconClass: 'CompactAction' });
+    expect(await measureSize(icon)).toStrictEqual({ width: 22, height: 22 });
+
+    await component.update({ ...props, iconClass: 'WideAction' });
+    expect(await measureSize(icon)).toStrictEqual({ width: 70, height: original.height });
+
+    await component.update(props);
+    expect(await measureSize(icon)).toStrictEqual(original);
+
+    const oversized = Math.ceil(original.height * 2);
+    await component.update({ ...props, iconSize: oversized });
+    expect((await measureSize(icon)).height).toBeGreaterThanOrEqual(oversized);
+
+    await component.update({ iconSize: props.iconSize });
+    expect(await measureSize(icon)).toStrictEqual(await measureSize(icon.locator('svg')));
+  });
+
   test('DrButton preserves the root class, explicit emits and native button props', async ({ mount }) => {
     const props: DrButtonContractProps = {};
     const component = await mount(storyId, props);

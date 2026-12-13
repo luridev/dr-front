@@ -81,7 +81,6 @@ defineExpose<DrSelectTriggerExposed>({
     align-items: center;
     width: 100%;
     min-width: 0;
-    min-height: 42px;
     padding: var(--dr-space-small) var(--dr-space-medium);
     border: 0;
     border-radius: var(--dr-border-radius-field);

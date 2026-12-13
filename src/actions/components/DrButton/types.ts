@@ -1,11 +1,9 @@
 import type { ButtonHTMLAttributes } from 'vue';
-import type { ActionAria, DrFocusRing } from '@/actions/types';
+import type { ActionAria, DrButtonSize, DrFocusRing } from '@/actions/types';
 
 export type DrButtonState = 'normal' | 'warning' | 'danger';
 
 export type DrButtonVariant = 'solid' | 'outline' | 'ghost';
-
-export type DrButtonSize = 'small' | 'medium' | 'large';
 
 export type DrButtonMessage = string | ReadonlyArray<string>;
 

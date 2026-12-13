@@ -52,6 +52,7 @@ const sizes = computed(() => large.value ? [16, 20, 24, 40] : [16, 20, 24]);
 
             <DrIconButton
               class="DrIconsGallery__button"
+              size="small"
               :title="`${name}, ${size} px`"
             >
               <component
@@ -110,8 +111,6 @@ const sizes = computed(() => large.value ? [16, 20, 24, 40] : [16, 20, 24]);
   }
 
   .DrIconsGallery__button {
-    min-width: 32px;
-    min-height: 32px;
     padding: var(--dr-space-xsmall);
     border: 1px solid var(--dr-color-border-primary);
   }

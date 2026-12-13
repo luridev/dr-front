@@ -69,6 +69,7 @@ provide(floatingScopeKey, {
         <DrIconButton
           v-if="props.close != null"
           class="DrDialogSurface__close"
+          size="small"
           :title="t('dialog.close')"
           @click="props.close"
         >
@@ -140,13 +141,6 @@ provide(floatingScopeKey, {
     font-size: var(--dr-font-size-large);
     line-height: 1.3;
     overflow-wrap: anywhere;
-  }
-
-  .DrDialogSurface__close {
-    flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--dr-border-radius-control);
   }
 
   .DrDialogSurface__close:hover {
