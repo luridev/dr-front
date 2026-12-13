@@ -13,7 +13,6 @@ import { isSameValue } from '@/forms/lib/isSameValue/isSameValue';
 import { useOverlay } from '@/overlays/composables/useOverlay/useOverlay';
 import { isNonBlankString } from '@/strings/lib/isNonBlankString/isNonBlankString';
 import type { DrSelectListExposed } from '@/forms/components/DrSelect/components/DrSelectList/types';
-import type { DrSelectMobileDialogExposed } from '@/forms/components/DrSelect/components/DrSelectMobileDialog/types';
 import type { DrSelectTriggerExposed } from '@/forms/components/DrSelect/components/DrSelectTrigger/types';
 import type { DrSelectInitialActiveItem } from '@/forms/components/DrSelect/composables/useDrSelectNavigation/types';
 import type {
@@ -46,8 +45,6 @@ const rootElement = useTemplateRef<HTMLElement>('rootElement');
 const trigger = useTemplateRef<DrSelectTriggerExposed>('trigger');
 const popupElement = useTemplateRef<HTMLElement>('popupElement');
 const list = useTemplateRef<DrSelectListExposed>('list');
-const mobileDialog = useTemplateRef<DrSelectMobileDialogExposed>('mobileDialog');
-const mobileLabelTarget = computed(() => mobileDialog.value?.labelTarget ?? undefined);
 const reference = computed(() => trigger.value?.element ?? null);
 
 const selectId = useId();
@@ -278,16 +275,12 @@ defineExpose<DrSelectExposed>({
     bordered
   >
     <template #label>
-      <!-- Keep one label subtree, including consumer IDs, outside the inert background while the dialog is open. -->
-      <Teleport
+      <span
         v-if="getLabelledBy() != null"
-        :to="mobileLabelTarget"
-        :disabled="mobileLabelTarget == null"
+        :id="labelId"
       >
-        <span :id="labelId">
-          <slot name="label">{{ props.label }}</slot>
-        </span>
-      </Teleport>
+        <slot name="label">{{ props.label }}</slot>
+      </span>
     </template>
 
     <template #default="slotProps">
@@ -366,7 +359,6 @@ defineExpose<DrSelectExposed>({
         v-if="mobileLayer != null && overlay.portalTarget.value != null"
         :id="mobileListboxId"
         :key="mobileLayer.uid"
-        ref="mobileDialog"
         :dialog-id="itemsDialogId"
         :layer="mobileLayer"
         :portal-target="overlay.portalTarget.value"
@@ -377,7 +369,6 @@ defineExpose<DrSelectExposed>({
         :has-selection="hasSelection"
         :active-index="dialogInitialActiveIndex"
         :accessible-label="accessibleLabel"
-        :labelled-by="getLabelledBy()"
         @select="selectDialogItem"
       >
         <template

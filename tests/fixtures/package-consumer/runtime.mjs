@@ -23,6 +23,17 @@ const defaultIcon = await renderToString(createSSRApp(icons.DrPinFilledIcon));
 assert.match(defaultIcon, /\bwidth="1em"/);
 assert.match(defaultIcon, /\bheight="1em"/);
 
+// The built component renders through Vue's VNode path, unlike the SSR-compiled SFC in Vitest.
+const selectHtml = await renderToString(createSSRApp(() => h(root.DrSelect, {
+  label: 'City', items: ['London', 'Paris'], modelValue: 'Paris',
+})));
+const combobox = /<[^>]*\brole="combobox"[^>]*>/u.exec(selectHtml)?.[0] ?? '';
+const labelId = /aria-labelledby="([^"]+)"/u.exec(combobox)?.[1];
+const selectLabel = /<label\b.*?<\/label>/su.exec(selectHtml)?.[0] ?? '';
+
+assert.ok(labelId && selectLabel.includes(` id="${labelId}"`), 'DrSelect must reference its server-rendered label.');
+assert.match(selectLabel, />City</u);
+
 const html = await renderToString(createSSRApp(() => h(root.DrButton, null, () => 'Package button')));
 
 const serverPrompt = { inheritAttrs: false, async setup() {

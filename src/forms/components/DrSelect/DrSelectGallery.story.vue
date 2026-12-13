@@ -8,10 +8,12 @@ defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<DrSelectGalleryProps>(), {
   label: 'City',
+  slotLabel: 'City',
   placeholder: 'Choose a city',
 });
 
 const city = ref<string>();
+const destination = ref('Paris');
 const disabledCity = ref('Tokyo');
 const emptyCity = ref<string>();
 const errorCity = ref<string>();
@@ -81,18 +83,29 @@ function handleReset(): void {
         :placeholder="props.placeholder"
       >
         <template
-          v-if="props.slotLabel != null"
+          v-if="props.slotLabel"
           #label
         >
-          <span
-            id="gallery-city-label"
-            data-testid="city-label"
-          >{{ props.slotLabel }}<span aria-hidden="true"> *</span></span>
+          <span id="gallery-city-label">{{ props.slotLabel }} <span aria-hidden="true">*</span></span>
         </template>
 
         <template #item="{ item }">{{ item }}</template>
       </DrSelect>
 
+      <DrSelect
+        v-model="destination"
+        :items="galleryCities"
+      >
+        <template #label>Destination <span aria-hidden="true">*</span></template>
+      </DrSelect>
+    </div>
+
+    <p class="DrSelectGallery__note">
+      On mobile, City uses its text label as the dialog title. Destination uses the default title.
+      Dialog mode requires DrModalHost.
+    </p>
+
+    <div class="GalleryExample__grid">
       <DrSelect
         v-model="disabledCity"
         label="Disabled"
@@ -126,8 +139,6 @@ function handleReset(): void {
     </div>
 
     <p class="GalleryExample__output">Selected city: {{ city ?? 'none' }}</p>
-
-    <p class="DrSelectGallery__note">Mobile dialog mode requires DrModalHost.</p>
 
     <template v-if="props.values != null">
       <DrSelect

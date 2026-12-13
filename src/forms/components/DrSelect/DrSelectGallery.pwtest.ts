@@ -125,7 +125,7 @@ test.describe('DrSelectGallery', () => {
 
   test('mobile Select at 560px focuses its listbox and returns the keyboard selection', async ({ mount, page }) => {
     await page.setViewportSize({ width: 560, height: 844 });
-    const component = await mount(selectStoryId);
+    const component = await mount(selectStoryId, { slotLabel: '' });
     const trigger = component.getByRole('combobox', { name: 'City', exact: true });
     const dialog = page.getByRole('dialog', { name: 'City', exact: true });
     const listbox = dialog.getByRole('listbox');
@@ -213,28 +213,75 @@ test.describe('DrSelectGallery', () => {
     await expect(error).toHaveAccessibleDescription('Choose a delivery city.');
   });
 
+  test('desktop Select uses the live label slot for both trigger and popup', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 561, height: 844 });
+    const component = await mount(selectStoryId, { slotLabel: 'Delivery city' });
+    const listbox = page.getByRole('listbox');
+
+    await component.getByRole('combobox', { name: 'Delivery city', exact: true }).press('Enter');
+    await expect(listbox).toHaveAccessibleName('Delivery city');
+    await component.update({ slotLabel: 'Updated delivery city' });
+    await expect(listbox).toHaveAccessibleName('Updated delivery city');
+    await page.keyboard.press('Escape');
+    await expect(component.getByRole('combobox', { name: 'Updated delivery city', exact: true })).toBeFocused();
+  });
+
+  test('mobile Select keeps a multiline slot in the form and updates the dialog from the text label', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const slotLabel = 'Delivery city for the address where you would like to receive your order';
+    const component = await mount(selectStoryId, { slotLabel });
+    const trigger = component.getByRole('combobox', { name: slotLabel, exact: true });
+    const label = component.locator('#gallery-city-label');
+    const dialog = page.getByRole('dialog');
+    const listbox = dialog.getByRole('listbox');
+
+    const fieldBounds = () => component.getByRole('combobox', { includeHidden: true }).evaluateAll((fields) =>
+      fields.map((field) => {
+        const { x, y, width, height } = field.getBoundingClientRect();
+
+        return { x, y, width, height };
+      }),
+    );
+
+    await expect(trigger).toBeVisible();
+    const before = await fieldBounds();
+    await label.click();
+    await expect(listbox).toBeFocused();
+    await expect(label).toBeVisible();
+    await expect(page.locator('[id="gallery-city-label"]')).toHaveCount(1);
+    expect(await fieldBounds()).toStrictEqual(before);
+    await expect(dialog).toHaveAccessibleName('City');
+    await expect(listbox).toHaveAccessibleName('City');
+
+    await component.update({ label: 'Shipping city', slotLabel });
+    await expect(dialog.getByRole('heading')).toHaveText('Shipping city');
+    await expect(dialog).toHaveAccessibleName('Shipping city');
+    await expect(listbox).toHaveAccessibleName('Shipping city');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    expect(await fieldBounds()).toStrictEqual(before);
+  });
+
+  test('mobile Select with only a label slot uses the default dialog title', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const component = await mount(selectStoryId);
+    const trigger = component.getByRole('combobox', { name: 'Destination', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Select an option', exact: true });
+
+    await trigger.press('Enter');
+    await expect(dialog.getByRole('heading')).toHaveText('Select an option');
+    await expect(dialog.getByRole('listbox')).toHaveAccessibleName('Select an option');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  });
+
   for (const width of [560, 561]) {
-    test(`Select shares slot and fallback names across its trigger and popup at ${width}px`, async ({ mount, page }) => {
+    test(`Select without a label shares fallback names at ${width}px`, async ({ mount, page }) => {
       await page.setViewportSize({ width, height: 844 });
-      const component = await mount(selectStoryId, { label: 'Ignored prop label', slotLabel: 'Delivery city' });
-      const trigger = component.getByRole('combobox', { name: 'Delivery city', exact: true });
-      await trigger.press('Enter');
-
-      for (const label of ['Delivery city', 'Updated delivery city']) {
-        await component.update({ label: 'Ignored prop label', slotLabel: label });
-        const listbox = page.getByRole('listbox', { name: label, exact: true });
-        await expect(listbox).toBeVisible();
-
-        const dialog = page.getByRole('dialog', { name: label, exact: true });
-        await expect(dialog.getByTestId('city-label')).toBeVisible({ visible: width === 560 });
-      }
-
-      await expect(page.getByTestId('city-label')).toHaveCount(1);
-      await page.keyboard.press('Escape');
-      await expect(component.getByRole('combobox', { name: 'Updated delivery city', exact: true })).toBeFocused();
+      const component = await mount(selectStoryId);
 
       for (const placeholder of ['Choose a city', '']) {
-        await component.update({ label: '', placeholder });
+        await component.update({ label: ' ', slotLabel: '', placeholder });
         const fallback = placeholder !== '' ? placeholder : 'Select an option';
         const fallbackTrigger = component.getByRole('combobox', { name: fallback, exact: true });
         await fallbackTrigger.press('Enter');
