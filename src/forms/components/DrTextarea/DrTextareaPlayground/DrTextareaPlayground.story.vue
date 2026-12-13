@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { DrTextarea } from '@/index';
+import { DrFilePickerButton, DrTextarea } from '@/index';
 import type { DrTextareaPlaygroundProps } from '@/forms/components/DrTextarea/DrTextareaPlayground/types.support';
 import type { DrTextareaMode } from '@/forms/components/DrTextarea/types';
 
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<DrTextareaPlaygroundProps>(), {
+  actions: 'extra',
+  clearable: true,
   spellCheck: undefined,
 });
 
@@ -38,49 +40,59 @@ function handleFocus(event: FocusEvent): void {
 </script>
 
 <template>
-  <DrTextarea
-    :model-value="text"
-    :mode="effectiveMode"
-    :kind="kind"
-    label="Source"
-    :disabled="props.disabled"
-    :readonly="props.readonly"
-    :state="props.state"
-    :message="props.message"
-    :max-length="props.maxLength"
-    :input-mode="props.inputMode"
-    :enter-key-hint="props.enterKeyHint"
-    :spell-check="props.spellCheck"
-    :auto-capitalize="props.autoCapitalize"
-    :auto-correct="props.autoCorrect"
-    @focus="handleFocus"
-    @update:model-value="updateText"
-    @limit-exceeded="handleLimitExceeded"
-  >
-    <template #content="slot">
-      <div
-        :id="slot.id"
-        role="group"
-        :aria-labelledby="slot.labelId"
-        :aria-describedby="slot.describedBy"
-        :aria-invalid="slot.state === 'error' || undefined"
-        :aria-disabled="slot.disabled || undefined"
-      >
-        Custom content
-      </div>
-    </template>
+  <div data-testid="field">
+    <DrTextarea
+      :model-value="text"
+      :mode="effectiveMode"
+      :kind="kind"
+      label="Source"
+      :rows="props.rows"
+      :clearable="props.clearable"
+      :disabled="props.disabled"
+      :readonly="props.readonly"
+      :state="props.state"
+      :message="props.message"
+      :max-length="props.maxLength"
+      :input-mode="props.inputMode"
+      :enter-key-hint="props.enterKeyHint"
+      :spell-check="props.spellCheck"
+      :auto-capitalize="props.autoCapitalize"
+      :auto-correct="props.autoCorrect"
+      @focus="handleFocus"
+      @update:model-value="updateText"
+      @limit-exceeded="handleLimitExceeded"
+    >
+      <template #content="slot">
+        <div
+          :id="slot.id"
+          role="group"
+          :aria-labelledby="slot.labelId"
+          :aria-describedby="slot.describedBy"
+          :aria-invalid="slot.state === 'error' || undefined"
+          :aria-disabled="slot.disabled || undefined"
+        >
+          Custom content
+        </div>
+      </template>
 
-    <template #actions="slot">
-      <button
-        type="button"
-        data-testid="extra-action"
-        :aria-controls="slot.id"
-        :disabled="slot.disabled"
-      >
-        Extra action
-      </button>
-    </template>
-  </DrTextarea>
+      <template #actions="slot">
+        <DrFilePickerButton
+          v-if="props.actions === 'file'"
+          :disabled="slot.disabled || slot.readonly"
+        />
+
+        <button
+          v-if="props.actions === 'extra'"
+          type="button"
+          data-testid="extra-action"
+          :aria-controls="slot.id"
+          :disabled="slot.disabled"
+        >
+          Extra action
+        </button>
+      </template>
+    </DrTextarea>
+  </div>
 
   <p data-testid="model-text">{{ text }}</p>
 

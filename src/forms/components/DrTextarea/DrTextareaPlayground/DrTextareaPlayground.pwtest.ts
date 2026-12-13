@@ -1,10 +1,104 @@
 import { expect, test } from '~/tests/playwright/fixtures';
 import { dispatchPaste } from '~/tests/playwright/lib/dispatchPaste/dispatchPaste';
+import type { Locator } from '@playwright/test';
 import type { DrTextareaPlaygroundProps } from '@/forms/components/DrTextarea/DrTextareaPlayground/types.support';
 
 const compositionStoryId = 'forms/components/DrTextarea/DrTextareaPlayground/DrTextareaPlayground';
 
+function fieldHeight(component: Locator): Promise<number> {
+  return component.getByTestId('field').evaluate((element) => element.getBoundingClientRect().height);
+}
+
 test.describe('DrTextareaPlayground', () => {
+  test('clearing and typing keep the field stable without an invisible clear action', async ({ mount, page }) => {
+    const component = await mount(compositionStoryId, { mode: 'textarea', actions: 'none', rows: 2 });
+    const textarea = component.getByRole('textbox');
+    const clear = component.getByRole('button', { name: 'Clear Source' });
+    const emptyHeight = await fieldHeight(component);
+
+    await expect(clear).toHaveCount(0);
+    await textarea.fill('x');
+    await expect(clear).toBeVisible();
+    expect(await fieldHeight(component)).toBe(emptyHeight);
+
+    const center = await clear.evaluate((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+
+      return { x: x + width / 2, y: y + height / 2 };
+    });
+
+    await clear.click();
+    await expect(textarea).toHaveValue('');
+    await expect(textarea).toBeFocused();
+    await expect(component.getByRole('button')).toHaveCount(0);
+    await expect(component.getByRole('button', { includeHidden: true })).toBeHidden();
+    expect(await fieldHeight(component)).toBe(emptyHeight);
+
+    await page.keyboard.press('Tab');
+    await expect(component.locator('button:focus')).toHaveCount(0);
+    await page.mouse.click(center.x, center.y);
+    await expect(textarea).not.toBeFocused();
+
+    await textarea.fill('x');
+    await textarea.press('Backspace');
+    await expect(clear).toHaveCount(0);
+    expect(await fieldHeight(component)).toBe(emptyHeight);
+  });
+
+  test('only available actions reserve space in an empty field', async ({ mount }) => {
+    const props = { mode: 'textarea', actions: 'none' } as const;
+    const component = await mount(compositionStoryId, { ...props, clearable: false });
+    const plainHeight = await fieldHeight(component);
+
+    await component.update(props);
+    expect(await fieldHeight(component)).toBeGreaterThan(plainHeight);
+
+    for (const state of [{ readonly: true }, { disabled: true }]) {
+      await component.update({ ...props, ...state });
+      expect(await fieldHeight(component)).toBe(plainHeight);
+    }
+  });
+
+  test('showing and hiding the counter alone keeps the field height stable', async ({ mount }) => {
+    const component = await mount(compositionStoryId, { mode: 'textarea', actions: 'none', clearable: false, maxLength: 100 });
+    const textarea = component.getByRole('textbox');
+
+    await textarea.fill('x'.repeat(69));
+    const height = await fieldHeight(component);
+
+    await textarea.press('x');
+    await expect(component.getByText('70 / 100')).toBeVisible();
+    expect(await fieldHeight(component)).toBe(height);
+
+    await textarea.press('Backspace');
+    await expect(component.getByText('69 / 100')).toBeHidden();
+    expect(await fieldHeight(component)).toBe(height);
+  });
+
+  test('the footer can wrap while clear and file actions stay usable', async ({ mount, page }) => {
+    const component = await mount(compositionStoryId, { mode: 'textarea', actions: 'file', maxLength: 1000 });
+    const textarea = component.getByRole('textbox');
+    const file = component.getByRole('button', { name: 'Choose file' });
+    const clear = component.getByRole('button', { name: 'Clear Source' });
+
+    await page.addStyleTag({ content: 'html { font-size: 125% }' });
+    await textarea.fill('x'.repeat(700));
+    const wideHeight = await fieldHeight(component);
+    await page.setViewportSize({ width: 280, height: 800 });
+
+    expect(await fieldHeight(component)).toBeGreaterThan(wideHeight);
+    await expect(component.getByText('700 / 1,000')).toBeVisible();
+    await clear.click();
+    await expect(textarea).toHaveValue('');
+
+    await textarea.press('Tab');
+    await expect(file).toBeFocused();
+    const choosing = page.waitForEvent('filechooser');
+    await file.click();
+    const chooser = await choosing;
+    await chooser.setFiles([]);
+  });
+
   test('a native textarea retains its name and feedback with kind group', async ({ mount }) => {
     const component = await mount(compositionStoryId, { mode: 'textarea', kind: 'group', state: 'error', message: 'Check this value' });
     const textarea = component.getByRole('textbox');
@@ -59,7 +153,7 @@ test.describe('DrTextareaPlayground', () => {
     const textarea = component.getByRole('textbox', { name: 'Source' });
 
     await textarea.fill('x'.repeat(1399));
-    await expect(component.getByText('1,399 / 2,000', { exact: true })).toHaveCount(0);
+    await expect(component.getByText('1,399 / 2,000', { exact: true })).toBeHidden();
     await textarea.fill('x'.repeat(1400));
     await expect(component.getByText('1,400 / 2,000', { exact: true })).toBeVisible();
     await textarea.fill('x'.repeat(2000));

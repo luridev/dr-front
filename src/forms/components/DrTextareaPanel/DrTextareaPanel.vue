@@ -16,16 +16,16 @@ const config = useDrConfig();
 const locale = computed(() => config.value.locale);
 const numberFormat = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 0 }));
 
-const counterText = computed(() =>
-  props.maxLength == null ? '' : `${numberFormat.value.format(props.textLength)} / ${numberFormat.value.format(props.maxLength)}`,
-);
+const counter = computed(() => {
+  if (!props.showCounter || props.maxLength == null) {
+    return undefined;
+  }
 
-const isCounterVisible = computed(
-  () =>
-    props.showCounter &&
-      props.maxLength != null &&
-      props.textLength >= props.maxLength * characterCounterDisplayThreshold,
-);
+  return {
+    text: `${numberFormat.value.format(props.textLength)} / ${numberFormat.value.format(props.maxLength)}`,
+    hidden: props.textLength < props.maxLength * characterCounterDisplayThreshold,
+  };
+});
 </script>
 
 <template>
@@ -41,11 +41,12 @@ const isCounterVisible = computed(
       </div>
 
       <span
-        v-if="isCounterVisible"
+        v-if="counter"
         class="DrTextareaPanel__counter"
+        :class="{ DrTextareaPanel__counter_hidden: counter.hidden }"
         aria-hidden="true"
       >
-        {{ counterText }}
+        {{ counter.text }}
       </span>
     </div>
   </div>
@@ -78,10 +79,15 @@ const isCounterVisible = computed(
   }
 
   .DrTextareaPanel__counter {
-    flex: 0 0 auto;
     margin-inline-start: auto;
     color: var(--dr-color-text-secondary);
     font-size: var(--dr-font-size-small);
-    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .DrTextareaPanel__counter_hidden {
+    visibility: hidden;
   }
 </style>

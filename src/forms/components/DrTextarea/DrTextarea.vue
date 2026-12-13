@@ -52,9 +52,8 @@ const clearButtonAriaLabel = computed(() =>
   resolveClearButtonAriaLabel(t, props.label, props.aria?.clearButtonAriaLabel),
 );
 
-const isClearButtonVisible = computed(
-  () => props.clearable && (model.value !== '' || props.mode === 'content') && !props.disabled && !props.readonly,
-);
+const canClear = computed(() => props.clearable && !props.disabled && !props.readonly);
+const isClearButtonHidden = computed(() => props.mode === 'textarea' && model.value === '');
 
 function getTextareaAria(state: ControlState, describedBy?: string): DrTextareaBaseAria {
   return {
@@ -95,6 +94,7 @@ defineExpose({
 
 <template>
   <DrControl
+    class="DrTextarea"
     :class="$attrs.class"
     :kind="controlKind"
     :label-position="props.labelPosition"
@@ -165,7 +165,8 @@ defineExpose({
           />
 
           <DrButton
-            v-if="isClearButtonVisible"
+            v-if="canClear"
+            :class="{ DrTextarea__clearButton_hidden: isClearButtonHidden }"
             variant="ghost"
             size="small"
             :aria="{
@@ -183,6 +184,11 @@ defineExpose({
 </template>
 
 <style scoped>
+  .DrTextarea {
+    /* Let wrapped actions resize the grid row immediately in WebKit. */
+    grid-auto-rows: minmax(min-content, auto);
+  }
+
   .DrTextarea__content {
     display: grid;
     min-width: 0;
@@ -194,7 +200,8 @@ defineExpose({
     min-width: 0;
   }
 
-  .DrTextarea__textarea_hidden {
+  .DrTextarea__textarea_hidden,
+  .DrTextarea__clearButton_hidden {
     visibility: hidden;
     pointer-events: none;
   }
