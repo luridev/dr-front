@@ -1,12 +1,23 @@
 import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrOutput, DrRadioGroup, DrTabSwitcher, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
-import { DrMessage } from '@protoapps/dr-front';
+import { DrMessage, DrProgress } from '@protoapps/dr-front';
 import type { DrMessageAria, DrMessageData, DrErrorMessageData, DrMessageProps } from '@protoapps/dr-front';
 import type {
   DrDialogAria, DrOutputAria, DrInputAria, DrInputDateAria, DrInputNumberAria, DrInputTimeAria,
-  DrTabSwitcherAria, DrTextareaAria, DrInputType,
+  DrTabSwitcherAria, DrTextareaAria, DrInputType, DrProgressAria, DrProgressProps, DrProgressSize, DrProgressState,
 } from '@protoapps/dr-front';
+
+const progressAria: DrProgressAria = { ariaLabel: 'Transferring files' };
+const progressSize: DrProgressSize = 'small';
+const progressState: DrProgressState = 'warning';
+const progressProps: DrProgressProps = {
+  aria: progressAria, value: 1.5, max: 4, size: progressSize, state: progressState,
+};
+const progressComponent: InstanceType<typeof DrProgress>['$props'] = progressProps;
+// @ts-expect-error A progress bar requires an accessible name even when its total is unknown.
+const unnamedProgress: InstanceType<typeof DrProgress>['$props'] = { aria: {} };
+void [progressComponent, unnamedProgress];
 
 const messageData: DrMessageData = { variant: 'success', message: 'Saved' };
 const errorData: DrErrorMessageData = { variant: 'error', message: 'Unable to save' };

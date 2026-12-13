@@ -2,9 +2,11 @@
 import { ref } from 'vue';
 import { DrArrowLeftIcon, DrCheckIcon, DrCloseIcon } from '@/icons';
 import { DrButton, DrCheckbox, DrIconButton, DrOutput, DrSection } from '@/index';
+import type { DrButtonState } from '@/actions/components/DrButton/types';
 
 defineOptions({ inheritAttrs: false });
 
+const states: Array<DrButtonState> = ['normal', 'warning', 'danger'];
 const disabled = ref(false);
 const loading = ref(false);
 const clicks = ref(0);
@@ -38,9 +40,18 @@ function handleReset() {
         />
       </div>
 
-      <div class="GalleryExample__row">
+      <div
+        v-for="state in states"
+        :key="state"
+        class="GalleryExample__row"
+        role="group"
+        :aria-label="state"
+      >
+        <span class="DrButtonGallery__state">{{ state }}</span>
+
         <DrButton
           variant="solid"
+          :state="state"
           :disabled="disabled"
           :loading="loading"
           @click="handleClick"
@@ -51,6 +62,7 @@ function handleReset() {
 
         <DrButton
           variant="outline"
+          :state="state"
           :disabled="disabled"
           :loading="loading"
           @click="handleClick"
@@ -60,6 +72,7 @@ function handleReset() {
 
         <DrButton
           variant="ghost"
+          :state="state"
           :disabled="disabled"
           :loading="loading"
           @click="handleClick"
@@ -147,6 +160,10 @@ function handleReset() {
 </template>
 
 <style scoped>
+  .DrButtonGallery__state {
+    inline-size: 4.5rem;
+  }
+
   .DrButtonGallery__messageButton {
     width: fit-content;
   }

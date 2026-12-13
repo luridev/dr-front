@@ -70,6 +70,7 @@ const buttonClasses = computed(() => [
   sizeClasses[props.size],
   {
     DrButton_loading: props.loading,
+    DrLoadingGlint: props.loading,
   },
 ]);
 
@@ -222,33 +223,44 @@ function handleClick(event: MouseEvent) {
 
   .DrButton_variant_solid {
     border-color: var(--dr-button-solid-border-color);
-    background: var(--dr-button-solid-background);
+    background-color: var(--dr-button-solid-background);
     color: var(--dr-button-solid-color);
   }
 
   .DrButton_variant_outline {
     border-color: var(--dr-button-outline-border-color);
-    background: var(--dr-button-outline-background);
+    background-color: var(--dr-button-outline-background);
     color: var(--dr-button-foreground-color);
   }
 
   .DrButton_variant_ghost {
     border-color: transparent;
-    background: transparent;
+    background-color: transparent;
     color: var(--dr-button-foreground-color);
   }
 
   .DrButton_loading {
-    background-image: linear-gradient(
-      100deg,
-      transparent 20%,
-      color-mix(in srgb, currentcolor 35%, transparent) 50%,
-      transparent 80%
-    );
-    background-repeat: no-repeat;
-    background-size: 200% 100%;
+    --dr-loading-glint-color: color-mix(in srgb, currentcolor 13%, transparent);
+
     cursor: progress;
-    animation: loading-keyframes 1.2s linear infinite;
+  }
+
+  .DrButton_variant_ghost.DrButton_loading {
+    --dr-loading-glint-color: color-mix(in srgb, currentcolor 10%, transparent);
+  }
+
+  .DrButtonRoot_state_normal .DrButton_variant_solid.DrButton_loading {
+    --dr-loading-glint-color: color-mix(in srgb, currentcolor 17%, transparent);
+  }
+
+  .DrButtonRoot_state_warning .DrButton_loading,
+  .DrButtonRoot_state_danger .DrButton_loading {
+    --dr-loading-glint-color: color-mix(in srgb, var(--dr-button-solid-background) 65%, transparent);
+  }
+
+  .DrButtonRoot_state_warning .DrButton_variant_solid.DrButton_loading,
+  .DrButtonRoot_state_danger .DrButton_variant_solid.DrButton_loading {
+    --dr-loading-glint-color: color-mix(in srgb, var(--dr-button-outline-background) 85%, transparent);
   }
 
   .DrButtonRoot__message {
@@ -264,21 +276,13 @@ function handleClick(event: MouseEvent) {
     display: block;
   }
 
-  @keyframes loading-keyframes {
-    from {
-      background-position: 200% 0;
-    }
-
-    to {
-      background-position: -200% 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .DrButton_loading {
-      background-image: none;
-      animation: none;
-      opacity: var(--dr-opacity-80);
+      border-style: dashed;
+    }
+
+    .DrButton_variant_ghost.DrButton_loading {
+      border-color: var(--dr-button-outline-border-color);
     }
   }
 </style>

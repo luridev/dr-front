@@ -3,6 +3,7 @@
   --dr-color-gray-100: #fafafa;
   --dr-color-gray-200: #f4f4f5;
   --dr-color-gray-300: #d8d8d8;
+  --dr-color-gray-400: #ababac;
   --dr-color-gray-500: #666666;
   --dr-color-gray-700: #3f3f46;
   --dr-color-gray-800: #27272a;
@@ -47,6 +48,10 @@
   --dr-color-background-accent: var(--dr-color-slate-700);
   --dr-color-border-accent: var(--dr-color-background-accent);
 
+  --dr-color-background-progress-fill: var(--dr-color-gray-500);
+  --dr-color-background-progress-fill-warning: var(--dr-color-amber-700);
+  --dr-color-background-progress-fill-danger: var(--dr-color-red-700);
+
   --dr-color-text-warning: var(--dr-color-amber-700);
   --dr-color-background-warning: var(--dr-color-amber-100);
   --dr-color-border-warning: var(--dr-color-amber-700);
@@ -88,6 +93,10 @@
   --dr-color-background-accent: var(--dr-color-slate-500);
   --dr-color-border-accent: var(--dr-color-slate-700);
 
+  --dr-color-background-progress-fill: var(--dr-color-gray-400);
+  --dr-color-background-progress-fill-warning: var(--dr-color-amber-300);
+  --dr-color-background-progress-fill-danger: var(--dr-color-red-300);
+
   --dr-color-text-warning: var(--dr-color-amber-300);
   --dr-color-background-warning: var(--dr-color-amber-900);
   --dr-color-border-warning: var(--dr-color-amber-300);
@@ -120,6 +129,10 @@
     --dr-color-text-accent: var(--dr-color-gray-50);
     --dr-color-background-accent: var(--dr-color-slate-500);
     --dr-color-border-accent: var(--dr-color-slate-700);
+
+    --dr-color-background-progress-fill: var(--dr-color-gray-400);
+    --dr-color-background-progress-fill-warning: var(--dr-color-amber-300);
+    --dr-color-background-progress-fill-danger: var(--dr-color-red-300);
 
     --dr-color-text-warning: var(--dr-color-amber-300);
     --dr-color-background-warning: var(--dr-color-amber-900);

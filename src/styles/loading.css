@@ -1,0 +1,28 @@
+@keyframes dr-loading-glint {
+  from {
+    background-position: -70% 0
+  }
+
+  to {
+    background-position: 170% 0
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .DrLoadingGlint {
+    background-image: radial-gradient(
+      ellipse 50% 150% at center,
+      color-mix(in srgb, var(--dr-loading-glint-color) 75%, transparent) 0%,
+      color-mix(in srgb, var(--dr-loading-glint-color) 60%, transparent) 30%,
+      color-mix(in srgb, var(--dr-loading-glint-color) 15%, transparent) 80%,
+      transparent 100%
+    );
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: dr-loading-glint 2s linear infinite
+  }
+
+  .DrLoadingGlint:dir(rtl) {
+    animation-direction: reverse;
+  }
+}

@@ -124,6 +124,11 @@ export const galleryGroups: Array<GalleryGroup> = [
         description: 'Messages and errors.',
       },
       {
+        id: 'feedback/components/DrProgress/DrProgressGallery',
+        title: 'DrProgress',
+        description: 'Determinate and indeterminate progress.',
+      },
+      {
         id: 'feedback/toasts/components/DrToastHost/DrToastGallery',
         title: 'DrToastHost · toast',
         description: 'Notifications and queues.',
