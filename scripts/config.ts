@@ -2,7 +2,7 @@ export const publicRuntimeExports = [
   'DrFrontProvider', 'DrConfigProvider', 'DrButton', 'DrIconButton', 'DrOutput', 'DrMessage', 'DrProgress', 'DrToastHost', 'useDrToast',
   'DrCheckbox', 'DrControl', 'DrControlGroup', 'DrFilePickerButton',
   'DrInput', 'DrMaskedInput', 'DrInputDate', 'DrInputNumber', 'DrInputTime', 'DrRadioGroup', 'DrSelect', 'DrTextarea',
-  'useControlsState', 'DrExpandableSection', 'DrGrid', 'DrGridItem', 'DrSection',
+  'useControlsState', 'DrExpandableSection', 'DrGrid', 'DrGridItem', 'DrResizeHandle', 'DrSection',
   'DrTabPanel', 'DrTabSwitcher', 'DrModalHost', 'DrDialog', 'useDrDialog',
 ];
 
@@ -15,6 +15,7 @@ export const publicTypeExports = [
   'DrButtonVariant', 'DrButtonAria', 'DrIconButtonAria', 'DrFocusRing', 'DrInputDateStatus', 'DrInputNumberStatus',
   'DrMessageData', 'DrErrorMessageData', 'DrMessageAria', 'DrMessageProps',
   'DrProgressAria', 'DrProgressProps', 'DrProgressSize', 'DrProgressState',
+  'DrResizeHandleAria', 'DrResizeHandleEmits', 'DrResizeHandleOrientation', 'DrResizeHandleProps', 'DrResizeHandleSide',
   'DrInputTimeSmallestUnit', 'DrInputTimeStatus', 'DrTextareaProps', 'DrTextareaEmits', 'DrTextareaExposed',
   'ControlStateDescriptor', 'DrMask', 'DrMaskedInputStatus', 'DrInputType',
 ];

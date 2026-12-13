@@ -1,12 +1,28 @@
 import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrOutput, DrRadioGroup, DrTabSwitcher, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
-import { DrMessage, DrProgress } from '@protoapps/dr-front';
+import { DrMessage, DrProgress, DrResizeHandle } from '@protoapps/dr-front';
 import type { DrMessageAria, DrMessageData, DrErrorMessageData, DrMessageProps } from '@protoapps/dr-front';
 import type {
   DrDialogAria, DrOutputAria, DrInputAria, DrInputDateAria, DrInputNumberAria, DrInputTimeAria,
   DrTabSwitcherAria, DrTextareaAria, DrInputType, DrProgressAria, DrProgressProps, DrProgressSize, DrProgressState,
+  DrResizeHandleAria, DrResizeHandleEmits, DrResizeHandleOrientation, DrResizeHandleProps, DrResizeHandleSide,
 } from '@protoapps/dr-front';
+
+const panelAria: DrResizeHandleAria = { ariaLabel: 'Details height', ariaControls: 'details' };
+const orientation: DrResizeHandleOrientation = 'horizontal';
+const side: DrResizeHandleSide = 'end';
+const handleProps: DrResizeHandleProps = { aria: panelAria, value: 160, min: 80, max: 320, orientation, side, step: 12 };
+declare const handle: InstanceType<typeof DrResizeHandle>;
+const handleComponent: typeof handle.$props = handleProps;
+const preview: DrResizeHandleEmits['preview'] = [null];
+handle.$emit('preview', ...preview);
+handle.$emit('change', 172);
+// @ts-expect-error The handle must identify the panel it controls.
+const unboundHandle: typeof handle.$props = { ...handleProps, aria: { ariaLabel: 'Width' } };
+// @ts-expect-error Only preview accepts a reset.
+handle.$emit('change', null);
+void [handleComponent, unboundHandle];
 
 const progressAria: DrProgressAria = { ariaLabel: 'Transferring files' };
 const progressSize: DrProgressSize = 'small';

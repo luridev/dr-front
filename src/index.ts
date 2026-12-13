@@ -26,6 +26,7 @@ export { useControlsState } from '@/forms/composables/useControlsState/useContro
 export { default as DrExpandableSection } from '@/layout/components/DrExpandableSection/DrExpandableSection.vue';
 export { default as DrGrid } from '@/layout/components/DrGrid/DrGrid.vue';
 export { default as DrGridItem } from '@/layout/components/DrGridItem/DrGridItem.vue';
+export { default as DrResizeHandle } from '@/layout/components/DrResizeHandle/DrResizeHandle.vue';
 export { default as DrSection } from '@/layout/components/DrSection/DrSection.vue';
 export { default as DrTabPanel } from '@/navigation/tabs/components/DrTabPanel/DrTabPanel.vue';
 export { default as DrTabSwitcher } from '@/navigation/tabs/components/DrTabSwitcher/DrTabSwitcher.vue';
@@ -49,4 +50,5 @@ export type { DrInputNumberAria, DrInputNumberStatus } from '@/forms/components/
 export type { DrMask, DrMaskedInputStatus } from '@/forms/components/DrMaskedInput/types';
 export type { DrInputTimeAria, DrInputTimeSmallestUnit, DrInputTimeStatus } from '@/forms/components/DrInputTime/types';
 export type { DrTextareaAria, DrTextareaProps, DrTextareaEmits, DrTextareaExposed } from '@/forms/components/DrTextarea/types';
+export type { DrResizeHandleAria, DrResizeHandleEmits, DrResizeHandleOrientation, DrResizeHandleProps, DrResizeHandleSide } from '@/layout/components/DrResizeHandle/types';
 export type { ControlStateDescriptor } from '@/forms/composables/useControlsState/types';

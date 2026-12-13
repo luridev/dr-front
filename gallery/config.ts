@@ -144,6 +144,11 @@ export const galleryGroups: Array<GalleryGroup> = [
         description: 'Sections, grids, and panels.',
       },
       {
+        id: 'layout/components/DrResizeHandle/DrResizeHandleGallery',
+        title: 'DrResizeHandle',
+        description: 'Resize adjacent panels by dragging or using the keyboard.',
+      },
+      {
         id: 'navigation/tabs/components/DrTabSwitcher/DrTabsGallery',
         title: 'DrTabSwitcher · DrTabPanel',
         description: 'Tabs and panels.',

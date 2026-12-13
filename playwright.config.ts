@@ -20,6 +20,7 @@ const crossBrowserTests = [
   'src/forms/components/DrSelect/**/*.pwtest.ts',
   'src/feedback/toasts/components/DrToastHost/DrToastFocus.pwtest.ts',
   'src/feedback/components/DrProgress/DrProgress.pwtest.ts',
+  'src/layout/components/DrResizeHandle/DrResizeHandle.pwtest.ts',
   'src/dialogs/**/*.pwtest.ts',
   'src/overlays/**/*.pwtest.ts',
   'src/configuration/**/DrFrontProviderGallery.pwtest.ts',
