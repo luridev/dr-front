@@ -83,6 +83,16 @@ const slots = defineSlots<DrExpandableSectionSlots>();
     transition: transform 150ms ease;
   }
 
+  @media (forced-colors: active) {
+    .DrExpandableSection__icon {
+      color: ButtonText;
+    }
+
+    .DrExpandableSection_disabled .DrExpandableSection__icon {
+      color: GrayText;
+    }
+  }
+
   .DrExpandableSection[open] .DrExpandableSection__icon {
     transform: rotate(180deg);
   }

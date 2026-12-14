@@ -36,6 +36,8 @@ function handleReset() {
 <template>
   <div class="GalleryExample">
     <DrSection title="Variants">
+      <p class="GalleryExample__output">Hover or hold a button, or focus it and hold Space.</p>
+
       <div class="GalleryExample__row">
         <DrCheckbox
           v-model="disabled"
@@ -308,7 +310,15 @@ function handleReset() {
 
   .DrButtonGallery__iconButton,
   .DrButtonGallery__compact {
-    border: 1px solid var(--dr-color-border-primary);
+    border: 1px solid var(--dr-color-border-control);
+
+    &:enabled:hover {
+      background-color: var(--dr-color-layer-hover);
+    }
+
+    &:enabled:active {
+      background-color: var(--dr-color-layer-active);
+    }
   }
 
   .DrButtonGallery__compact {

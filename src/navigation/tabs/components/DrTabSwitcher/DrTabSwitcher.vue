@@ -229,8 +229,12 @@ function handleKeydown(event: KeyboardEvent, index: number) {
   }
 
   .DrTabSwitcher__tab_selected {
-    border-color: var(--dr-color-border-accent);
+    border-color: var(--dr-color-indicator);
     color: var(--dr-color-text-primary);
+
+    @media (forced-colors: active) {
+      text-decoration: underline;
+    }
   }
 
   .DrTabSwitcher_vertical .DrTabSwitcher__tab {
@@ -242,6 +246,6 @@ function handleKeydown(event: KeyboardEvent, index: number) {
   }
 
   .DrTabSwitcher_vertical .DrTabSwitcher__tab_selected {
-    border-left-color: var(--dr-color-border-accent);
+    border-left-color: var(--dr-color-indicator);
   }
 </style>

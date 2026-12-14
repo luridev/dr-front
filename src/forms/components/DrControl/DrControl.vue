@@ -183,7 +183,7 @@ const controlClasses = computed(() => ({
     min-height: var(--dr-control-size-medium);
     color: var(--dr-color-text-primary);
     background: var(--dr-color-background-primary);
-    border: 1px solid var(--dr-color-border-primary);
+    border: 1px solid var(--dr-color-border-control);
     border-radius: var(--dr-border-radius-field);
     overflow: hidden;
     transition: border-color 0.15s ease;

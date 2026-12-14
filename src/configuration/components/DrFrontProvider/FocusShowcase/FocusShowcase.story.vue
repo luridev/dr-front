@@ -102,6 +102,7 @@ function handleShowToast() {
         <DrInput
           v-model="name"
           label="Input"
+          placeholder="Your name"
           message="Text input with a clear button"
         />
 
@@ -137,6 +138,7 @@ function handleShowToast() {
         <DrTextarea
           v-model="note"
           label="Textarea"
+          placeholder="Add a note"
           :rows="3"
         >
           <template #actions>

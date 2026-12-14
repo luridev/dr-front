@@ -41,7 +41,7 @@ export const galleryGroups: Array<GalleryGroup> = [
       {
         id: 'actions/components/DrButton/DrButtonGallery',
         title: 'DrButton · DrIconButton',
-        description: 'Variants, sizes, and states.',
+        description: 'Compare hover, press, keyboard focus, loading and disabled states across variants.',
       },
     ],
   },

@@ -277,7 +277,7 @@ defineExpose<DrSelectListExposed>({ ensureActiveVisible });
 
   .DrSelectList__option_active {
     background: var(--dr-color-background-highlight);
-    box-shadow: inset 2px 0 0 var(--dr-color-focus);
+    box-shadow: inset 2px 0 0 var(--dr-color-indicator);
   }
 
   .DrSelectList:focus-visible .DrSelectList__option_active,
@@ -310,5 +310,9 @@ defineExpose<DrSelectListExposed>({ ensureActiveVisible });
 
   .DrSelectList__check {
     color: var(--dr-color-text-secondary);
+
+    @media (forced-colors: active) {
+      color: ButtonText;
+    }
   }
 </style>

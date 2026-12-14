@@ -112,4 +112,14 @@ defineExpose<DrSelectTriggerExposed>({
   .DrSelectTrigger__chevron {
     flex: none;
   }
+
+  @media (forced-colors: active) {
+    .DrSelectTrigger__chevron {
+      color: ButtonText;
+    }
+
+    .DrSelectTrigger:disabled .DrSelectTrigger__chevron {
+      color: GrayText;
+    }
+  }
 </style>

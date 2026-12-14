@@ -59,7 +59,7 @@ const model = defineModel<boolean>({
     height: 20px;
     box-sizing: border-box;
     margin: 0;
-    border: 1px solid var(--dr-color-border-primary);
+    border: 1px solid var(--dr-color-border-control);
     border-radius: var(--dr-border-radius-control);
     appearance: none;
     background: var(--dr-color-background-primary);

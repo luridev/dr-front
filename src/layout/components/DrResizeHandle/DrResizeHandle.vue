@@ -188,7 +188,7 @@ onBeforeUnmount(finish);
   }
 
   .DrResizeHandle::before {
-    border: 0 solid var(--dr-color-border-base);
+    border: 0 solid var(--dr-color-border-control);
     content: '';
   }
 
@@ -227,7 +227,10 @@ onBeforeUnmount(finish);
   }
 
   .DrResizeHandle:where(:not([aria-disabled])):hover::before,
-  .DrResizeHandle_active::before,
+  .DrResizeHandle_active::before {
+    border-color: var(--dr-color-indicator);
+  }
+
   .DrResizeHandle:focus-visible::before {
     border-color: var(--dr-color-focus);
   }

@@ -142,33 +142,21 @@ function handleClick(event: MouseEvent) {
   }
 
   .DrButtonRoot_state_normal {
-    --dr-button-solid-border-color: var(--dr-color-border-accent);
-    --dr-button-solid-background: var(--dr-color-background-accent);
-    --dr-button-solid-color: var(--dr-color-text-accent);
-    --dr-button-outline-border-color: var(--dr-color-border-secondary);
-    --dr-button-outline-background: var(--dr-color-background-secondary);
-    --dr-button-foreground-color: var(--dr-color-text-secondary);
-    --dr-button-message-color: var(--dr-color-text-secondary);
+    --dr-button-color: var(--dr-color-text-secondary);
+    --dr-button-border-color: var(--dr-color-border-control);
+    --dr-button-background: var(--dr-color-background-accent);
   }
 
   .DrButtonRoot_state_warning {
-    --dr-button-solid-border-color: var(--dr-color-border-warning);
-    --dr-button-solid-background: var(--dr-color-background-warning);
-    --dr-button-solid-color: var(--dr-color-text-warning);
-    --dr-button-outline-border-color: var(--dr-color-border-warning);
-    --dr-button-outline-background: var(--dr-color-background-secondary);
-    --dr-button-foreground-color: var(--dr-color-text-warning);
-    --dr-button-message-color: var(--dr-color-text-warning);
+    --dr-button-color: var(--dr-color-text-warning);
+    --dr-button-border-color: var(--dr-color-border-warning);
+    --dr-button-background: var(--dr-color-background-warning);
   }
 
   .DrButtonRoot_state_danger {
-    --dr-button-solid-border-color: var(--dr-color-border-danger);
-    --dr-button-solid-background: var(--dr-color-background-danger);
-    --dr-button-solid-color: var(--dr-color-text-danger);
-    --dr-button-outline-border-color: var(--dr-color-border-danger);
-    --dr-button-outline-background: var(--dr-color-background-secondary);
-    --dr-button-foreground-color: var(--dr-color-text-danger);
-    --dr-button-message-color: var(--dr-color-text-danger);
+    --dr-button-color: var(--dr-color-text-danger);
+    --dr-button-border-color: var(--dr-color-border-danger);
+    --dr-button-background: var(--dr-color-background-danger);
   }
 
   .DrButton {
@@ -177,8 +165,9 @@ function handleClick(event: MouseEvent) {
     justify-content: center;
     gap: var(--dr-space-xsmall);
     width: fit-content;
-    border: 1px solid transparent;
+    border: 1px solid var(--dr-button-border-color);
     border-radius: var(--dr-border-radius-control);
+    color: var(--dr-button-color);
     font: inherit;
     text-decoration: none;
     cursor: pointer;
@@ -196,12 +185,47 @@ function handleClick(event: MouseEvent) {
     outline-color: currentcolor;
   }
 
-  .DrButton:disabled:not(.DrButton_loading) {
-    opacity: var(--dr-opacity-50);
+  .DrButton:enabled:where(:hover:not(:focus-visible), :active) {
+    --dr-button-layer: var(--dr-color-layer-hover);
+
+    background-image: linear-gradient(var(--dr-button-layer) 0 0);
+
+    &:active {
+      --dr-button-layer: var(--dr-color-layer-active);
+
+      @media (forced-colors: active) {
+        text-decoration-style: double;
+      }
+    }
+
+    /* stylelint-disable-next-line plugin/use-baseline -- Target Firefox 127 lacks relative rgb() until 128. */
+    @supports (color: rgb(from black 255 255 255 / alpha)) {
+      .DrButtonRoot_state_normal > &.DrButton_variant_solid {
+        background-image: linear-gradient(rgb(from var(--dr-button-layer) 255 255 255 / alpha) 0 0);
+      }
+    }
+
+    @media (forced-colors: active) {
+      text-decoration-line: underline;
+    }
+
+    @supports (-webkit-hyphens: none) {
+      .DrButtonRoot:not(:active) > &:active {
+        --dr-button-layer: var(--dr-color-layer-hover);
+
+        text-decoration-style: solid;
+
+        &:not(:hover),
+        &:focus-visible {
+          background-image: none;
+          text-decoration-line: none;
+        }
+      }
+    }
   }
 
-  .DrButton:not(:disabled):hover:not(:focus-visible) {
-    opacity: var(--dr-opacity-80);
+  .DrButton:disabled:not(.DrButton_loading) {
+    opacity: var(--dr-opacity-50);
   }
 
   .DrButton_size_small {
@@ -222,21 +246,21 @@ function handleClick(event: MouseEvent) {
   }
 
   .DrButton_variant_solid {
-    border-color: var(--dr-button-solid-border-color);
-    background-color: var(--dr-button-solid-background);
-    color: var(--dr-button-solid-color);
+    background-color: var(--dr-button-background);
+  }
+
+  .DrButtonRoot_state_normal > .DrButton_variant_solid {
+    border-color: var(--dr-color-border-accent);
+    color: var(--dr-color-text-accent);
   }
 
   .DrButton_variant_outline {
-    border-color: var(--dr-button-outline-border-color);
-    background-color: var(--dr-button-outline-background);
-    color: var(--dr-button-foreground-color);
+    background-color: var(--dr-color-background-secondary);
   }
 
   .DrButton_variant_ghost {
     border-color: transparent;
     background-color: transparent;
-    color: var(--dr-button-foreground-color);
   }
 
   .DrButton_loading {
@@ -249,23 +273,21 @@ function handleClick(event: MouseEvent) {
     --dr-loading-glint-color: color-mix(in srgb, currentcolor 10%, transparent);
   }
 
-  .DrButtonRoot_state_normal .DrButton_variant_solid.DrButton_loading {
+  .DrButtonRoot_state_normal > .DrButton_variant_solid.DrButton_loading {
     --dr-loading-glint-color: color-mix(in srgb, currentcolor 17%, transparent);
   }
 
-  .DrButtonRoot_state_warning .DrButton_loading,
-  .DrButtonRoot_state_danger .DrButton_loading {
-    --dr-loading-glint-color: color-mix(in srgb, var(--dr-button-solid-background) 65%, transparent);
+  :is(.DrButtonRoot_state_warning, .DrButtonRoot_state_danger) > .DrButton_loading {
+    --dr-loading-glint-color: color-mix(in srgb, var(--dr-button-background) 65%, transparent);
   }
 
-  .DrButtonRoot_state_warning .DrButton_variant_solid.DrButton_loading,
-  .DrButtonRoot_state_danger .DrButton_variant_solid.DrButton_loading {
-    --dr-loading-glint-color: color-mix(in srgb, var(--dr-button-outline-background) 85%, transparent);
+  :is(.DrButtonRoot_state_warning, .DrButtonRoot_state_danger) > .DrButton_variant_solid.DrButton_loading {
+    --dr-loading-glint-color: color-mix(in srgb, var(--dr-color-background-secondary) 85%, transparent);
   }
 
   .DrButtonRoot__message {
     max-width: 100%;
-    color: var(--dr-button-message-color);
+    color: var(--dr-button-color);
     font-size: var(--dr-font-size-small);
     text-align: center;
     white-space: pre-line;
@@ -282,7 +304,7 @@ function handleClick(event: MouseEvent) {
     }
 
     .DrButton_variant_ghost.DrButton_loading {
-      border-color: var(--dr-button-outline-border-color);
+      border-color: var(--dr-button-border-color);
     }
   }
 </style>

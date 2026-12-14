@@ -144,7 +144,11 @@ provide(floatingScopeKey, {
   }
 
   .DrDialogSurface__close:hover {
-    background: var(--dr-color-background-secondary);
+    background-color: var(--dr-color-layer-hover);
+  }
+
+  .DrDialogSurface__close:active {
+    background-color: var(--dr-color-layer-active);
   }
 
   .DrDialogSurface__body {

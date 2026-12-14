@@ -162,11 +162,5 @@ async function handleChange(item: T) {
 
   .DrRadioGroup__item:not(.DrRadioGroup__item_disabled):hover {
     color: var(--dr-color-text-secondary);
-
-    .DrRadioGroup__input {
-      @supports (accent-color: var(--dr-color-text-secondary)) {
-        accent-color: var(--dr-color-text-secondary);
-      }
-    }
   }
 </style>

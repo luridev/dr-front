@@ -300,14 +300,15 @@ function handleWheel(event: WheelEvent) {
     opacity: var(--dr-opacity-50);
   }
 
-  .DrInputNumber__signButton:hover:not(:disabled),
-  .DrInputNumber__stepperButton:hover:not(:disabled) {
-    background: var(--dr-color-background-secondary);
+  .DrInputNumber__signButton:enabled:hover,
+  .DrInputNumber__stepperButton:enabled:hover {
+    background-color: var(--dr-color-layer-hover);
     color: var(--dr-color-text-primary);
   }
 
-  .DrInputNumber__signButton:active:not(:disabled, :focus-visible),
-  .DrInputNumber__stepperButton:active:not(:disabled, :focus-visible) {
-    opacity: var(--dr-opacity-65);
+  .DrInputNumber__signButton:enabled:active,
+  .DrInputNumber__stepperButton:enabled:active {
+    background-color: var(--dr-color-layer-active);
+    color: var(--dr-color-text-primary);
   }
 </style>

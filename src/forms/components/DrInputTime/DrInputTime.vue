@@ -158,12 +158,13 @@ function handleBlur(event: FocusEvent) {
     opacity: var(--dr-opacity-50);
   }
 
-  .DrInputTime__periodButton:hover:not(:disabled) {
-    background: var(--dr-color-background-secondary);
+  .DrInputTime__periodButton:enabled:hover {
+    background-color: var(--dr-color-layer-hover);
     color: var(--dr-color-text-primary);
   }
 
-  .DrInputTime__periodButton:active:not(:disabled, :focus-visible) {
-    opacity: var(--dr-opacity-65);
+  :active > .DrInputTime__periodButton:enabled:active {
+    background-color: var(--dr-color-layer-active);
+    color: var(--dr-color-text-primary);
   }
 </style>

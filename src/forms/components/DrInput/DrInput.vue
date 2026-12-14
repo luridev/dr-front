@@ -222,6 +222,11 @@ defineExpose({
     cursor: var(--dr-disabled-cursor);
   }
 
+  .DrInput::placeholder {
+    color: var(--dr-color-text-secondary);
+    opacity: 1;
+  }
+
   .DrInput__clearButton {
     position: relative;
     box-sizing: border-box;
@@ -254,12 +259,14 @@ defineExpose({
     pointer-events: none;
   }
 
-  .DrInput__clearButton:hover {
+  .DrInput__clearButton:enabled:hover {
+    background-color: var(--dr-color-layer-hover);
     color: var(--dr-color-text-primary);
   }
 
-  .DrInput__clearButton:active:not(:focus-visible) {
-    opacity: var(--dr-opacity-65);
+  :active > .DrInput__clearButton:enabled:active {
+    background-color: var(--dr-color-layer-active);
+    color: var(--dr-color-text-primary);
   }
 
   @media (forced-colors: active) {

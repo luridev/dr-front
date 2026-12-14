@@ -107,12 +107,6 @@ function handleFocusOut(event: FocusEvent) {
     pointer-events: auto;
   }
 
-  .DrToast_variant_info {
-    --dr-toast-color: var(--dr-color-text-primary);
-    --dr-toast-background: var(--dr-color-background-primary);
-    --dr-toast-border: var(--dr-color-border-primary);
-  }
-
   .DrToast_variant_success {
     --dr-toast-color: var(--dr-color-text-success);
     --dr-toast-background: var(--dr-color-background-success);
@@ -162,14 +156,13 @@ function handleFocusOut(event: FocusEvent) {
     width: 2rem;
     height: 2rem;
     border-radius: var(--dr-border-radius-control);
-    opacity: var(--dr-opacity-80);
   }
 
   .DrToast__close:hover {
-    opacity: 1;
+    background-color: var(--dr-color-layer-hover);
   }
 
-  .DrToast__close:focus-visible {
-    opacity: 1;
+  .DrToast__close:active {
+    background-color: var(--dr-color-layer-active);
   }
 </style>

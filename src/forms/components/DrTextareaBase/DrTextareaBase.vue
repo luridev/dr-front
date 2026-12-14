@@ -99,4 +99,9 @@ defineExpose({
   .DrTextareaBase:disabled {
     cursor: var(--dr-disabled-cursor);
   }
+
+  .DrTextareaBase::placeholder {
+    color: var(--dr-color-text-secondary);
+    opacity: 1;
+  }
 </style>

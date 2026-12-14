@@ -75,16 +75,15 @@ test.describe('DrInputGeometry', () => {
       await testInfo.attach('fields', { body: await grid.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
 
       const border = await surface.evaluate((element) => getComputedStyle(element).borderColor);
+      const bounds = await action.boundingBox();
       await action.hover();
-      await expect(action).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      expect(await action.boundingBox()).toStrictEqual(bounds);
       await testInfo.attach('hover', { body: await surface.screenshot({ animations: 'disabled' }), contentType: 'image/png' });
       await action.hover();
       await page.mouse.down();
 
       try {
-        const active = await action.evaluate((element) => element.matches(':active:not(:focus-visible)'));
-
-        await expect(action).toHaveCSS('opacity', active ? '0.65' : '1');
+        expect(await action.boundingBox()).toStrictEqual(bounds);
         await expect(action).toHaveCSS('border-radius', '0px');
         await testInfo.attach('pressed', { body: await surface.screenshot(), contentType: 'image/png' });
       } finally {
