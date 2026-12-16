@@ -264,25 +264,9 @@ function handleClick(event: MouseEvent) {
   }
 
   .DrButton_loading {
-    --dr-loading-glint-color: color-mix(in srgb, currentcolor 13%, transparent);
+    --dr-loading-glint-color: color-mix(in srgb, currentcolor 11.25%, transparent);
 
     cursor: progress;
-  }
-
-  .DrButton_variant_ghost.DrButton_loading {
-    --dr-loading-glint-color: color-mix(in srgb, currentcolor 10%, transparent);
-  }
-
-  .DrButtonRoot_state_normal > .DrButton_variant_solid.DrButton_loading {
-    --dr-loading-glint-color: color-mix(in srgb, currentcolor 17%, transparent);
-  }
-
-  :is(.DrButtonRoot_state_warning, .DrButtonRoot_state_danger) > .DrButton_loading {
-    --dr-loading-glint-color: color-mix(in srgb, var(--dr-button-background) 65%, transparent);
-  }
-
-  :is(.DrButtonRoot_state_warning, .DrButtonRoot_state_danger) > .DrButton_variant_solid.DrButton_loading {
-    --dr-loading-glint-color: color-mix(in srgb, var(--dr-color-background-secondary) 85%, transparent);
   }
 
   .DrButtonRoot__message {

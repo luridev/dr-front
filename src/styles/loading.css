@@ -1,28 +1,32 @@
 @keyframes dr-loading-glint {
   from {
-    background-position: -70% 0
+    background-position: -76% 100%;
   }
 
   to {
-    background-position: 170% 0
+    background-position: 176% 100%;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .DrLoadingGlint {
-    background-image: radial-gradient(
-      ellipse 50% 150% at center,
-      color-mix(in srgb, var(--dr-loading-glint-color) 75%, transparent) 0%,
-      color-mix(in srgb, var(--dr-loading-glint-color) 60%, transparent) 30%,
-      color-mix(in srgb, var(--dr-loading-glint-color) 15%, transparent) 80%,
-      transparent 100%
+    --dr-loading-glint-angle: 90deg;
+
+    background-image: linear-gradient(
+      var(--dr-loading-glint-angle),
+      transparent,
+      var(--dr-loading-glint-color) 94% 100%
     );
-    background-size: 40% 100%;
     background-repeat: no-repeat;
-    animation: dr-loading-glint 2s linear infinite
+    background-size: 43% 100%;
+    animation: dr-loading-glint 2s cubic-bezier(0.36, 0.08, 0.56, 0.97) infinite;
+    background-origin: border-box;
+    background-clip: padding-box;
   }
 
   .DrLoadingGlint:dir(rtl) {
+    --dr-loading-glint-angle: -90deg;
+
     animation-direction: reverse;
   }
 }
