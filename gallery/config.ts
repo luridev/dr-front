@@ -85,8 +85,8 @@ export const galleryGroups: Array<GalleryGroup> = [
       },
       {
         id: 'forms/components/DrCheckbox/DrCheckboxGallery',
-        title: 'DrCheckbox',
-        description: 'Checked and disabled states.',
+        title: 'DrCheckbox · DrCheckboxBase',
+        description: 'Checked, indeterminate and disabled states, select all, and decorative indicators.',
       },
       {
         id: 'forms/components/DrRadioGroup/DrRadioGroupGallery',

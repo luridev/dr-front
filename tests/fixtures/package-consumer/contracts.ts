@@ -1,6 +1,7 @@
 import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrOutput, DrRadioGroup, DrTabSwitcher, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
+import { DrCheckbox, DrCheckboxBase, type DrCheckboxBaseProps } from '@protoapps/dr-front';
 import { DrMessage, DrProgress, DrResizeHandle } from '@protoapps/dr-front';
 import type { DrMessageAria, DrMessageData, DrErrorMessageData, DrMessageProps } from '@protoapps/dr-front';
 import type {
@@ -8,6 +9,19 @@ import type {
   DrTabSwitcherAria, DrTextareaAria, DrInputType, DrProgressAria, DrProgressProps, DrProgressSize, DrProgressState,
   DrResizeHandleAria, DrResizeHandleEmits, DrResizeHandleOrientation, DrResizeHandleProps, DrResizeHandleSide,
 } from '@protoapps/dr-front';
+
+const indicator: DrCheckboxBaseProps = { checked: true, indeterminate: true, disabled: true };
+const visual: InstanceType<typeof DrCheckboxBase>['$props'] = indicator;
+declare const checkbox: InstanceType<typeof DrCheckbox>;
+const partial: typeof checkbox.$props = { modelValue: false, indeterminate: true };
+checkbox.$emit('update:modelValue', true);
+// @ts-expect-error Partial selection does not add a third model value.
+const mixedModel: typeof checkbox.$props = { modelValue: 'mixed' };
+// @ts-expect-error The model event remains boolean.
+checkbox.$emit('update:modelValue', 'mixed');
+// @ts-expect-error The decorative indicator does not own a model.
+const interactiveIndicator: typeof visual = { modelValue: true };
+void [visual, partial, mixedModel, interactiveIndicator];
 
 const panelAria: DrResizeHandleAria = { ariaLabel: 'Details height', ariaControls: 'details' };
 const orientation: DrResizeHandleOrientation = 'horizontal';

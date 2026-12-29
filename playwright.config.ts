@@ -9,6 +9,7 @@ const crossBrowserTests = [
   'src/actions/components/DrButton/DrButtonFocusRing/*.pwtest.ts',
   'src/actions/components/DrButton/DrButtonContract/DrButtonContract.pwtest.ts',
   'src/forms/components/DrControl/DrControlFocusSpacing.pwtest.ts',
+  'src/forms/components/DrCheckbox/*.pwtest.ts',
   'src/actions/components/DrButton/DrButtonContract/DrButtonForm.pwtest.ts',
   'src/forms/components/DrInput/DrInputMaxLength/*.pwtest.ts',
   'src/forms/components/DrInput/DrInputNativeAttributes/*.pwtest.ts',

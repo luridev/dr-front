@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { nextTick, useTemplateRef, watchPostEffect } from 'vue';
+import DrCheckboxBase from '@/forms/components/DrCheckboxBase/DrCheckboxBase.vue';
 import DrControl from '@/forms/components/DrControl/DrControl.vue';
 import type { DrCheckboxProps } from '@/forms/components/DrCheckbox/types';
 
@@ -9,12 +11,36 @@ defineOptions({
 const props = withDefaults(defineProps<DrCheckboxProps>(), {
   labelPosition: 'right',
   disabled: false,
+  indeterminate: false,
   state: 'normal',
 });
 
 const model = defineModel<boolean>({
   required: true,
 });
+
+const input = useTemplateRef<HTMLInputElement>('input');
+
+function syncInput() {
+  if (input.value !== null) {
+    input.value.checked = model.value;
+    input.value.indeterminate = props.indeterminate;
+  }
+}
+
+watchPostEffect(syncInput);
+
+async function handleChange() {
+  if (input.value === null) {
+    return;
+  }
+
+  model.value = input.value.checked;
+
+  // Native activation clears indeterminate even if the parent keeps both values unchanged.
+  await nextTick();
+  syncInput();
+}
 </script>
 
 <template>
@@ -33,15 +59,25 @@ const model = defineModel<boolean>({
     </template>
 
     <template #default="slot">
-      <input
-        :id="slot.id"
-        v-model="model"
-        class="DrCheckbox"
-        type="checkbox"
-        :disabled="slot.disabled"
-        :aria-invalid="slot.state === 'error' || undefined"
-        :aria-describedby="slot.describedBy"
-      />
+      <span class="DrCheckbox__field">
+        <input
+          :id="slot.id"
+          ref="input"
+          class="DrCheckbox"
+          type="checkbox"
+          :checked="model"
+          :disabled="slot.disabled"
+          :aria-invalid="slot.state === 'error' || undefined"
+          :aria-describedby="slot.describedBy"
+          @change="handleChange"
+        />
+
+        <DrCheckboxBase
+          class="DrCheckbox__indicator"
+          :checked="model"
+          :indeterminate="props.indeterminate"
+        />
+      </span>
     </template>
   </DrControl>
 </template>
@@ -51,51 +87,32 @@ const model = defineModel<boolean>({
     padding: var(--dr-space-small) 0;
   }
 
-  .DrCheckbox {
-    display: grid;
+  .DrCheckbox__field {
+    position: relative;
+    display: inline-flex;
     flex: none;
-    place-content: center;
-    width: 20px;
-    height: 20px;
-    box-sizing: border-box;
+  }
+
+  .DrCheckbox {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     margin: 0;
-    border: 1px solid var(--dr-color-border-control);
+    padding: 0;
+    border: 0;
     border-radius: var(--dr-border-radius-control);
     appearance: none;
-    background: var(--dr-color-background-primary);
-    color: var(--dr-color-text-accent);
+    background: transparent;
     cursor: pointer;
-    padding: var(--dr-space-small);
-    transition:
-      background-color 0.15s ease,
-      border-color 0.15s ease,
-      outline-color 0.15s ease;
+    transition: outline-color 0.15s ease;
   }
 
   .DrCheckbox:disabled {
     cursor: var(--dr-disabled-cursor);
   }
 
-  .DrCheckbox::before {
-    width: 10px;
-    height: 6px;
-    border-bottom: 2px solid currentcolor;
-    border-left: 2px solid currentcolor;
-    content: '';
-    transform: translateY(-1px) rotate(-45deg) scale(0);
-    transition: transform 0.1s ease;
-  }
-
-  .DrCheckbox:checked {
-    border-color: var(--dr-color-border-accent);
-    background: var(--dr-color-background-accent);
-  }
-
-  .DrCheckbox:checked::before {
-    transform: translateY(-1px) rotate(-45deg) scale(1);
-  }
-
-  .DrCheckbox[aria-invalid='true'] {
+  .DrCheckbox[aria-invalid='true'] + .DrCheckbox__indicator {
     border-color: var(--dr-color-border-danger);
   }
 </style>

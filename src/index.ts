@@ -11,6 +11,7 @@ export { default as DrProgress } from '@/feedback/components/DrProgress/DrProgre
 export { default as DrToastHost } from '@/feedback/toasts/components/DrToastHost/DrToastHost.vue';
 export { useDrToast } from '@/feedback/toasts/composables/useDrToast/useDrToast';
 export { default as DrCheckbox } from '@/forms/components/DrCheckbox/DrCheckbox.vue';
+export { default as DrCheckboxBase } from '@/forms/components/DrCheckboxBase/DrCheckboxBase.vue';
 export { default as DrControl } from '@/forms/components/DrControl/DrControl.vue';
 export { default as DrControlGroup } from '@/forms/components/DrControlGroup/DrControlGroup.vue';
 export { default as DrFilePickerButton } from '@/forms/components/DrFilePickerButton/DrFilePickerButton.vue';
@@ -44,6 +45,7 @@ export type { DrMessageData, DrErrorMessageData } from '@/feedback/types';
 export type { DrMessageAria, DrMessageProps } from '@/feedback/components/DrMessage/types';
 export type { DrProgressAria, DrProgressProps, DrProgressSize, DrProgressState } from '@/feedback/components/DrProgress/types';
 export type { DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@/feedback/toasts/types';
+export type { DrCheckboxBaseProps } from '@/forms/components/DrCheckboxBase/types';
 export type { DrInputDateAria, DrInputDateStatus } from '@/forms/components/DrInputDate/types';
 export type { DrInputAria, DrInputType } from '@/forms/components/DrInput/types';
 export type { DrInputNumberAria, DrInputNumberStatus } from '@/forms/components/DrInputNumber/types';
