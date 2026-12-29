@@ -39,7 +39,7 @@ export type { DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, Dr
 export type { DrDialogAria, DrDialogProps, DrDialogEmits, DrDialogSlots } from '@/dialogs/components/DrDialog/types';
 export type { DrButtonVariant, DrButtonAria } from '@/actions/components/DrButton/types';
 export type { DrButtonBaseProps, DrButtonBaseEmits, DrButtonBaseExposed } from '@/actions/components/DrButtonBase/types';
-export type { DrIconButtonAria } from '@/actions/components/DrIconButton/types';
+export type { DrIconButtonAria, DrIconButtonProps, DrIconButtonEmits, DrIconButtonExposed } from '@/actions/components/DrIconButton/types';
 export type { DrOutputAria } from '@/dataDisplay/components/DrOutput/types';
 export type { DrTabSwitcherAria } from '@/navigation/tabs/components/DrTabSwitcher/types';
 export type { DrFocusRing } from '@/actions/types';

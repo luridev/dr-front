@@ -14,6 +14,7 @@ export const publicTypeExports = [
   'DrToastService', 'DrToastOptions', 'DrToastVariantOptions', 'DrToastVariant',
   'DrButtonVariant', 'DrButtonAria', 'DrIconButtonAria', 'DrFocusRing', 'DrInputDateStatus', 'DrInputNumberStatus',
   'DrButtonBaseProps', 'DrButtonBaseEmits', 'DrButtonBaseExposed',
+  'DrIconButtonProps', 'DrIconButtonEmits', 'DrIconButtonExposed',
   'DrMessageData', 'DrErrorMessageData', 'DrMessageAria', 'DrMessageProps',
   'DrProgressAria', 'DrProgressProps', 'DrProgressSize', 'DrProgressState',
   'DrCheckboxBaseProps',

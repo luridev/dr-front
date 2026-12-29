@@ -118,7 +118,9 @@ try {
   await expect(dialog).toHaveCSS('width', '640px');
   await expect(page.locator('#hydrated-background')).toHaveAttribute('inert');
   await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
-  await dialog.getByRole('button', { name: 'Open nested' }).press('Enter');
+  const nestedOpener = dialog.getByRole('button', { name: 'Open nested' });
+  await expect(nestedOpener).toHaveAttribute('aria-haspopup', 'dialog');
+  await nestedOpener.press('Enter');
   const nested = page.getByRole('dialog', { name: 'Nested dialog' });
   await expect(nested.getByRole('heading')).toBeFocused();
   const orders = await page.locator('.DrOverlayLayer').evaluateAll(layers => layers.map(layer => Number(getComputedStyle(layer).zIndex)));
@@ -126,7 +128,8 @@ try {
   assert.ok(orders[1] > orders[0], 'CSP must allow the dynamic layer order');
   await page.keyboard.press('Escape');
   await expect(nested).toHaveCount(0);
-  await expect(dialog.getByRole('button', { name: 'Open nested' })).toBeFocused();
+  await expect(nestedOpener).toBeFocused();
+  await expect(nestedOpener).toHaveAttribute('aria-expanded', 'false');
   const review = dialog.getByRole('button', { name: 'Review import' });
   await review.press('Enter');
   const confirm = page.getByRole('dialog', { name: 'Approve import?' });

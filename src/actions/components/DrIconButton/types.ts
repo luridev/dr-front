@@ -1,4 +1,4 @@
-import type { ActionAria, DrButtonSize, DrFocusRing } from '@/actions/types';
+import type { ActionAria, ButtonEmits, ButtonExposed, DrButtonSize, DrFocusRing } from '@/actions/types';
 
 export type DrIconButtonAria = ActionAria;
 
@@ -12,10 +12,9 @@ export type DrIconButtonProps = {
   focusRing?: DrFocusRing | undefined;
 };
 
-export type DrIconButtonEmits = {
-  click: [event: MouseEvent];
-  pointerdown: [event: PointerEvent];
-};
+export type DrIconButtonEmits = ButtonEmits;
+
+export type DrIconButtonExposed = ButtonExposed;
 
 export type DrIconButtonSlots = {
   default: () => unknown;

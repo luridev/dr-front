@@ -1,4 +1,5 @@
-import { DrButtonBase, DrConfigProvider, DrDialog, DrModalHost, useDrDialog } from '@protoapps/dr-front';
+import { DrButtonBase, DrConfigProvider, DrDialog, DrIconButton, DrModalHost, useDrDialog } from '@protoapps/dr-front';
+import { DrSettingsIcon } from '@protoapps/dr-front/icons';
 import { createSSRApp, defineComponent, h, ref, useTemplateRef } from 'vue';
 
 const ReviewAction = defineComponent({
@@ -44,7 +45,11 @@ export function createDialogApp() {
               h(DrConfigProvider, {
                 translate: ({ key }) => key === 'dialog.cancel' ? 'Keep reviewing' : undefined,
               }, () => h(ReviewAction)),
-              h('button', { onClick: () => { nested.value = true; } }, 'Open nested'),
+              h(DrIconButton, {
+                title: 'Open nested',
+                aria: { ariaHasPopup: 'dialog', ariaExpanded: nested.value },
+                onClick: () => { nested.value = true; },
+              }, () => h(DrSettingsIcon)),
               h(DrDialog, {
                 modelValue: nested.value, title: 'Nested dialog',
                 'onUpdate:modelValue': value => { nested.value = value; },

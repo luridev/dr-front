@@ -6,6 +6,7 @@ const hostURL = `http://${host}:${port}/?view=canvas&theme=light`;
 
 const crossBrowserTests = [
   'src/actions/components/DrButtonBase/*.pwtest.ts',
+  'src/actions/components/DrIconButton/*.pwtest.ts',
   'src/actions/components/DrButton/DrButtonFocusSpacing.pwtest.ts',
   'src/actions/components/DrButton/DrButtonFocusRing/*.pwtest.ts',
   'src/actions/components/DrButton/DrButtonContract/DrButtonContract.pwtest.ts',

@@ -55,6 +55,17 @@ assert.match(baseHtml, / aria-expanded="false"/u);
 assert.match(baseHtml, / aria-describedby="hint"/u);
 assert.doesNotMatch(baseHtml, / role=| data-extra=| aria-expanded="true"/u);
 
+const iconHtml = await renderToString(createSSRApp(() => h(root.DrIconButton, {
+  title: 'Settings', class: 'SettingsTrigger', type: 'submit', role: 'switch', 'aria-expanded': 'true',
+  aria: { ariaHasPopup: 'dialog', ariaExpanded: false },
+}, () => h(icons.DrSettingsIcon))));
+assert.match(iconHtml, /^<button\b[^>]*\bSettingsTrigger\b/u);
+assert.match(iconHtml, / type="button"/u);
+assert.match(iconHtml, / aria-label="Settings"/u);
+assert.match(iconHtml, / aria-haspopup="dialog"/u);
+assert.match(iconHtml, / aria-expanded="false"/u);
+assert.doesNotMatch(iconHtml, / role=| aria-expanded="true"/u);
+
 const serverPrompt = { inheritAttrs: false, async setup() {
   const service = root.useDrDialog();
   await assert.rejects(service.confirm({ title: 'Server prompt' }), /mounted <DrModalHost>/);

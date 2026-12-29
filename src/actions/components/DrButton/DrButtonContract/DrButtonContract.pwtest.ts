@@ -125,7 +125,7 @@ test.describe('DrButtonContract', () => {
     await expect(base).toHaveClass(/DrButtonBase/);
   });
 
-  test('DrButton preserves explicit emits and native button props', async ({ mount }) => {
+  test('buttons restrict inherited attributes and DrButton preserves explicit emits and native props', async ({ mount }) => {
     const props: DrButtonContractProps = {};
     const component = await mount(storyId, props);
     const root = component.locator('.DrButtonRoot');
@@ -142,8 +142,8 @@ test.describe('DrButtonContract', () => {
 
       await expect.poll(() => button.getAttribute('data-dr-focus-inset')).toBe(focusRing === 'inside' ? '' : null);
 
-      for (const element of [root, button, component.locator('#contract-base')]) {
-        for (const attribute of ['style', 'data-attrs-probe', 'aria-description', 'focusring', 'focus-ring']) {
+      for (const element of [root, button, component.locator('#contract-base'), component.locator('#contract-icon')]) {
+        for (const attribute of ['style', 'name', 'data-attrs-probe', 'aria-description', 'focusring', 'focus-ring']) {
           await expect(element).not.toHaveAttribute(attribute);
         }
 

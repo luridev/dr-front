@@ -2,6 +2,7 @@ import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, us
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
 import { DrButtonBase, type DrButtonBaseProps, type DrButtonBaseEmits, type DrButtonBaseExposed } from '@protoapps/dr-front';
+import type { DrIconButtonProps, DrIconButtonEmits, DrIconButtonExposed } from '@protoapps/dr-front';
 import { DrCheckbox, DrCheckboxBase, type DrCheckboxBaseProps } from '@protoapps/dr-front';
 import { DrMessage, DrProgress, DrResizeHandle } from '@protoapps/dr-front';
 import type { DrMessageAria, DrMessageData, DrErrorMessageData, DrMessageProps } from '@protoapps/dr-front';
@@ -143,9 +144,28 @@ const iconAria = {
   ariaLabel: undefined, ariaControls: 'panel', ariaDescribedBy: 'hint',
   ariaPressed: 'mixed', ariaExpanded: false, ariaHasPopup: 'menu',
 } satisfies DrIconButtonAria;
-const iconButtonProps: typeof iconButton.$props = {
+const iconTriggerProps: DrIconButtonProps = {
   title: 'Pin', id: undefined, aria: iconAria, disabled: undefined, tabindex: -1, focusRing: 'inside',
 };
+const iconButtonProps: typeof iconButton.$props = iconTriggerProps;
+const iconTrigger: DrIconButtonExposed = iconButton;
+const iconAnchor: HTMLButtonElement | null = iconTrigger.element;
+iconTrigger.focus({ preventScroll: true });
+const iconKeydown: DrIconButtonEmits['keydown'] = [new KeyboardEvent('keydown')];
+iconButton.$emit('keydown', ...iconKeydown);
+iconButton.$emit('pointerdown', new PointerEvent('pointerdown'));
+iconButton.$emit('click', new MouseEvent('click'));
+iconButton.$emit('focus', new FocusEvent('focus'));
+iconButton.$emit('blur', new FocusEvent('blur'));
+// @ts-expect-error The native target belongs to the component.
+iconButton.element = null;
+// @ts-expect-error A key handler receives the native KeyboardEvent.
+iconButton.$emit('keydown', new MouseEvent('click'));
+// @ts-expect-error FocusOptions.preventScroll must remain boolean.
+iconButton.focus({ preventScroll: 'yes' });
+// @ts-expect-error ARIA options must be nested.
+const iconFlatAria: typeof iconButton.$props = { title: 'Pin', ariaExpanded: true };
+void [iconAnchor, iconFlatAria];
 // @ts-expect-error The tooltip is required even when an accessible name is supplied.
 const missingIconTitle: typeof iconButton.$props = { aria: { ariaLabel: 'Pin' } };
 // @ts-expect-error Only a pressed state can be mixed.

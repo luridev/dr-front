@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from 'vue';
-import type { ActionAria, DrButtonSize, DrFocusRing } from '@/actions/types';
+import type { ActionAria, ButtonEmits, ButtonExposed, DrButtonSize, DrFocusRing } from '@/actions/types';
 
 export type DrButtonState = 'normal' | 'warning' | 'danger';
 
@@ -24,15 +24,6 @@ export type DrButtonBaseProps = {
   aria?: DrButtonAria | undefined;
 };
 
-export type DrButtonBaseEmits = {
-  click: [event: MouseEvent];
-  pointerdown: [event: PointerEvent];
-  keydown: [event: KeyboardEvent];
-  focus: [event: FocusEvent];
-  blur: [event: FocusEvent];
-};
+export type DrButtonBaseEmits = ButtonEmits;
 
-export type DrButtonBaseExposed = {
-  readonly element: HTMLButtonElement | null;
-  focus(options?: FocusOptions): void;
-};
+export type DrButtonBaseExposed = ButtonExposed;

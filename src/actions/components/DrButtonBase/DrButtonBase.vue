@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue';
 import { buttonDefaults } from '@/actions/components/DrButtonBase/config';
 import { bindButtonEvent } from '@/actions/lib/bindButtonEvent/bindButtonEvent';
+import { createButtonHandle } from '@/actions/lib/createButtonHandle/createButtonHandle';
 import type { DrButtonBaseEmits, DrButtonBaseExposed, DrButtonBaseProps } from '@/actions/components/DrButtonBase/types';
 
 defineOptions({ inheritAttrs: false });
@@ -26,16 +27,7 @@ const buttonClasses = computed(() => [
   },
 ]);
 
-function focus(options?: FocusOptions) {
-  button.value?.focus(options);
-}
-
-defineExpose<DrButtonBaseExposed>({
-  get element() {
-    return button.value;
-  },
-  focus,
-});
+defineExpose<DrButtonBaseExposed>(createButtonHandle(button));
 </script>
 
 <template>

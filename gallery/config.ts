@@ -48,6 +48,11 @@ export const galleryGroups: Array<GalleryGroup> = [
         title: 'DrButtonBase',
         description: 'Standalone buttons, feedback and keyboard control in a file toolbar.',
       },
+      {
+        id: 'actions/components/DrIconButton/DrIconButtonGallery',
+        title: 'DrIconButton',
+        description: 'Pin a note, adjust reading preferences and return focus to the settings button.',
+      },
     ],
   },
   {

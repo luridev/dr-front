@@ -1,6 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import type { DrIconButtonEmits, DrIconButtonProps, DrIconButtonSlots } from '@/actions/components/DrIconButton/types';
+import { computed, useTemplateRef } from 'vue';
+import { bindButtonEvent } from '@/actions/lib/bindButtonEvent/bindButtonEvent';
+import { createButtonHandle } from '@/actions/lib/createButtonHandle/createButtonHandle';
+import type {
+  DrIconButtonEmits,
+  DrIconButtonExposed,
+  DrIconButtonProps,
+  DrIconButtonSlots,
+} from '@/actions/components/DrIconButton/types';
 
 defineOptions({
   inheritAttrs: false,
@@ -15,24 +22,27 @@ const emit = defineEmits<DrIconButtonEmits>();
 
 defineSlots<DrIconButtonSlots>();
 
+const emitClick = bindButtonEvent('click', emit);
+const emitPointerdown = bindButtonEvent('pointerdown', emit);
+const emitKeydown = bindButtonEvent('keydown', emit);
+const emitFocus = bindButtonEvent('focus', emit);
+const emitBlur = bindButtonEvent('blur', emit);
+
+const button = useTemplateRef<HTMLButtonElement>('button');
+
 const sizeClass = computed(() =>
   props.size === undefined
     ? undefined
     : `DrIconButton_size_${props.size}`,
 );
 
-function handlePointerdown(event: PointerEvent) {
-  emit('pointerdown', event);
-}
-
-function handleClick(event: MouseEvent) {
-  emit('click', event);
-}
+defineExpose<DrIconButtonExposed>(createButtonHandle(button));
 </script>
 
 <template>
   <button
     :id="props.id"
+    ref="button"
     class="DrIconButton"
     :class="[$attrs.class, sizeClass]"
     type="button"
@@ -46,8 +56,11 @@ function handleClick(event: MouseEvent) {
     :aria-expanded="props.aria?.ariaExpanded"
     :aria-haspopup="props.aria?.ariaHasPopup"
     :data-dr-focus-inset="props.focusRing === 'inside' ? '' : undefined"
-    @pointerdown="handlePointerdown"
-    @click="handleClick"
+    @pointerdown="emitPointerdown"
+    @click="emitClick"
+    @keydown="emitKeydown"
+    @focus="emitFocus"
+    @blur="emitBlur"
   >
     <slot />
   </button>
