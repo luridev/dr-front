@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { DrCloseIcon } from '@/icons';
-import { DrButton, DrIconButton } from '@/index';
+import { DrButton, DrButtonBase, DrIconButton } from '@/index';
 import type { DrButtonContractProps } from '@/actions/components/DrButton/DrButtonContract/types.support';
 
 defineOptions({ inheritAttrs: false });
@@ -61,6 +61,16 @@ function handleUnexpectedMousedown(): void {
   >
     Action
   </DrButton>
+
+  <DrButtonBase
+    v-bind="ignoredAttrs"
+    id="contract-base"
+    :class="consumerClasses"
+    :disabled="props.disabled"
+    :loading="props.loading"
+  >
+    Standalone
+  </DrButtonBase>
 
   <DrIconButton
     v-bind="ignoredAttrs"

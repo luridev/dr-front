@@ -4,6 +4,7 @@ export type { DrFrontProviderProps } from '@/configuration/components/DrFrontPro
 export { default as DrConfigProvider } from '@/configuration/components/DrConfigProvider/DrConfigProvider.vue';
 export type { DrLanguage, DrLocale, DrConfigProviderProps, DrMessageKey, DrTranslationRequest, DrTranslateOverride } from '@/configuration/types';
 export { default as DrButton } from '@/actions/components/DrButton/DrButton.vue';
+export { default as DrButtonBase } from '@/actions/components/DrButtonBase/DrButtonBase.vue';
 export { default as DrIconButton } from '@/actions/components/DrIconButton/DrIconButton.vue';
 export { default as DrOutput } from '@/dataDisplay/components/DrOutput/DrOutput.vue';
 export { default as DrMessage } from '@/feedback/components/DrMessage/DrMessage.vue';
@@ -37,6 +38,7 @@ export { useDrDialog } from '@/dialogs/composables/useDrDialog/useDrDialog';
 export type { DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService } from '@/dialogs/types';
 export type { DrDialogAria, DrDialogProps, DrDialogEmits, DrDialogSlots } from '@/dialogs/components/DrDialog/types';
 export type { DrButtonVariant, DrButtonAria } from '@/actions/components/DrButton/types';
+export type { DrButtonBaseProps, DrButtonBaseEmits, DrButtonBaseExposed } from '@/actions/components/DrButtonBase/types';
 export type { DrIconButtonAria } from '@/actions/components/DrIconButton/types';
 export type { DrOutputAria } from '@/dataDisplay/components/DrOutput/types';
 export type { DrTabSwitcherAria } from '@/navigation/tabs/components/DrTabSwitcher/types';

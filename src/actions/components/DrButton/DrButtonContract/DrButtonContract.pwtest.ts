@@ -75,15 +75,62 @@ test.describe('DrButtonContract', () => {
     expect(await measureSize(icon)).toStrictEqual(await measureSize(icon.locator('svg')));
   });
 
-  test('DrButton preserves the root class, explicit emits and native button props', async ({ mount }) => {
+  test('DrButton and DrButtonBase give the loading cursor priority over disabled', async ({ mount }) => {
+    const component = await mount(storyId);
+    const buttons = [component.locator('#contract-button'), component.locator('#contract-base')];
+
+    for (const { disabled, loading, cursor, opacity } of [
+      { disabled: false, loading: false, cursor: 'pointer', opacity: '1' },
+      { disabled: true, loading: false, cursor: 'not-allowed', opacity: '0.5' },
+      { disabled: false, loading: true, cursor: 'progress', opacity: '1' },
+      { disabled: true, loading: true, cursor: 'progress', opacity: '1' },
+    ]) {
+      await component.update({ disabled, loading });
+
+      for (const button of buttons) {
+        await expect(button).toHaveCSS('cursor', cursor);
+        await expect(button).toHaveCSS('opacity', opacity);
+        await expect(button).toHaveJSProperty('disabled', disabled || loading);
+      }
+    }
+  });
+
+  test('consumer classes update and clear on the DrButton wrapper and the standalone button', async ({ mount }) => {
+    const component = await mount(storyId);
+    const root = component.locator('.DrButtonRoot');
+    const button = root.getByRole('button');
+    const base = component.locator('#contract-base');
+
+    for (const owner of [root, base]) {
+      await expect(owner).toHaveClass(/DrButtonContract__incoming/);
+      await expect(owner).toHaveClass(/DrButtonContract__conditional/);
+    }
+
+    await expect(button).not.toHaveClass(/DrButtonContract__/);
+    await component.update({ incomingClass: 'UpdatedClass', conditionalClass: false });
+
+    for (const owner of [root, base]) {
+      await expect(owner).toHaveClass(/UpdatedClass/);
+      await expect(owner).not.toHaveClass(/DrButtonContract__/);
+    }
+
+    await expect(button).not.toHaveClass(/UpdatedClass/);
+    await component.update({ incomingClass: '', conditionalClass: false });
+
+    for (const owner of [root, base]) {
+      await expect(owner).not.toHaveClass(/UpdatedClass|DrButtonContract__/);
+    }
+
+    await expect(root).toHaveClass(/DrButtonRoot/);
+    await expect(base).toHaveClass(/DrButtonBase/);
+  });
+
+  test('DrButton preserves explicit emits and native button props', async ({ mount }) => {
     const props: DrButtonContractProps = {};
     const component = await mount(storyId, props);
     const root = component.locator('.DrButtonRoot');
     const button = root.getByRole('button');
 
-    await expect(root).toHaveClass(/DrButtonContract__incoming/);
-    await expect(root).toHaveClass(/DrButtonContract__conditional/);
-    await expect(button).not.toHaveClass(/DrButtonContract__/);
     await expect(button).toHaveAttribute('type', 'button');
     await expect(button).toHaveAttribute('id', 'contract-button');
     await expect(root).not.toHaveAttribute('id');
@@ -95,7 +142,7 @@ test.describe('DrButtonContract', () => {
 
       await expect.poll(() => button.getAttribute('data-dr-focus-inset')).toBe(focusRing === 'inside' ? '' : null);
 
-      for (const element of [root, button]) {
+      for (const element of [root, button, component.locator('#contract-base')]) {
         for (const attribute of ['style', 'data-attrs-probe', 'aria-description', 'focusring', 'focus-ring']) {
           await expect(element).not.toHaveAttribute(attribute);
         }
@@ -112,14 +159,6 @@ test.describe('DrButtonContract', () => {
     await expect(component.getByTestId('clicks')).toHaveText('1');
     await expect(component.getByTestId('pointerdowns')).toHaveText('1');
     await expect(component.getByTestId('unexpected-events')).toHaveText('0');
-
-    await component.update({ incomingClass: 'UpdatedClass', conditionalClass: false });
-    await expect(root).toHaveClass(/UpdatedClass/);
-    await expect(root).not.toHaveClass(/DrButtonContract__/);
-    await expect(button).not.toHaveClass(/UpdatedClass/);
-    await component.update({ incomingClass: '', conditionalClass: false });
-    await expect(root).not.toHaveClass(/UpdatedClass|DrButtonContract__/);
-    await expect(root).toHaveClass(/DrButtonRoot/);
 
     await component.update({ disabled: true });
     await expect(button).toBeDisabled();
@@ -199,6 +238,26 @@ test.describe('DrButtonContract', () => {
     await component.update({ title: props.title });
     await expect(text).not.toHaveAttribute('aria-pressed');
     await expect(icon).not.toHaveAttribute('aria-pressed');
+  });
+
+  test('keeps focus and updates feedback as descriptions change', async ({ mount }) => {
+    const aria = { ariaDescribedBy: 'action-hint' };
+    const component = await mount(storyId, { aria });
+    const action = component.getByRole('button', { name: 'Action', exact: true });
+
+    await action.focus();
+    await component.update({ aria, message: ['Review', '  ', 'Try again'] });
+    await expect(action).toBeFocused();
+    await expect(action).toHaveAccessibleDescription('External hint Review Try again');
+
+    await component.update({ aria, message: ['  '] });
+    await expect(action).toBeFocused();
+    await expect(action).toHaveAttribute('aria-describedby', 'action-hint');
+    await component.update({ aria: { ariaDescribedBy: '  ' }, message: [] });
+    await expect(action).not.toHaveAttribute('aria-describedby');
+    await expect(action).toBeFocused();
+    await action.press('Space');
+    await expect(component.getByTestId('clicks')).toHaveText('1');
   });
 
   test('uses the icon title or explicit label, honors focusRing and disables native activation', async ({ mount }) => {

@@ -1,4 +1,4 @@
-import { DrConfigProvider, DrDialog, DrModalHost, useDrDialog } from '@protoapps/dr-front';
+import { DrButtonBase, DrConfigProvider, DrDialog, DrModalHost, useDrDialog } from '@protoapps/dr-front';
 import { createSSRApp, defineComponent, h, ref, useTemplateRef } from 'vue';
 
 const ReviewAction = defineComponent({
@@ -31,7 +31,10 @@ export function createDialogApp() {
 
       return () => h(DrModalHost, { backgroundRoot: root.value }, {
         default: () => h('main', { ref: 'background', id: 'hydrated-background' }, [
-          h('button', { onClick: () => { open.value = true; } }, 'Open again'),
+          h(DrButtonBase, {
+            aria: { ariaHasPopup: 'dialog', ariaExpanded: open.value },
+            onClick: () => { open.value = true; },
+          }, () => 'Open again'),
           h(DrDialog, {
             modelValue: open.value, title: 'Hydrated dialog', class: 'PackageDialog',
             description: 'Opened after hydration',

@@ -1,5 +1,5 @@
 export const publicRuntimeExports = [
-  'DrFrontProvider', 'DrConfigProvider', 'DrButton', 'DrIconButton', 'DrOutput', 'DrMessage', 'DrProgress', 'DrToastHost', 'useDrToast',
+  'DrFrontProvider', 'DrConfigProvider', 'DrButton', 'DrButtonBase', 'DrIconButton', 'DrOutput', 'DrMessage', 'DrProgress', 'DrToastHost', 'useDrToast',
   'DrCheckbox', 'DrCheckboxBase', 'DrControl', 'DrControlGroup', 'DrFilePickerButton',
   'DrInput', 'DrMaskedInput', 'DrInputDate', 'DrInputNumber', 'DrInputTime', 'DrRadioGroup', 'DrSelect', 'DrTextarea',
   'useControlsState', 'DrExpandableSection', 'DrGrid', 'DrGridItem', 'DrResizeHandle', 'DrSection',
@@ -13,6 +13,7 @@ export const publicTypeExports = [
   'DrLanguage', 'DrLocale', 'DrFrontProviderProps', 'DrConfigProviderProps', 'DrMessageKey', 'DrTranslationRequest', 'DrTranslateOverride',
   'DrToastService', 'DrToastOptions', 'DrToastVariantOptions', 'DrToastVariant',
   'DrButtonVariant', 'DrButtonAria', 'DrIconButtonAria', 'DrFocusRing', 'DrInputDateStatus', 'DrInputNumberStatus',
+  'DrButtonBaseProps', 'DrButtonBaseEmits', 'DrButtonBaseExposed',
   'DrMessageData', 'DrErrorMessageData', 'DrMessageAria', 'DrMessageProps',
   'DrProgressAria', 'DrProgressProps', 'DrProgressSize', 'DrProgressState',
   'DrCheckboxBaseProps',

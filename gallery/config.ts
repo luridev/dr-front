@@ -43,6 +43,11 @@ export const galleryGroups: Array<GalleryGroup> = [
         title: 'DrButton · DrIconButton',
         description: 'Compare hover, press, keyboard focus, loading and disabled states across variants.',
       },
+      {
+        id: 'actions/components/DrButtonBase/DrButtonBaseGallery',
+        title: 'DrButtonBase',
+        description: 'Standalone buttons, feedback and keyboard control in a file toolbar.',
+      },
     ],
   },
   {

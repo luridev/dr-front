@@ -141,6 +141,14 @@ try {
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('#hydrated-background')).not.toHaveAttribute('inert');
   await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+  const reopen = page.getByRole('button', { name: 'Open again', includeHidden: true });
+  await expect(reopen).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(reopen).toHaveAttribute('aria-expanded', 'false');
+  await reopen.press('Enter');
+  await expect(dialog).toBeVisible();
+  await expect(reopen).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(reopen).toBeFocused();
   assert.deepEqual(csp, []);
   process.stdout.write('[dialog] installed package SSR hydration, strict CSP, nested focus and layer styles verified\n');
   assert.deepEqual(errors, []);

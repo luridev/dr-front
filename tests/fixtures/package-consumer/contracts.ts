@@ -1,6 +1,7 @@
 import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrOutput, DrRadioGroup, DrTabSwitcher, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
+import { DrButtonBase, type DrButtonBaseProps, type DrButtonBaseEmits, type DrButtonBaseExposed } from '@protoapps/dr-front';
 import { DrCheckbox, DrCheckboxBase, type DrCheckboxBaseProps } from '@protoapps/dr-front';
 import { DrMessage, DrProgress, DrResizeHandle } from '@protoapps/dr-front';
 import type { DrMessageAria, DrMessageData, DrErrorMessageData, DrMessageProps } from '@protoapps/dr-front';
@@ -167,6 +168,27 @@ void invalidButtonForm;
 button.$emit('click', new MouseEvent('click'));
 // @ts-expect-error Click events must retain their MouseEvent payload.
 button.$emit('click', 'invalid');
+// @ts-expect-error Keyboard handlers are specific to the standalone trigger.
+button.$emit('keydown', new KeyboardEvent('keydown'));
+
+declare const base: InstanceType<typeof DrButtonBase>;
+const triggerProps: DrButtonBaseProps = {
+  type: 'button', focusRing: 'inside', aria: { ariaExpanded: false, ariaHasPopup: 'menu', ariaControls: 'tasks' },
+};
+const trigger: typeof base.$props = triggerProps;
+const exposed: DrButtonBaseExposed = base;
+const anchor: HTMLButtonElement | null = exposed.element;
+exposed.focus({ preventScroll: true });
+const triggerKeydown: DrButtonBaseEmits['keydown'] = [new KeyboardEvent('keydown')];
+base.$emit('keydown', ...triggerKeydown);
+base.$emit('pointerdown', new PointerEvent('pointerdown'));
+// @ts-expect-error Feedback belongs to DrButton.
+const withFeedback: typeof base.$props = { message: 'Save changes' };
+// @ts-expect-error ARIA options must be nested.
+const flatAria: typeof base.$props = { ariaExpanded: false };
+// @ts-expect-error The native target is read-only.
+base.element = null;
+void [trigger, anchor, withFeedback, flatAria];
 
 declare const dateInput: InstanceType<typeof DrInputDate>;
 declare const textInput: InstanceType<typeof DrInput>;

@@ -1,0 +1,21 @@
+/* A wrapped button inherits the palette and any consumer overrides from DrButtonRoot. */
+.DrButtonRoot_state_normal,
+.DrButtonBase_state_normal:where(:not(.DrButtonRoot > *)) {
+  --dr-button-color: var(--dr-color-text-secondary);
+  --dr-button-border-color: var(--dr-color-border-control);
+  --dr-button-background: var(--dr-color-background-accent);
+}
+
+.DrButtonRoot_state_warning,
+.DrButtonBase_state_warning:where(:not(.DrButtonRoot > *)) {
+  --dr-button-color: var(--dr-color-text-warning);
+  --dr-button-border-color: var(--dr-color-border-warning);
+  --dr-button-background: var(--dr-color-background-warning);
+}
+
+.DrButtonRoot_state_danger,
+.DrButtonBase_state_danger:where(:not(.DrButtonRoot > *)) {
+  --dr-button-color: var(--dr-color-text-danger);
+  --dr-button-border-color: var(--dr-color-border-danger);
+  --dr-button-background: var(--dr-color-background-danger);
+}

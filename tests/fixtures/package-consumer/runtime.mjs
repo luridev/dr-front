@@ -34,7 +34,26 @@ const selectLabel = /<label\b.*?<\/label>/su.exec(selectHtml)?.[0] ?? '';
 assert.ok(labelId && selectLabel.includes(` id="${labelId}"`), 'DrSelect must reference its server-rendered label.');
 assert.match(selectLabel, />City</u);
 
-const html = await renderToString(createSSRApp(() => h(root.DrButton, null, () => 'Package button')));
+const buttonHtml = await renderToString(createSSRApp(() => h(root.DrButton, {
+  class: 'ConsumerButton', message: ['Review changes', '  ', 'Save again'], aria: { ariaDescribedBy: 'hint' },
+}, () => 'Package button')));
+const descriptionId = /<button\b[^>]* aria-describedby="hint ([^" ]+)"/u.exec(buttonHtml)?.[1];
+assert.ok(descriptionId && buttonHtml.includes(` id="${descriptionId}"`));
+assert.match(buttonHtml, /^<span\b[^>]*\bConsumerButton\b/u);
+assert.match(buttonHtml, /Review changes.*Save again/su);
+
+const baseHtml = await renderToString(createSSRApp(() => h(root.DrButtonBase, {
+  class: 'ConsumerTrigger', loading: true, role: 'switch', 'aria-expanded': 'true', 'data-extra': 'ignored',
+  aria: { ariaHasPopup: 'menu', ariaExpanded: false, ariaDescribedBy: 'hint' },
+}, () => 'Tasks')));
+assert.match(baseHtml, /^<button\b[^>]*\bConsumerTrigger\b[^>]*>.*Tasks.*<\/button>$/su);
+assert.match(baseHtml, / type="button"/u);
+assert.match(baseHtml, / disabled\b/u);
+assert.match(baseHtml, / aria-busy="true"/u);
+assert.match(baseHtml, / aria-haspopup="menu"/u);
+assert.match(baseHtml, / aria-expanded="false"/u);
+assert.match(baseHtml, / aria-describedby="hint"/u);
+assert.doesNotMatch(baseHtml, / role=| data-extra=| aria-expanded="true"/u);
 
 const serverPrompt = { inheritAttrs: false, async setup() {
   const service = root.useDrDialog();
@@ -52,7 +71,6 @@ assert.doesNotMatch(dialogHtml, /role="dialog"|Opened after hydration/);
 const dialogPage = new URL('./dialog.html', import.meta.url);
 writeFileSync(dialogPage, readFileSync(dialogPage, 'utf8').replace('<!--server-rendered-->', dialogHtml));
 
-assert.match(html, /<button/);
 assert.equal('Temporal' in globalThis, false, 'Root import/render must not install a polyfill.');
 
 const localized = await renderToString(createSSRApp(() => h(root.DrFrontProvider, {
@@ -73,6 +91,7 @@ globalThis.Temporal = hostTemporal;
 
 for (const [component, model, forwarded] of [
   [root.DrButton, {}, { focusRing: undefined }],
+  [root.DrButtonBase, {}, { focusRing: undefined }],
   [root.DrInput, { modelValue: '' }, { labelPosition: undefined, state: undefined, type: undefined, autocomplete: undefined }],
   [root.DrInputNumber, { modelValue: 3 }, { step: undefined, autocomplete: undefined }],
   [root.DrInputTime, { modelValue: hostTemporal.PlainTime.from('10:15:23') }, { smallestUnit: undefined }],

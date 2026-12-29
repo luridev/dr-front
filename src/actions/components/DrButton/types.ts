@@ -1,33 +1,11 @@
-import type { ButtonHTMLAttributes } from 'vue';
-import type { ActionAria, DrButtonSize, DrFocusRing } from '@/actions/types';
+import type { DrButtonBaseEmits, DrButtonBaseProps } from '@/actions/components/DrButtonBase/types';
 
-export type DrButtonState = 'normal' | 'warning' | 'danger';
-
-export type DrButtonVariant = 'solid' | 'outline' | 'ghost';
+export type { DrButtonAria, DrButtonState, DrButtonVariant } from '@/actions/components/DrButtonBase/types';
 
 export type DrButtonMessage = string | ReadonlyArray<string>;
 
-export type DrButtonAria = ActionAria & {
-  ariaInvalid?: boolean | undefined;
-};
-
-export type DrButtonProps = {
-  id?: string | undefined;
-  title?: string | undefined;
-  tabindex?: number | undefined;
-  form?: ButtonHTMLAttributes['form'];
-  type?: 'button' | 'submit' | 'reset';
-  state?: DrButtonState | undefined;
-  variant?: DrButtonVariant | undefined;
-  size?: DrButtonSize | undefined;
-  focusRing?: DrFocusRing | undefined;
-  disabled?: boolean;
-  loading?: boolean;
+export type DrButtonProps = DrButtonBaseProps & {
   message?: DrButtonMessage;
-  aria?: DrButtonAria | undefined;
 };
 
-export type DrButtonEmits = {
-  click: [event: MouseEvent];
-  pointerdown: [event: PointerEvent];
-};
+export type DrButtonEmits = Pick<DrButtonBaseEmits, 'click' | 'pointerdown'>;
