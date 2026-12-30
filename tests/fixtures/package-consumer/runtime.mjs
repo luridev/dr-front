@@ -66,6 +66,20 @@ assert.match(iconHtml, / aria-haspopup="dialog"/u);
 assert.match(iconHtml, / aria-expanded="false"/u);
 assert.doesNotMatch(iconHtml, / role=| aria-expanded="true"/u);
 
+const editorHtml = await renderToString(createSSRApp(() => h(root.DrInputBase, {
+  modelValue: 'Tokyo', aria: { role: 'combobox', ariaExpanded: false, ariaAutocomplete: 'list' },
+}, {
+  start: ({ inputId }) => h('label', { for: inputId }, 'City'),
+})));
+const editor = /<input\b[^>]*>/u.exec(editorHtml)?.[0] ?? '';
+const editorId = / id="([^"]+)"/u.exec(editor)?.[1];
+assert.ok(editorId && editorHtml.includes(`for="${editorId}"`) && editorHtml.includes(`aria-controls="${editorId}"`));
+assert.match(editor, / value="Tokyo"/u);
+assert.match(editor, / role="combobox"/u);
+assert.match(editor, / aria-expanded="false"/u);
+assert.match(editor, / aria-autocomplete="list"/u);
+assert.doesNotMatch(editorHtml, /DrControl/u);
+
 const serverPrompt = { inheritAttrs: false, async setup() {
   const service = root.useDrDialog();
   await assert.rejects(service.confirm({ title: 'Server prompt' }), /mounted <DrModalHost>/);

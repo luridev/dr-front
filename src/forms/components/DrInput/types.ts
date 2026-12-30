@@ -1,42 +1,12 @@
-import type { HTMLAttributes } from 'vue';
 import type { DrControlFieldProps } from '@/forms/components/DrControl/types';
+import type { DrInputAria, DrInputBaseEmits, DrInputBaseExposed, DrInputBaseProps } from '@/forms/components/DrInputBase/types';
 
-export type DrInputAria = {
-  ariaInvalid?: boolean | undefined;
-  role?: string | undefined;
-  ariaValueMin?: number | undefined;
-  ariaValueMax?: number | undefined;
-  ariaValueNow?: number | undefined;
-  ariaValueText?: string | undefined;
-  clearButtonAriaLabel?: string | undefined;
-};
+export type { DrInputAria, DrInputType } from '@/forms/components/DrInputBase/types';
 
-export type DrInputType = 'text' | 'email' | 'password' | 'search' | 'tel' | 'url';
-
-export type DrInputProps = DrControlFieldProps & {
-  type?: DrInputType | undefined;
-  clearable?: boolean;
-  readonly?: boolean;
-  placeholder?: string | undefined;
-  maxLength?: number | undefined;
-  autocomplete?: 'on' | 'off' | (string & {}) | undefined;
-  inputMode?: HTMLAttributes['inputmode'];
-  enterKeyHint?: HTMLAttributes['enterkeyhint'];
-  spellCheck?: HTMLAttributes['spellcheck'];
-  autoCapitalize?: HTMLAttributes['autocapitalize'];
-  autoCorrect?: HTMLAttributes['autocorrect'];
+export type DrInputProps = DrControlFieldProps & Omit<DrInputBaseProps, 'id' | 'aria' | 'disabled'> & {
   aria?: DrInputAria | undefined;
 };
 
-export type DrInputEmits = {
-  focus: [event: FocusEvent];
-  blur: [event: FocusEvent];
-  limitExceeded: [maxLength: number];
-  keydown: [event: KeyboardEvent];
-  wheel: [event: WheelEvent];
-};
+export type DrInputEmits = Pick<DrInputBaseEmits, 'focus' | 'blur' | 'limitExceeded' | 'keydown' | 'wheel'>;
 
-export type DrInputExposed = {
-  focus(options?: FocusOptions): void;
-  setCaretToEnd(): void;
-};
+export type DrInputExposed = Omit<DrInputBaseExposed, 'element'>;

@@ -17,6 +17,7 @@ export { default as DrControl } from '@/forms/components/DrControl/DrControl.vue
 export { default as DrControlGroup } from '@/forms/components/DrControlGroup/DrControlGroup.vue';
 export { default as DrFilePickerButton } from '@/forms/components/DrFilePickerButton/DrFilePickerButton.vue';
 export { default as DrInput } from '@/forms/components/DrInput/DrInput.vue';
+export { default as DrInputBase } from '@/forms/components/DrInputBase/DrInputBase.vue';
 export { default as DrMaskedInput } from '@/forms/components/DrMaskedInput/DrMaskedInput.vue';
 export { default as DrInputDate } from '@/forms/components/DrInputDate/DrInputDate.vue';
 export { default as DrInputNumber } from '@/forms/components/DrInputNumber/DrInputNumber.vue';
@@ -50,6 +51,7 @@ export type { DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVari
 export type { DrCheckboxBaseProps } from '@/forms/components/DrCheckboxBase/types';
 export type { DrInputDateAria, DrInputDateStatus } from '@/forms/components/DrInputDate/types';
 export type { DrInputAria, DrInputType } from '@/forms/components/DrInput/types';
+export type { DrInputBaseAria, DrInputBaseProps, DrInputBaseEmits, DrInputBaseExposed } from '@/forms/components/DrInputBase/types';
 export type { DrInputNumberAria, DrInputNumberStatus } from '@/forms/components/DrInputNumber/types';
 export type { DrMask, DrMaskedInputStatus } from '@/forms/components/DrMaskedInput/types';
 export type { DrInputTimeAria, DrInputTimeSmallestUnit, DrInputTimeStatus } from '@/forms/components/DrInputTime/types';

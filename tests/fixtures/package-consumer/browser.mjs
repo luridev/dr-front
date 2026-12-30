@@ -12,6 +12,18 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(server.resolvedUrls.local[0]);
+  const editor = page.getByRole('textbox', { name: 'Editor' });
+  await expect(editor).toHaveAccessibleDescription('Edit the shared text');
+  await page.getByRole('button', { name: 'Focus editor' }).click();
+  await expect(editor).toBeFocused();
+  await editor.fill('Edited package text');
+  const text = page.getByRole('textbox', { name: 'Text', exact: true });
+  await expect(text).toHaveValue('Edited package text');
+  await expect(text).toHaveAccessibleDescription('Shared value');
+  await text.press('End');
+  await text.pressSequentially(' here ');
+  await expect(editor).toHaveValue('Edited package text here');
+  await expect(text).toHaveValue('Edited package text here ');
   const nativeNumber = page.getByRole('textbox', { name: 'Native number', exact: true });
   await expect(nativeNumber).toHaveValue('5');
   await expect(page.locator('#native-number-model')).toHaveText('5');
@@ -26,7 +38,7 @@ try {
   const models = page.locator('output').and(page.getByRole('status', { name: 'Temporal models', exact: true }));
   const updates = page.locator('#updates');
 
-  for (const input of [page.getByRole('textbox', { name: 'Text', exact: true }), date, page.getByRole('textbox', { name: 'Code', exact: true })]) {
+  for (const input of [text, date, page.getByRole('textbox', { name: 'Code', exact: true })]) {
     await expect(input).toHaveAttribute('aria-invalid', 'true');
     await expect(input.locator('xpath=ancestor::*[@data-dr-focus-surface][1]')).not.toHaveClass(/DrControl__control_error/);
   }

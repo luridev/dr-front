@@ -2,6 +2,7 @@
 import { DrConfigProvider, DrButton, DrIconButton, DrDialog, DrOutput, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrMaskedInput, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrInputAria, DrLocale, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus } from '@protoapps/dr-front';
 import { DrPlusIcon } from '@protoapps/dr-front/icons';
+import { DrControl, DrInputBase, type DrInputBaseExposed } from '@protoapps/dr-front';
 import { reactive, ref, useTemplateRef } from 'vue';
 
 defineOptions({ inheritAttrs: false });
@@ -15,6 +16,7 @@ const temporalAria = reactive<DrInputAria>({
 const dialogOpen = ref(false);
 const done = useTemplateRef<HTMLButtonElement>('done');
 const text = ref('Package text');
+const editor = useTemplateRef<DrInputBaseExposed>('editor');
 const date = ref<Temporal.PlainDate | null>(Temporal.PlainDate.from('2026-12-31'));
 const time = ref<Temporal.PlainTime | null>(Temporal.PlainTime.from('23:45:56.123456789'));
 const number = ref<number | null>(1234567);
@@ -66,7 +68,18 @@ function showFeedback() {
   <label>Locale <select v-model="locale"><option>en-US</option><option>ru-RU</option><option>en-GB</option></select></label>
   <DrConfigProvider :translate="translate" :locale="locale">
     <DrIconButton id="feedback" title="Feedback" focus-ring="inside" @click="showFeedback"><DrPlusIcon class="feedback-icon" :size="20" /></DrIconButton>
-    <DrInput v-model="text" label="Text" :aria="{ ariaInvalid: true }" />
+    <DrInput v-model.trim="text" label="Text" :aria="{ ariaInvalid: true, ariaDescribedBy: 'text-hint' }" />
+    <span id="text-hint">Shared value</span>
+    <DrControl bordered message="Edit the shared text">
+      <template #label>Editor</template>
+      <template #default="field">
+        <DrInputBase ref="editor" v-model.trim="text" :id="field.id" :aria="{ ariaDescribedBy: field.describedBy }">
+          <template #end="{ inputId }">
+            <button type="button" :aria-controls="inputId" @click="editor?.focus({ preventScroll: true })">Focus editor</button>
+          </template>
+        </DrInputBase>
+      </template>
+    </DrControl>
     <DrInputDate v-model="date" label="Date" :aria="temporalAria" :disabled="controlsState.controls.date.disabled" @update:model-value="updates += 1" />
     <DrInputTime v-model="time" label="Time" state="error" :aria="temporalAria" @update:model-value="updates += 1" />
     <DrInputNumber v-model="number" label="Number" :min="1" :max="10" :aria="{ ariaInvalid: false }" @update:model-value="updates += 1" @update:status="numberStatus = $event" />

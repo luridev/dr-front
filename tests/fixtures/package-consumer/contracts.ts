@@ -2,6 +2,7 @@ import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, us
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
 import { DrButtonBase, type DrButtonBaseProps, type DrButtonBaseEmits, type DrButtonBaseExposed } from '@protoapps/dr-front';
+import { DrInputBase, type DrInputBaseAria, type DrInputBaseProps, type DrInputBaseEmits, type DrInputBaseExposed } from '@protoapps/dr-front';
 import type { DrIconButtonProps, DrIconButtonEmits, DrIconButtonExposed } from '@protoapps/dr-front';
 import { DrCheckbox, DrCheckboxBase, type DrCheckboxBaseProps } from '@protoapps/dr-front';
 import { DrMessage, DrProgress, DrResizeHandle } from '@protoapps/dr-front';
@@ -210,8 +211,48 @@ const flatAria: typeof base.$props = { ariaExpanded: false };
 base.element = null;
 void [trigger, anchor, withFeedback, flatAria];
 
+declare const editor: InstanceType<typeof DrInputBase>;
+const editorAria: DrInputBaseAria = {
+  role: 'combobox', ariaLabel: 'City', ariaExpanded: false, ariaControls: 'cities',
+  ariaHasPopup: 'listbox', ariaActiveDescendant: undefined, ariaAutocomplete: 'list',
+};
+const editorProps: DrInputBaseProps = { id: 'city', type: 'text', aria: editorAria, spellCheck: false, maxLength: 30 };
+const editorBinding: typeof editor.$props = { ...editorProps, modelValue: 'Tokyo' };
+const editorHandle: DrInputBaseExposed = editor;
+const nativeInput: HTMLInputElement | null = editorHandle.element;
+editorHandle.focus({ preventScroll: true });
+editorHandle.setCaretToEnd();
+const composition: DrInputBaseEmits['compositionstart'] = [new CompositionEvent('compositionstart')];
+editor.$emit('compositionstart', ...composition);
+editor.$emit('compositionend', new CompositionEvent('compositionend'));
+editor.$emit('input', new InputEvent('input'));
+editor.$emit('keydown', new KeyboardEvent('keydown'));
+editor.$emit('update:modelValue', 'City');
+// @ts-expect-error The native input is read-only.
+editor.element = null;
+// @ts-expect-error A string model is required.
+const missingValue: typeof editor.$props = {};
+// @ts-expect-error Numeric editing has a dedicated component.
+const numericEditor: typeof editor.$props = { modelValue: 1 };
+// @ts-expect-error Messages belong to DrControl.
+const withMessage: typeof editor.$props = { modelValue: '', message: 'City name' };
+// @ts-expect-error The trigger receives ARIA options through aria.
+const flatEditorAria: typeof editor.$props = { modelValue: '', ariaExpanded: true };
+// @ts-expect-error The ARIA autocomplete mode differs from native autocomplete.
+const invalidAutocomplete: DrInputBaseAria = { ariaAutocomplete: 'off' };
+// @ts-expect-error Key events keep the original KeyboardEvent payload.
+editor.$emit('keydown', 'Enter');
+void [editorBinding, nativeInput, missingValue, numericEditor, withMessage, flatEditorAria, invalidAutocomplete];
+
 declare const dateInput: InstanceType<typeof DrInputDate>;
 declare const textInput: InstanceType<typeof DrInput>;
+const fieldAria: NonNullable<typeof textInput.$props.aria> = {
+  ariaLabel: 'Search', ariaLabelledBy: 'title', ariaDescribedBy: 'hint', ariaControls: 'results',
+} satisfies DrInputAria;
+const editorOnlyKeys = [
+  'ariaExpanded', 'ariaHasPopup', 'ariaActiveDescendant', 'ariaAutocomplete',
+] satisfies ReadonlyArray<Exclude<keyof DrInputBaseAria, keyof typeof fieldAria>>;
+void [fieldAria, editorOnlyKeys];
 const textProps: typeof textInput.$props = { modelValue: 'text', maxLength: 100, inputMode: 'url', enterKeyHint: 'go', spellCheck: false, autoCapitalize: 'none', autoCorrect: 'off' };
 for (const type of ['text', 'email', 'password', 'search', 'tel', 'url'] as const satisfies ReadonlyArray<DrInputType>) {
   const props: typeof textInput.$props = { modelValue: '', type };

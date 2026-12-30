@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { computed, createRenderer, createSSRApp, defineComponent, h, nextTick, ref, shallowRef, unref } from 'vue';
+import { computed, createSSRApp, defineComponent, h, nextTick, ref, shallowRef, unref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import { provideDrInputEditor, useDrInputEditor } from '@/forms/components/DrInput/composables/useDrInputEditor/useDrInputEditor';
 import type { Component } from 'vue';
@@ -45,53 +45,36 @@ function createEditorProbe() {
 }
 
 describe('useDrInputEditor', () => {
-  it('writes external values to the current input and stops synchronizing after unmount', async () => {
-    const { Input, params } = createEditorProbe();
+  it('renders the current model and leaves detached inputs alone during reconciliation', async () => {
+    const { Input, params, editor } = createEditorProbe();
 
-    const renderer = createRenderer({
-      createElement: () => ({}),
-      createText: () => ({}),
-      createComment: () => ({}),
-      insert: () => undefined,
-      remove: () => undefined,
-      setText: () => undefined,
-      setElementText: () => undefined,
-      patchProp: () => undefined,
-      parentNode: () => null,
-      nextSibling: () => null,
-    });
+    await renderToString(createSSRApp(() => h(Input, { name: 'input' })));
 
-    const app = renderer.createApp(Input, { name: 'input' });
+    const { getInputValue, handleInput } = editor();
 
-    app.mount({});
+    expect(getInputValue?.()).toBe('initial');
 
-    try {
-      params.model.value = 'before input';
-      await nextTick();
-      params.input.value = { value: '' } as HTMLInputElement;
-      await nextTick();
-      expect(params.input.value.value).toBe('before input');
+    const first = { value: 'editing' } as HTMLInputElement;
 
-      params.model.value = 'external';
-      await nextTick();
-      expect(params.input.value.value).toBe('external');
+    params.input.value = first;
+    handleInput?.();
+    params.model.value = 'external';
+    expect(getInputValue?.()).toBe('external');
 
-      const previous = params.input.value;
+    const replacement = { value: 'replacement' } as HTMLInputElement;
 
-      params.input.value = { value: 'replacement' } as HTMLInputElement;
-      await nextTick();
-      expect(params.input.value.value).toBe('external');
-      params.model.value = '';
-      await nextTick();
-      expect(params.input.value.value).toBe('');
-      expect(previous.value).toBe('external');
-    } finally {
-      app.unmount();
-    }
-
-    params.model.value = 'after unmount';
+    params.input.value = replacement;
     await nextTick();
-    expect(params.input.value.value).toBe('');
+    expect(replacement.value).toBe('external');
+    expect(first.value).toBe('editing');
+
+    replacement.value = 'next edit';
+    handleInput?.();
+    params.input.value = null;
+    params.model.value = '';
+    await nextTick();
+    expect(getInputValue?.()).toBe('');
+    expect(replacement.value).toBe('next edit');
   });
 
   it('edits plain text without a provider and ignores events without an input or while readonly', async () => {
@@ -112,6 +95,30 @@ describe('useDrInputEditor', () => {
     params.input.value.value = 'blocked';
     editor().handleInput?.();
     expect(params.model.value).toBe('plain / 日本語');
+  });
+
+  it('defers external replacements during composition only while the field is editable', async () => {
+    const { Input, editor, params, readonly } = createEditorProbe();
+
+    await renderToString(createSSRApp(() => h(Input, { name: 'input' })));
+
+    const { getInputValue, handleInput, handleCompositionEnd } = editor();
+    const field = { value: 'に' } as HTMLInputElement;
+
+    params.input.value = field;
+    handleInput?.({ isComposing: true } as InputEvent);
+    params.model.value = 'external';
+    await nextTick();
+    expect(field.value).toBe('に');
+    expect(getInputValue?.()).toBe('に');
+
+    readonly.value = true;
+    expect(getInputValue?.()).toBe('external');
+
+    readonly.value = false;
+    handleCompositionEnd?.();
+    await nextTick();
+    expect(field.value).toBe('external');
   });
 
   it('passes the live field bindings to the editor and preserves reactive input mode', async () => {

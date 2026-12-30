@@ -64,6 +64,11 @@ export const galleryGroups: Array<GalleryGroup> = [
         description: 'Text, validation, and slots.',
       },
       {
+        id: 'forms/components/DrInputBase/DrInputBaseGallery',
+        title: 'DrInputBase',
+        description: 'Filter files, compare field layouts and edit a filename with custom actions.',
+      },
+      {
         id: 'forms/components/DrMaskedInput/DrMaskedInputGallery',
         title: 'DrMaskedInput',
         description: 'Patterns and arbitrary precision integers with canonical string models.',
