@@ -1,17 +1,16 @@
-import { shallowRef, toValue, watchEffect } from 'vue';
+import { computed, toValue } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
+import type { CollectionKeys } from '@/collections/composables/useCollectionKeys/types';
 
 export function useCollectionKeys<T>(collection: MaybeRefOrGetter<ReadonlyArray<T>>) {
-  let counter = 0;
-
-  const keys = shallowRef(new Map<T, string>());
-
-  watchEffect(() => {
+  // Dependent computed values can read the new collection before a queued watcher would run.
+  const keys = computed<CollectionKeys<T>>((previous) => {
+    let counter = previous?.counter ?? 0;
     const items = toValue(collection);
     const nextKeys = new Map<T, string>();
 
     for (const item of items) {
-      const existingKey = keys.value.get(item);
+      const existingKey = previous?.map.get(item);
 
       if (existingKey != null) {
         nextKeys.set(item, existingKey);
@@ -21,11 +20,11 @@ export function useCollectionKeys<T>(collection: MaybeRefOrGetter<ReadonlyArray<
       }
     }
 
-    keys.value = nextKeys;
+    return { map: nextKeys, counter };
   });
 
   return (item: T) => {
-    const key = keys.value.get(item);
+    const key = keys.value.map.get(item);
 
     if (key == null) {
       throw new Error('Collection key not found');

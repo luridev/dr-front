@@ -35,6 +35,16 @@ export { default as DrTabPanel } from '@/navigation/tabs/components/DrTabPanel/D
 export { default as DrTabSwitcher } from '@/navigation/tabs/components/DrTabSwitcher/DrTabSwitcher.vue';
 export { default as DrModalHost } from '@/overlays/components/DrModalHost/DrModalHost.vue';
 export { default as DrDropdown } from '@/overlays/components/DrDropdown/DrDropdown.vue';
+export { default as DrListbox } from '@/collections/components/DrListbox/DrListbox.vue';
+
+export type {
+  DrListboxAria,
+  DrListboxEmits,
+  DrListboxExposed,
+  DrListboxMode,
+  DrListboxProps,
+  DrListboxSlots,
+} from '@/collections/components/DrListbox/types';
 
 export type {
   DrDropdownConnection,

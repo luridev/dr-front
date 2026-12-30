@@ -177,6 +177,14 @@ try {
   await page.keyboard.press('Escape');
   await expect(panelTrigger).toBeFocused();
   await expect(panelTrigger).not.toHaveAttribute('aria-controls');
+  const list = page.getByRole('listbox', { name: 'Hydrated numbers' });
+  await expect(list.getByRole('group', { name: 'Digits 2' }).getByRole('option')).toHaveCount(2);
+  await list.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(list.getByRole('option', { selected: true })).toHaveText(['0', '1']);
+  await expect(list).toHaveAttribute('aria-activedescendant', await list.getByRole('option').nth(1).getAttribute('id') ?? '');
+  process.stdout.write('[listbox] installed package SSR, hydration IDs, groups and keyboard selection verified\n');
   assert.deepEqual(csp, []);
   process.stdout.write('[dialog] installed package SSR hydration, strict CSP, nested focus and layer styles verified\n');
   assert.deepEqual(errors, []);

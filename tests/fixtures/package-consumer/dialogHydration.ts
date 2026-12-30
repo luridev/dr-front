@@ -1,6 +1,7 @@
 import { DrButtonBase, DrConfigProvider, DrDialog, DrIconButton, DrModalHost, useDrDialog } from '@protoapps/dr-front';
 import { DrSettingsIcon } from '@protoapps/dr-front/icons';
 import { DrDropdown, type DrDropdownSlots } from '@protoapps/dr-front';
+import { DrListbox, type DrListboxSlots } from '@protoapps/dr-front';
 import { createSSRApp, defineComponent, h, ref, useTemplateRef } from 'vue';
 
 const ReviewAction = defineComponent({
@@ -30,6 +31,8 @@ export function createDialogApp() {
       const root = useTemplateRef<HTMLElement>('background');
       const open = ref(true);
       const nested = ref(false);
+      const selected = ref([0]);
+      const items = [0, 1, 2] as const;
 
       return () => h(DrModalHost, { backgroundRoot: root.value }, {
         default: () => h('main', { ref: 'background', id: 'hydrated-background' }, [
@@ -37,6 +40,15 @@ export function createDialogApp() {
             trigger: ({ dom }) => h('button', { ...dom, type: 'button', id: 'hydrated-trigger' }, 'Open panel'),
             default: ({ close }) => h('button', { onClick: close }, 'Close panel'),
           } satisfies DrDropdownSlots),
+          h(DrListbox<number, 'multiple', string>, {
+            items, mode: 'multiple', modelValue: selected.value,
+            'onUpdate:modelValue': (value: number[]) => { selected.value = value; },
+            groupBy: (item: number) => item === 2 ? null : 'Digits',
+            aria: { ariaLabel: 'Hydrated numbers' },
+          }, {
+            group: ({ group, count }) => [h('span', group + ' ' + count)],
+            item: ({ item, index }) => [h('span', { 'data-index': index }, String(item))],
+          } satisfies DrListboxSlots<number, string>),
           h(DrButtonBase, {
             aria: { ariaHasPopup: 'dialog', ariaExpanded: open.value },
             onClick: () => { open.value = true; },

@@ -27,6 +27,7 @@ const crossBrowserTests = [
   'src/layout/components/DrResizeHandle/DrResizeHandle.pwtest.ts',
   'src/dialogs/**/*.pwtest.ts',
   'src/overlays/**/*.pwtest.ts',
+  'src/collections/**/*.pwtest.ts',
   'src/configuration/**/DrFrontProviderGallery.pwtest.ts',
   'src/configuration/**/DrConfigProviderGallery.pwtest.ts',
 ];

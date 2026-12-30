@@ -63,6 +63,11 @@ export const galleryGroups: Array<GalleryGroup> = [
     title: 'Forms',
     stories: [
       {
+        id: 'collections/components/DrListbox/DrListboxGallery',
+        title: 'DrListbox',
+        description: 'Standalone selection, groups, limits and dropdowns with button and editable triggers.',
+      },
+      {
         id: 'forms/components/DrInput/DrInputGallery',
         title: 'DrInput',
         description: 'Text, validation, and slots.',

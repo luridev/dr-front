@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="T">
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { useCollectionKeys } from '@/collections/composables/useCollectionKeys/useCollectionKeys';
+import { ensureOptionVisible } from '@/collections/lib/ensureOptionVisible/ensureOptionVisible';
 import { useDrSelectNavigation } from '@/forms/components/DrSelect/composables/useDrSelectNavigation/useDrSelectNavigation';
 import { isSameValue } from '@/forms/lib/isSameValue/isSameValue';
 import DrCheckIcon from '@/icons/components/DrCheckIcon/DrCheckIcon.generated.vue';
@@ -156,24 +157,7 @@ watch(() => props.selectedItem, () => {
 });
 
 function ensureActiveVisible() {
-  const scroller = listElement.value;
-  const activeId = activeDescendant.value;
-  const option = activeId == null ? undefined : scroller?.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`);
-
-  if (scroller == null || option == null || scroller.clientHeight === 0) {
-    return;
-  }
-
-  const viewport = scroller.getBoundingClientRect();
-  const rect = option.getBoundingClientRect();
-  const top = rect.top - viewport.top - scroller.clientTop;
-  const bottom = rect.bottom - viewport.top - scroller.clientTop;
-
-  if (top < 0) {
-    scroller.scrollTop += top;
-  } else if (bottom > scroller.clientHeight) {
-    scroller.scrollTop += Math.min(top, bottom - scroller.clientHeight);
-  }
+  ensureOptionVisible(listElement.value, activeDescendant.value);
 }
 
 onMounted(() => {
