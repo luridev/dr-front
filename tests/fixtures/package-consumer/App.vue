@@ -3,6 +3,7 @@ import { DrConfigProvider, DrButton, DrIconButton, DrDialog, DrOutput, DrInput, 
 import type { DrInputAria, DrLocale, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus } from '@protoapps/dr-front';
 import { DrPlusIcon } from '@protoapps/dr-front/icons';
 import { DrControl, DrInputBase, type DrInputBaseExposed } from '@protoapps/dr-front';
+import { DrButtonBase, DrDropdown, type DrDropdownExposed } from '@protoapps/dr-front';
 import { reactive, ref, useTemplateRef } from 'vue';
 
 defineOptions({ inheritAttrs: false });
@@ -14,6 +15,8 @@ const temporalAria = reactive<DrInputAria>({
 });
 
 const dialogOpen = ref(false);
+const panelOpen = ref(false);
+const panel = useTemplateRef<DrDropdownExposed>('panel');
 const done = useTemplateRef<HTMLButtonElement>('done');
 const text = ref('Package text');
 const editor = useTemplateRef<DrInputBaseExposed>('editor');
@@ -56,6 +59,17 @@ function showFeedback() {
 </script>
 
 <template>
+  <DrDropdown ref="panel" v-model:open="panelOpen" :modal-below="560">
+    <template #trigger="{ native }">
+      <DrButtonBase :ref="native.ref" :aria="native.aria" @click="native.onClick" @keydown="native.onKeydown">
+        Package options
+      </DrButtonBase>
+    </template>
+    <template #default="{ close, modal }">
+      <button type="button" @click="close">{{ modal ? 'Apply on mobile' : 'Apply options' }}</button>
+    </template>
+  </DrDropdown>
+  <button type="button" @click="panel?.show()">Show package options</button>
   <DrButton
     title="Review the package dialog"
     :tabindex="0"

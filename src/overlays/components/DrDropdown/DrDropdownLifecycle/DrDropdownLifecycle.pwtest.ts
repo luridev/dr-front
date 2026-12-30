@@ -1,0 +1,212 @@
+import { expect, test } from '~/tests/playwright/fixtures';
+
+const story = 'overlays/components/DrDropdown/DrDropdownLifecycle/DrDropdownLifecycle';
+
+test.describe('DrDropdown lifecycle', () => {
+  test('an initially open dropdown waits for its mobile host', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 760 });
+    const root = await mount(story, { initiallyOpen: true });
+    const panel = page.getByRole('dialog', { name: 'Details' });
+    await expect(panel).toHaveAttribute('aria-modal', 'true');
+    await expect(panel.getByRole('textbox')).toBeFocused();
+    await expect(root.getByTestId('requests')).toHaveText('0');
+    await page.keyboard.press('Escape');
+    await expect(root.getByRole('button', { name: 'Open panel' })).toBeFocused();
+  });
+
+  for (const width of [390, 1080]) {
+    for (const local of [false, true]) {
+      test(`rename keeps consumer focus with ${local ? 'local' : 'controlled'} state at ${width}px`, async ({ page, mount }) => {
+        await page.setViewportSize({ width, height: 760 });
+        const root = await mount(story, { local, commands: true });
+        const trigger = root.getByRole('button', { name: 'Open panel' });
+        const panel = page.getByRole('dialog', { name: 'Details' });
+        const editor = root.getByRole('textbox', { name: 'Note name' });
+        await expect(editor).toHaveCount(0);
+
+        // The first command mounts the editor. The second focuses the existing field.
+        for (const text of ['New', ' note']) {
+          await trigger.press('Enter');
+          await panel.getByRole('button', { name: 'Rename' }).click();
+          await expect(panel).toHaveCount(0);
+          await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+          await expect(editor).toBeFocused();
+          await page.keyboard.type(text);
+        }
+
+        await expect(editor).toHaveValue('New note');
+        await expect(editor).toBeFocused();
+      });
+    }
+
+    test(`only accepted changes affect focus, controls and layer lifetime at ${width}px`, async ({ page, mount }) => {
+      await page.setViewportSize({ width, height: 760 });
+      const root = await mount(story, { reject: true });
+      const trigger = root.getByRole('button', { name: 'Open panel' });
+      const panel = page.getByRole('dialog', { name: 'Details' });
+      const input = panel.getByRole('textbox');
+      await trigger.press('Enter');
+      await expect(root.getByTestId('requests')).toHaveText('1');
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).not.toHaveAttribute('aria-controls');
+      await expect(trigger).toBeFocused();
+      await expect(panel).toHaveCount(0);
+
+      await root.update();
+      await trigger.press('Space');
+      await expect(input).toBeFocused();
+      await root.update({ reject: true });
+      await page.keyboard.press('Escape');
+      await expect(root.getByTestId('requests')).toHaveText('3');
+      await expect(input).toBeFocused();
+      await expect(root.locator('[aria-expanded]')).toHaveAttribute('aria-controls', await panel.getAttribute('id') ?? '');
+      await root.update();
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+      await expect(trigger).not.toHaveAttribute('aria-controls');
+      await expect(panel).toHaveCount(0);
+
+      await trigger.click();
+      await expect(input).toBeFocused();
+      await root.unmount();
+      await expect(panel).toHaveCount(0);
+      await expect(page.locator('#gallery')).not.toHaveAttribute('inert');
+      await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+    });
+  }
+
+  test('renaming from a child modal releases the parent before the editor takes focus', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1080, height: 760 });
+    const root = await mount(story, { commands: true });
+    await root.getByRole('button', { name: 'Open panel' }).press('Enter');
+    await page.getByRole('button', { name: 'More' }).press('Enter');
+    const child = page.getByRole('dialog', { name: 'Child' });
+    await expect(child).toHaveAttribute('aria-modal', 'true');
+    await child.getByRole('button', { name: 'Rename' }).press('Enter');
+    await expect(page.getByRole('dialog', { includeHidden: true })).toHaveCount(0);
+    await expect(page.locator('#gallery')).not.toHaveAttribute('inert');
+    await page.keyboard.type('New');
+    await expect(root.getByRole('textbox', { name: 'Note name' })).toHaveValue('New');
+  });
+
+  test('closing and reopening the active modal in one tick keeps focus inside', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 760 });
+    const root = await mount(story, { commands: true });
+    const trigger = root.getByRole('button', { name: 'Open panel' });
+    await trigger.press('Enter');
+    const panel = page.getByRole('dialog', { name: 'Details' });
+    const reopen = panel.getByRole('button', { name: 'Reopen' });
+    await reopen.press('Enter');
+    await expect(root.getByTestId('requests')).toHaveText('3');
+    await expect(reopen).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await expect(panel).toHaveCount(0);
+  });
+
+  test('a late native target, replacement and rejected removal never leave an orphan', async ({ mount, page }) => {
+    const root = await mount(story, { available: false });
+    const panel = page.getByRole('dialog', { name: 'Details' });
+    const trigger = root.getByRole('button', { name: 'Open panel' });
+    await root.getByRole('button', { name: 'External' }).click();
+    await expect(panel).toHaveCount(0);
+    await root.update();
+    await expect(panel.getByRole('textbox')).toBeFocused();
+
+    await root.update({ version: 1 });
+    await expect(panel).toHaveCount(0);
+    await expect(root.getByTestId('model')).toHaveText('false');
+    await trigger.click();
+    await expect(panel).toBeVisible();
+
+    await root.update({ removed: true, reject: true });
+    await expect(root.getByTestId('model')).toHaveText('true');
+    await expect(panel).toHaveCount(0);
+    await root.update();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await trigger.click();
+    await expect(panel).toBeVisible();
+
+    await root.update({ disabled: true });
+    await expect(panel).toHaveCount(0);
+    await expect(trigger).toBeDisabled();
+    await root.update();
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await root.update({ blocked: true });
+    await expect(panel).toHaveCount(0);
+    await root.getByRole('button', { name: 'Show' }).click();
+    await expect(root.getByTestId('model')).toHaveText('false');
+  });
+
+  test('cancelled clicks, same-tick requests, outside pointer and focus', async ({ mount, page }) => {
+    const root = await mount(story);
+    const trigger = root.getByRole('button', { name: 'Open panel' });
+    const panel = page.getByRole('dialog', { name: 'Details' });
+    const external = root.getByRole('button', { name: 'External' });
+    await trigger.click({ modifiers: ['Alt'] });
+    await expect(root.getByTestId('requests')).toHaveText('0');
+    await root.getByRole('button', { name: 'Cycle' }).click();
+    await expect(root.getByTestId('model')).toHaveText('false');
+    await expect(panel).toHaveCount(0);
+    await root.getByRole('button', { name: 'Show' }).click();
+    await expect(panel.getByRole('textbox')).toBeFocused();
+    await external.focus();
+    await expect(panel).toHaveCount(0);
+    await expect(external).toBeFocused();
+    await external.press('Enter');
+    await expect(panel).toBeVisible();
+    await page.mouse.click(2, 2);
+    await expect(panel).toHaveCount(0);
+    await expect(trigger).not.toBeFocused();
+  });
+
+  test('Tab follows the trigger order, nested Escape closes one panel', async ({ mount, page }) => {
+    const root = await mount(story);
+    const trigger = root.getByRole('button', { name: 'Open panel' });
+    await trigger.press('Enter');
+    const panel = page.getByRole('dialog', { name: 'Details' });
+    const more = panel.getByRole('button', { name: 'More' });
+    await expect(panel.getByRole('textbox')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(more).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(more).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(panel.getByRole('button', { name: 'Finish' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(root.getByRole('button', { name: 'Cycle' })).toBeFocused();
+    await expect(panel).toHaveCount(0);
+    await trigger.click();
+    await expect(panel.getByRole('textbox')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(trigger).toBeFocused();
+    await expect(panel).toHaveCount(0);
+  });
+
+  test('presentation is fixed until close and the mobile layer contains focus and scroll', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 740 });
+    const root = await mount(story, { tall: true });
+    const trigger = root.getByRole('button', { name: 'Open panel' });
+    const panel = page.getByRole('dialog', { name: 'Details' });
+    await trigger.click();
+    await expect(panel.getByRole('textbox')).toBeFocused();
+    await expect(panel).toHaveAttribute('aria-modal', 'true');
+    await expect(page.locator('#gallery')).toHaveAttribute('inert');
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await panel.getByRole('button', { name: 'Finish' }).press('Tab');
+    await expect(panel.getByRole('button').first()).toBeFocused();
+    await page.setViewportSize({ width: 900, height: 740 });
+    await expect(panel).toHaveAttribute('aria-modal', 'true');
+    await page.mouse.click(2, 2);
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
+    await expect(panel).toBeVisible();
+    await expect(panel).not.toHaveAttribute('aria-modal');
+    await page.setViewportSize({ width: 390, height: 740 });
+    await expect(panel).not.toHaveAttribute('aria-modal');
+    await expect(page.locator('#gallery')).not.toHaveAttribute('inert');
+  });
+});

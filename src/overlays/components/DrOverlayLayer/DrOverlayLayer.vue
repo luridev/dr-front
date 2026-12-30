@@ -3,6 +3,7 @@ import { computed, onMounted, provide, useTemplateRef } from 'vue';
 import { drConfigKey } from '@/configuration/keys';
 import DrComponent from '@/dynamicComponents/components/DrComponent/DrComponent.vue';
 import { drToastKey } from '@/feedback/toasts/keys';
+import { layerAncestorsKey } from '@/overlays/keys';
 import { dialogReturnFocusKey } from '@/overlays/lib/dialogFocus/dialogFocus';
 import { getDocumentModality } from '@/overlays/lib/documentModality/documentModality';
 import { floatingScopeKey } from '@/overlays/lib/floatingScope/floatingScope';
@@ -24,6 +25,7 @@ function resolveReturnFocus(opener: HTMLElement | null) {
 const restoreFocus = getDocumentModality(props.layer.document).focusReturnFor(props.layer.token, resolveReturnFocus);
 
 provide(dialogReturnFocusKey, restoreFocus);
+provide(layerAncestorsKey, computed(() => [...(props.layer.context.ancestors ?? []), props.layer.token]));
 
 onMounted(() => {
   if (layerElement.value != null) {

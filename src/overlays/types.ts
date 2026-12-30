@@ -5,6 +5,7 @@ import type { DrToastService } from '@/feedback/toasts/types';
 export type ModalReadiness = 'missing' | 'pending' | 'invalid' | 'ready';
 
 export type OverlayContextSnapshot = {
+  ancestors?: ReadonlyArray<symbol>;
   config: DrConfigContext;
   toast: DrToastService | undefined;
 };

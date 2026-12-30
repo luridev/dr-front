@@ -6,6 +6,7 @@ import DrCloseIcon from '@/icons/components/DrCloseIcon/DrCloseIcon.generated.vu
 import { dialogReturnFocusKey } from '@/overlays/lib/dialogFocus/dialogFocus';
 import { useDialogFocus } from '@/overlays/lib/dialogFocus/useDialogFocus';
 import { floatingScopeKey } from '@/overlays/lib/floatingScope/floatingScope';
+import type { DrIconButtonExposed } from '@/actions/components/DrIconButton/types';
 import type { DrDialogSurfaceProps, DrDialogSurfaceSlots } from '@/dialogs/components/DrDialogSurface/types';
 
 defineOptions({
@@ -23,6 +24,7 @@ const t = useDialogTranslation();
 const titleId = useId();
 const descriptionId = useId();
 const heading = useTemplateRef<HTMLElement>('heading');
+const closeButton = useTemplateRef<DrIconButtonExposed>('closeButton');
 const dialogElement = useTemplateRef<HTMLElement>('dialogElement');
 const floatingTarget = useTemplateRef<HTMLElement>('floatingTarget');
 const owner = inject(floatingScopeKey, undefined);
@@ -30,8 +32,9 @@ const active = computed(() => owner?.active.value ?? true);
 
 useDialogFocus({
   root: dialogElement,
+  floatingTarget,
   initialFocus: (root) => props.initialFocus?.(root),
-  defaultFocus: () => props.focusTitle ? heading.value : null,
+  defaultFocus: () => props.focusTitle ? heading.value ?? closeButton.value?.element ?? null : null,
   active,
   returnFocus: inject(dialogReturnFocusKey, undefined),
 });
@@ -51,13 +54,19 @@ provide(floatingScopeKey, {
     :role="props.role"
     :aria-describedby="props.description == null ? undefined : descriptionId"
     aria-modal="true"
-    :aria-labelledby="titleId"
+    :aria-labelledby="props.hideTitle ? undefined : titleId"
+    :aria-label="props.hideTitle ? props.title : undefined"
     tabindex="-1"
     data-dr-focus-inset
   >
     <div class="DrDialogSurface__panel">
-      <header class="DrDialogSurface__header">
+      <header
+        v-if="!props.hideTitle || props.close != null"
+        class="DrDialogSurface__header"
+        :class="{ DrDialogSurface__header_compact: props.hideTitle }"
+      >
         <h2
+          v-if="!props.hideTitle"
           :id="titleId"
           ref="heading"
           class="DrDialogSurface__title"
@@ -68,6 +77,7 @@ provide(floatingScopeKey, {
 
         <DrIconButton
           v-if="props.close != null"
+          ref="closeButton"
           class="DrDialogSurface__close"
           size="small"
           :title="t('dialog.close')"
@@ -141,6 +151,12 @@ provide(floatingScopeKey, {
     font-size: var(--dr-font-size-large);
     line-height: 1.3;
     overflow-wrap: anywhere;
+  }
+
+  .DrDialogSurface__header_compact {
+    justify-content: flex-end;
+    padding-block: var(--dr-space-small) 0;
+    border-bottom: 0;
   }
 
   .DrDialogSurface__close:hover {

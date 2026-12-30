@@ -34,6 +34,16 @@ export { default as DrSection } from '@/layout/components/DrSection/DrSection.vu
 export { default as DrTabPanel } from '@/navigation/tabs/components/DrTabPanel/DrTabPanel.vue';
 export { default as DrTabSwitcher } from '@/navigation/tabs/components/DrTabSwitcher/DrTabSwitcher.vue';
 export { default as DrModalHost } from '@/overlays/components/DrModalHost/DrModalHost.vue';
+export { default as DrDropdown } from '@/overlays/components/DrDropdown/DrDropdown.vue';
+
+export type {
+  DrDropdownConnection,
+  DrDropdownEmits,
+  DrDropdownExposed,
+  DrDropdownProps,
+  DrDropdownSlots,
+} from '@/overlays/components/DrDropdown/types';
+
 export { default as DrDialog } from '@/dialogs/components/DrDialog/DrDialog.vue';
 export { useDrDialog } from '@/dialogs/composables/useDrDialog/useDrDialog';
 export type { DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService } from '@/dialogs/types';

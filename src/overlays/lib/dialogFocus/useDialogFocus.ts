@@ -39,6 +39,8 @@ export function useDialogFocus(context: DialogFocusSetup) {
       trap = createFocusTrap(root, {
         document,
         trapStack: stack,
+        isKeyForward: (event) => !event.shiftKey && isDialogTab(event),
+        isKeyBackward: (event) => event.shiftKey && isDialogTab(event),
         escapeDeactivates: false,
         allowOutsideClick: true,
         preventScroll: true,
@@ -72,6 +74,12 @@ export function useDialogFocus(context: DialogFocusSetup) {
       trap.unpause();
     }
   }, { flush: 'post', immediate: true });
+
+  function isDialogTab(event: KeyboardEvent) {
+    const target = context.floatingTarget?.value;
+
+    return event.key === 'Tab' && (target == null || !event.composedPath().includes(target));
+  }
 
   onBeforeUnmount(() => {
     disposed = true;

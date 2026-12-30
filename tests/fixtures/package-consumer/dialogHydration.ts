@@ -1,5 +1,6 @@
 import { DrButtonBase, DrConfigProvider, DrDialog, DrIconButton, DrModalHost, useDrDialog } from '@protoapps/dr-front';
 import { DrSettingsIcon } from '@protoapps/dr-front/icons';
+import { DrDropdown, type DrDropdownSlots } from '@protoapps/dr-front';
 import { createSSRApp, defineComponent, h, ref, useTemplateRef } from 'vue';
 
 const ReviewAction = defineComponent({
@@ -32,6 +33,10 @@ export function createDialogApp() {
 
       return () => h(DrModalHost, { backgroundRoot: root.value }, {
         default: () => h('main', { ref: 'background', id: 'hydrated-background' }, [
+          h(DrDropdown, { title: 'Hydrated panel' }, {
+            trigger: ({ dom }) => h('button', { ...dom, type: 'button', id: 'hydrated-trigger' }, 'Open panel'),
+            default: ({ close }) => h('button', { onClick: close }, 'Close panel'),
+          } satisfies DrDropdownSlots),
           h(DrButtonBase, {
             aria: { ariaHasPopup: 'dialog', ariaExpanded: open.value },
             onClick: () => { open.value = true; },

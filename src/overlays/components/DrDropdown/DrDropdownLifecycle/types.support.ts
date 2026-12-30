@@ -1,0 +1,19 @@
+import type { DrDropdownProps } from '@/index';
+
+export type TestTriggerProps = {
+  available: boolean;
+  version: number;
+  disabled: boolean;
+};
+
+export type LifecycleProps = Partial<TestTriggerProps> & {
+  local?: boolean;
+  commands?: boolean;
+  initiallyOpen?: boolean;
+  reject?: boolean;
+  blocked?: boolean;
+  removed?: boolean;
+  tall?: boolean;
+  width?: DrDropdownProps['width'];
+  rtl?: boolean;
+};

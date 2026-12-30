@@ -11,6 +11,10 @@ export const galleryGroups: Array<GalleryGroup> = [
   },
   { title: 'Dialogs',
     stories: [{
+      id: 'overlays/components/DrDropdown/DrDropdownGallery',
+      title: 'DrDropdown',
+      description: 'Trigger bindings, editable suggestions, floating panels and mobile dialogs.',
+    }, {
       id: 'dialogs/components/DrDialog/DrDialogGallery',
       title: 'DrDialog',
       description: 'Messages, confirmations and forms with controlled visibility.',

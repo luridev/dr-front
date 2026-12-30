@@ -1,6 +1,7 @@
 import { DrFrontProvider, DrConfigProvider, DrButton, DrIconButton, DrDialog, useDrDialog, DrOutput, DrRadioGroup, DrTabSwitcher, DrInput, DrMaskedInput, DrInputDate, DrInputNumber, DrInputTime, DrTextarea, useDrToast, useControlsState } from '@protoapps/dr-front';
 import type { DrButtonAria, DrIconButtonAria, DrFrontProviderProps, DrConfigProviderProps, DrDialogProps, DrDialogEmits, DrDialogSlots, DrDialogOptions, DrDialogButtonOptions, DrDialogMessageOptions, DrDialogConfirmOptions, DrDialogService, DrLanguage, DrLocale, DrMessageKey, DrTranslationRequest, DrTranslateOverride, DrMask, DrMaskedInputStatus, DrInputNumberStatus, DrToastService, DrToastOptions, DrToastVariantOptions, DrToastVariant } from '@protoapps/dr-front';
 import { DrCloseIcon } from '@protoapps/dr-front/icons';
+import { DrDropdown, type DrDropdownConnection, type DrDropdownEmits, type DrDropdownExposed, type DrDropdownProps, type DrDropdownSlots } from '@protoapps/dr-front';
 import { DrButtonBase, type DrButtonBaseProps, type DrButtonBaseEmits, type DrButtonBaseExposed } from '@protoapps/dr-front';
 import { DrInputBase, type DrInputBaseAria, type DrInputBaseProps, type DrInputBaseEmits, type DrInputBaseExposed } from '@protoapps/dr-front';
 import type { DrIconButtonProps, DrIconButtonEmits, DrIconButtonExposed } from '@protoapps/dr-front';
@@ -14,6 +15,33 @@ import type {
 } from '@protoapps/dr-front';
 
 const indicator: DrCheckboxBaseProps = { checked: true, indeterminate: true, disabled: true };
+declare const dropdown: InstanceType<typeof DrDropdown>;
+const dropdownProps: DrDropdownProps = { popup: 'listbox', combobox: 'editable', width: 'anchor' };
+const dropdownAttrs: typeof dropdown.$props = dropdownProps;
+const dropdownHandle: DrDropdownExposed = dropdown;
+dropdownHandle.focus({ preventScroll: true });
+const visibility: DrDropdownEmits['update:open'] = [true];
+dropdown.$emit('update:open', ...visibility);
+declare const panelSlot: Parameters<DrDropdownSlots['default']>[0];
+const connection: DrDropdownConnection = panelSlot.connection;
+const release = connection.register({ activeId: () => undefined, onKeydown: event => event.preventDefault() });
+release();
+declare const binding: Parameters<typeof dropdown.$slots.trigger>[0];
+const triggerAria: DrInputBaseAria = binding.native.aria;
+const iconTriggerAria: DrIconButtonAria = binding.native.aria;
+// @ts-expect-error The native handler needs a keyboard event, not an arbitrary event.
+binding.native.onKeydown(new MouseEvent('click'));
+// @ts-expect-error Active descendants must be DOM IDs.
+connection.register({ activeId: () => 1 });
+// @ts-expect-error Collection selection is outside the dropdown contract.
+panelSlot.selected;
+// @ts-expect-error Unsupported popup role.
+const unsupportedPopup: typeof dropdown.$props = { title: 'Unexpected', popup: 'tooltip' };
+// @ts-expect-error An optional dropdown title is still a string.
+const invalidTitle: DrDropdownProps = { title: 42 };
+// @ts-expect-error Opening a panel takes a boolean.
+dropdown.$emit('update:open', 'true');
+void [dropdownAttrs, triggerAria, iconTriggerAria, unsupportedPopup, invalidTitle];
 const visual: InstanceType<typeof DrCheckboxBase>['$props'] = indicator;
 declare const checkbox: InstanceType<typeof DrCheckbox>;
 const partial: typeof checkbox.$props = { modelValue: false, indeterminate: true };

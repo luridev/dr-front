@@ -1,4 +1,5 @@
 import { computed, shallowRef } from 'vue';
+import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
 import type { BackgroundOwnership, DocumentLayer, OverflowSnapshot } from '@/overlays/lib/documentModality/types';
 
 const documents = new WeakMap<Document, ReturnType<typeof createDocumentModality>>();
@@ -47,7 +48,7 @@ function createDocumentModality(document: Document) {
   }
 
   function handleKeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || event.defaultPrevented) {
+    if (event.key !== 'Escape' || event.defaultPrevented || isComposingKey(event)) {
       return;
     }
 
@@ -69,7 +70,13 @@ function createDocumentModality(document: Document) {
       : null;
   }
 
-  function register(token: symbol, backgroundRoot: HTMLElement, close: () => void, opener?: HTMLElement | null) {
+  function register(
+    token: symbol,
+    backgroundRoot: HTMLElement,
+    close: () => void,
+    opener?: HTMLElement | null,
+    ancestors: ReadonlyArray<symbol> = [],
+  ) {
     if (layers.value.some((layer) => layer.token === token)) {
       return;
     }
@@ -91,7 +98,7 @@ function createDocumentModality(document: Document) {
     const restoreFocusTo = focusElement(opener === undefined ? document.activeElement : opener);
 
     acquireBackground(backgroundRoot, token);
-    layers.value = [...layers.value, { token, backgroundRoot, close, restoreFocusTo }];
+    layers.value = [...layers.value, { token, ancestors, backgroundRoot, close, restoreFocusTo }];
   }
 
   function release(token: symbol, restoreFocus = true) {
@@ -166,6 +173,7 @@ function createDocumentModality(document: Document) {
     setLayerElement,
     focusReturnFor,
     isTop: (token: symbol) => topToken() === token,
+    hasTopDescendant: (token: symbol) => layers.value.at(-1)?.ancestors.includes(token) === true,
     order: (token: symbol) => layers.value.findIndex((layer) => layer.token === token),
   };
 }

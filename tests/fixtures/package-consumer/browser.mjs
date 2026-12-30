@@ -12,6 +12,11 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto(server.resolvedUrls.local[0]);
+  await page.getByRole('button', { name: 'Show package options' }).click();
+  const apply = page.getByRole('dialog', { name: 'Package options' }).getByRole('button', { name: 'Apply options' });
+  await expect(apply).toBeFocused();
+  await apply.press('Enter');
+  await expect(page.getByRole('button', { name: 'Package options', exact: true })).toBeFocused();
   const editor = page.getByRole('textbox', { name: 'Editor' });
   await expect(editor).toHaveAccessibleDescription('Edit the shared text');
   await page.getByRole('button', { name: 'Focus editor' }).click();
@@ -164,6 +169,14 @@ try {
   await expect(reopen).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');
   await expect(reopen).toBeFocused();
+  const panelTrigger = page.getByRole('button', { name: 'Open panel' });
+  await panelTrigger.press('Space');
+  const panel = page.getByRole('dialog', { name: 'Hydrated panel' });
+  await expect(panel.getByRole('button')).toBeFocused();
+  await expect(panelTrigger).toHaveAttribute('aria-controls', await panel.getAttribute('id') ?? '');
+  await page.keyboard.press('Escape');
+  await expect(panelTrigger).toBeFocused();
+  await expect(panelTrigger).not.toHaveAttribute('aria-controls');
   assert.deepEqual(csp, []);
   process.stdout.write('[dialog] installed package SSR hydration, strict CSP, nested focus and layer styles verified\n');
   assert.deepEqual(errors, []);

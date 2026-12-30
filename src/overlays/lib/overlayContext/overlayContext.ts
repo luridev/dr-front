@@ -67,7 +67,7 @@ export function createOverlayContext() {
     };
 
     layers.value = [...layers.value, layer];
-    modality.value?.register(token, root, layer.requestClose, options.opener);
+    modality.value?.register(token, root, layer.requestClose, options.opener, context.ancestors);
 
     return { layer, close };
   }

@@ -1,5 +1,6 @@
 export type DocumentLayer = {
   token: symbol;
+  ancestors: ReadonlyArray<symbol>;
   backgroundRoot: HTMLElement;
   close: () => void;
   restoreFocusTo: HTMLElement | null;
