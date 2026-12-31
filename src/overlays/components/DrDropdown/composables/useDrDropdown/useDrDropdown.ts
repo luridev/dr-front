@@ -1,7 +1,8 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useId, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, onUpdated, provide, ref, shallowRef, useId, watch } from 'vue';
 import { createDropdownConnection } from '@/overlays/components/DrDropdown/lib/createDropdownConnection/createDropdownConnection';
 import { useFloatingOwner } from '@/overlays/composables/useFloatingOwner/useFloatingOwner';
 import { useOverlay } from '@/overlays/composables/useOverlay/useOverlay';
+import { dropdownCloseOnBackdropKey } from '@/overlays/keys';
 import { canReturnFocus } from '@/overlays/lib/dialogFocus/dialogFocus';
 import { getDocumentModality } from '@/overlays/lib/documentModality/documentModality';
 import type { Ref } from 'vue';
@@ -12,6 +13,9 @@ export function useDrDropdown(
   trigger: Readonly<Ref<HTMLElement | null>>,
   emit: (event: 'update:open', value: boolean) => void,
 ) {
+  const closeOnBackdrop = inject(dropdownCloseOnBackdropKey, true);
+  provide(dropdownCloseOnBackdropKey, true);
+
   const id = useId();
   const dialogId = `${id}-dialog`;
   const popup = computed(() => props.popup ?? 'dialog');
@@ -90,9 +94,14 @@ export function useDrDropdown(
     });
   }
 
+  // A second host can own an independent modal while the document blocks floating panels.
+  function canStart() {
+    return ownerActive.value || (narrow.value && overlay.isModalAvailable() && trigger.value?.closest('[inert]') == null);
+  }
+
   function openAt(entry: DrDropdownConnection['initial']) {
     // A same-tick show() can cancel a close while the top modal still blocks its own trigger.
-    const active = layer.value == null ? ownerActive.value : overlay.isTop(layer.value.token);
+    const active = layer.value == null ? canStart() : overlay.isTop(layer.value.token);
 
     if (props.disabled === true || trigger.value?.matches(':disabled') === true || !overlay.isActive.value || !active) {
       return false;
@@ -144,7 +153,7 @@ export function useDrDropdown(
     const handle = narrow.value && overlay.isModalAvailable()
       ? overlay.open({
           opener: element,
-          closeOnBackdrop: true,
+          closeOnBackdrop,
           onRequestClose: close,
           onClose() {
             if (session.value?.modal != null) {
@@ -220,7 +229,7 @@ export function useDrDropdown(
 
       const current = session.value;
 
-      if (!live || (!active && !covered && current?.modal == null)) {
+      if (!live || (current == null ? !canStart() : !active && !covered && current.modal == null)) {
         invalidate();
 
         return;

@@ -177,6 +177,18 @@ try {
   await page.keyboard.press('Escape');
   await expect(reopen).toBeFocused();
   await expect(panelTrigger).not.toHaveAttribute('aria-controls');
+  const choice = page.getByRole('combobox', { name: 'Hydrated choice' });
+  await expect(choice).toHaveText('0');
+  await choice.press('ArrowDown');
+  const choices = page.getByRole('listbox', { name: 'Hydrated choice' });
+  await expect(choices).toBeVisible();
+  await expect(choice).toHaveAttribute('aria-controls', await choices.getAttribute('id') ?? '');
+  await expect(choice).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(choices).toHaveCount(0);
+  await expect(choice).toHaveText('1');
+  await expect(choice).not.toHaveAttribute('aria-activedescendant');
+  process.stdout.write('[select] installed package SSR, hydration and keyboard selection verified\n');
   const list = page.getByRole('listbox', { name: 'Hydrated numbers' });
   await expect(list.getByRole('group', { name: 'Digits 2' }).getByRole('option')).toHaveCount(2);
   await list.focus();

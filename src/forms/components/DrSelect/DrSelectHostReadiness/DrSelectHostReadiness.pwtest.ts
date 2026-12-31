@@ -115,7 +115,8 @@ test.describe('DrSelectHostReadiness', () => {
 
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('option', { name: 'Option 20 with a longer label', exact: true })).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.DrSelect__popup')).toHaveCount(0);
+    await expect(page.getByRole('listbox', { includeHidden: true })).toHaveCount(1);
+    await expect(dialog.getByRole('listbox')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();

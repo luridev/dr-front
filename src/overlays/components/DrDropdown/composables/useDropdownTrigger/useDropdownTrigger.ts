@@ -115,7 +115,7 @@ export function useDropdownTrigger(
   return computed<DropdownTrigger>(() => {
     const current = session.value;
     const dialog = modal.value || popup.value === 'dialog';
-    const list = current?.navigation.value;
+    const list = dialog ? undefined : current?.navigation.value;
     const controls = dialog ? dialogId : list == null ? undefined : current?.connection.id;
 
     const aria: DropdownTrigger['native']['aria'] = {

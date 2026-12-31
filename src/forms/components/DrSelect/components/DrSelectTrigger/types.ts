@@ -1,17 +1,10 @@
-import type { DrSelectPresentation } from '@/forms/components/DrSelect/types';
-
-export type DrSelectTriggerAria = {
-  expanded: boolean;
-  controls?: string | undefined;
-  hasPopup: DrSelectPresentation;
-  activeDescendant?: string | undefined;
-};
+import type { DropdownTrigger } from '@/overlays/components/DrDropdown/types';
 
 export type DrSelectTriggerProps = {
   id: string;
   disabled: boolean;
   isPlaceholder: boolean;
-  aria: DrSelectTriggerAria;
+  aria: DropdownTrigger['native']['aria'];
   accessibleLabel: string;
   labelledBy?: string | undefined;
   invalid: boolean;

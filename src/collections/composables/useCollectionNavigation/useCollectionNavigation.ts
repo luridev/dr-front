@@ -41,6 +41,11 @@ export function useCollectionNavigation<Row extends NavigationRow>({
     ensureOptionVisible(list.value, activeId.value);
   }
 
+  function restoreSelection() {
+    startAt('selected');
+    void nextTick(ensureVisible);
+  }
+
   function hasFocus() {
     return virtual.value || list.value?.matches(':focus') === true;
   }
@@ -200,6 +205,9 @@ export function useCollectionNavigation<Row extends NavigationRow>({
   return {
     virtual,
     logicalId: activeId,
+    position,
+    restoreSelection,
+    ensureVisible,
     activeId: currentId,
     activate,
     handleFocus,

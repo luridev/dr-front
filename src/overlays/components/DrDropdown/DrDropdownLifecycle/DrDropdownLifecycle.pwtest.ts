@@ -3,6 +3,39 @@ import { expect, test } from '~/tests/playwright/fixtures';
 const story = 'overlays/components/DrDropdown/DrDropdownLifecycle/DrDropdownLifecycle';
 
 test.describe('DrDropdown lifecycle', () => {
+  for (const ready of [false, true]) {
+    test(`conditional content can disappear and return in a floating panel (ready: ${ready})`, async ({ mount, page }) => {
+      const warnings: Array<string> = [];
+
+      page.on('console', (message) => {
+        if (message.type() === 'error' || message.text().includes('[Vue warn]')) {
+          warnings.push(message.text());
+        }
+      });
+
+      const root = await mount(story, { ready });
+      const trigger = root.getByRole('button', { name: 'Open panel' });
+      const panel = page.getByRole('dialog', { name: 'Details' });
+      const finish = panel.getByRole('button', { name: 'Finish' });
+      await trigger.press('Enter');
+      await expect(panel).toBeVisible();
+
+      await expect(finish).toHaveCount(ready ? 1 : 0);
+      await root.update({ ready: false });
+      await expect(panel).toBeVisible();
+      await expect(panel).toBeEmpty();
+      await root.update({ ready: true });
+      await finish.click();
+      await expect(panel).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await trigger.press('Enter');
+      await expect(finish).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+      expect(warnings).toStrictEqual([]);
+    });
+  }
+
   test('an initially open dropdown waits for its mobile host', async ({ mount, page }) => {
     await page.setViewportSize({ width: 390, height: 760 });
     const root = await mount(story, { initiallyOpen: true });

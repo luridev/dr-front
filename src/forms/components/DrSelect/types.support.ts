@@ -1,4 +1,12 @@
-export type SelectPopupProps = { before?: boolean; after?: boolean; disabled?: boolean };
+export type SelectPrimitive = boolean | number | string | null;
+
+export type SelectPopupProps = {
+  before?: boolean;
+  after?: boolean;
+  disabled?: boolean;
+  primitives?: ReadonlyArray<SelectPrimitive>;
+  extraClass?: string;
+};
 
 export type DrSelectGalleryProps = {
   label?: string;

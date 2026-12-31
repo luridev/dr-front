@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, toRaw, watch } from 'vue';
-import { galleryCities, galleryEmptyItems } from '@/forms/components/DrSelect/config.support';
+import { computed, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue';
+import { deliveryOptions, galleryCities, galleryEmptyItems } from '@/forms/components/DrSelect/config.support';
 import { DrButton, DrSelect } from '@/index';
+import type { DrSelectExposed } from '@/forms/components/DrSelect/types';
 import type { DrSelectGalleryProps, SelectGalleryItem } from '@/forms/components/DrSelect/types.support';
 
 defineOptions({ inheritAttrs: false });
@@ -17,6 +18,12 @@ const destination = ref('Paris');
 const disabledCity = ref('Tokyo');
 const emptyCity = ref<string>();
 const errorCity = ref<string>();
+const delivery = shallowRef<typeof deliveryOptions[number]>(deliveryOptions[1]);
+const deliveryField = useTemplateRef<DrSelectExposed>('deliveryField');
+
+function focusDelivery() {
+  deliveryField.value?.focus({ preventScroll: true });
+}
 
 const items = shallowRef<Array<SelectGalleryItem>>([]);
 const selected = ref<SelectGalleryItem>(1);
@@ -140,6 +147,31 @@ function handleReset(): void {
 
     <p class="GalleryExample__output">Selected city: {{ city ?? 'none' }}</p>
 
+    <div class="GalleryExample__grid">
+      <DrSelect
+        ref="deliveryField"
+        v-model="delivery"
+        class="DrSelectGallery__delivery"
+        label="Delivery"
+        :items="deliveryOptions"
+      >
+        <template #item="{ item }">
+          <span class="DrSelectGallery__option">
+            <span>{{ item.name }}</span>
+
+            <span class="DrSelectGallery__note">{{ item.estimate }}</span>
+          </span>
+        </template>
+      </DrSelect>
+
+      <div class="GalleryExample__row">
+        <DrButton
+          variant="outline"
+          @click="focusDelivery"
+        >Focus delivery</DrButton>
+      </div>
+    </div>
+
     <template v-if="props.values != null">
       <DrSelect
         :model-value="selected"
@@ -169,6 +201,13 @@ function handleReset(): void {
 </template>
 
 <style scoped>
+  .DrSelectGallery__option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--dr-space-medium);
+  }
+
   .DrSelectGallery__note {
     margin: 0;
     color: var(--dr-color-text-secondary);

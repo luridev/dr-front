@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue';
 import DrSelect from '@/forms/components/DrSelect/DrSelect.vue';
-import type { SelectPopupProps } from '@/forms/components/DrSelect/types.support';
+import type { SelectPopupProps, SelectPrimitive } from '@/forms/components/DrSelect/types.support';
 
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(defineProps<SelectPopupProps>(), { before: true, after: true });
@@ -13,6 +13,7 @@ if (initialSelection === undefined) {
 }
 
 const selected = shallowRef(initialSelection);
+const value = shallowRef<SelectPrimitive>();
 </script>
 
 <template>
@@ -24,6 +25,17 @@ const selected = shallowRef(initialSelection);
       class="DrSelectPopup__frame"
     >
       <DrSelect
+        v-if="props.primitives != null"
+        v-model="value"
+        :class="props.extraClass"
+        :items="props.primitives"
+        label="Value"
+        placeholder="Choose"
+        data-ignored="attribute"
+      />
+
+      <DrSelect
+        v-else
         v-model="selected"
         label="Choice"
         :items="items"

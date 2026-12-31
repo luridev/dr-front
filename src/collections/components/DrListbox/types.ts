@@ -1,3 +1,4 @@
+import type { Ref } from 'vue';
 import type {
   CollectionAria,
   CollectionEmits,
@@ -16,3 +17,9 @@ export type DrListboxSlots<T, G = CollectionValue> = CollectionSlots<T, G>;
 
 export type DrListboxProps<T extends CollectionValue, M extends DrListboxMode | undefined = 'single', G = CollectionValue> =
   CollectionProps<T, M, G>;
+
+export type ListboxField = {
+  activeIndex: Ref<number | undefined>;
+  model: Readonly<Ref<unknown>>;
+  rowKeys: Readonly<Ref<ReadonlyArray<string>>>;
+};

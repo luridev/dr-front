@@ -17,7 +17,7 @@ const emit = defineEmits<DrSelectTriggerEmits>();
 
 const triggerElement = useTemplateRef<HTMLButtonElement>('triggerElement');
 
-const triggerIcon = computed(() => (props.aria.expanded ? DrChevronUpIcon : DrChevronDownIcon));
+const triggerIcon = computed(() => (props.aria.ariaExpanded ? DrChevronUpIcon : DrChevronDownIcon));
 
 function handleClick(event: MouseEvent) {
   emit('click', event);
@@ -46,14 +46,14 @@ defineExpose<DrSelectTriggerExposed>({
     class="DrSelectTrigger"
     :class="$attrs.class"
     type="button"
-    role="combobox"
+    :role="props.aria.role"
     :disabled="props.disabled"
     :aria-label="props.labelledBy == null ? props.accessibleLabel : undefined"
     :aria-labelledby="props.labelledBy"
-    :aria-expanded="props.aria.expanded"
-    :aria-controls="props.aria.controls"
-    :aria-haspopup="props.aria.hasPopup"
-    :aria-activedescendant="props.aria.activeDescendant"
+    :aria-expanded="props.aria.ariaExpanded"
+    :aria-controls="props.aria.ariaControls"
+    :aria-haspopup="props.aria.ariaHasPopup"
+    :aria-activedescendant="props.aria.ariaActiveDescendant"
     :aria-invalid="props.invalid || undefined"
     :aria-describedby="props.describedBy"
     data-dr-focus-target

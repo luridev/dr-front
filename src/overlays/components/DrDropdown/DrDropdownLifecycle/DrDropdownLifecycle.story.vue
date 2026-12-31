@@ -8,6 +8,7 @@ import type { LifecycleProps } from '@/overlays/components/DrDropdown/DrDropdown
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<LifecycleProps>(), {
+  ready: true,
   available: true,
   version: 0,
   width: 'content',
@@ -141,7 +142,10 @@ async function rename(close?: () => void) {
           />
         </template>
 
-        <template #default="{ close, connection }">
+        <template
+          v-if="props.ready"
+          #default="{ close, connection }"
+        >
           <DrListbox
             v-if="props.combobox != null"
             :items="options"

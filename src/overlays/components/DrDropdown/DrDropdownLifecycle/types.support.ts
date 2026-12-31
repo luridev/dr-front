@@ -7,6 +7,7 @@ export type TestTriggerProps = {
 };
 
 export type LifecycleProps = Partial<TestTriggerProps> & {
+  ready?: boolean;
   local?: boolean;
   commands?: boolean;
   initiallyOpen?: boolean;

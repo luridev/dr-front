@@ -34,8 +34,9 @@ const { floatingStyles, isPositioned, placement, update } = useFloatingPanel({
     const { style } = elements.floating;
     const width = props.width === 'anchor' ? rects.reference.width : props.width;
     style.width = width === 'content' ? 'max-content' : `${width}px`;
-    style.maxWidth = `${Math.max(0, availableWidth)}px`;
-    style.maxHeight = `${Math.max(0, availableHeight)}px`;
+    style.setProperty('--dr-dropdown-anchor-width', `${rects.reference.width}px`);
+    style.setProperty('--dr-dropdown-available-width', `${Math.max(0, availableWidth)}px`);
+    style.setProperty('--dr-dropdown-available-height', `${Math.max(0, availableHeight)}px`);
   },
 });
 
@@ -70,9 +71,19 @@ function handleOutside(event: Event) {
   }
 }
 
+function handleTriggerFocusout(event: FocusEvent) {
+  const { connection, trigger } = props.session;
+
+  // blur() and entering an iframe can leave a combobox without a document focusin.
+  if (connection.focus === 'trigger' && event.relatedTarget == null && !trigger.matches(':disabled')) {
+    emit('leave');
+  }
+}
+
 onMounted(() => {
   const document = anchor.value.ownerDocument;
 
+  props.session.trigger.addEventListener('focusout', handleTriggerFocusout);
   document.addEventListener('pointerdown', handleOutside);
   document.addEventListener('focusin', handleOutside, true);
 });
@@ -80,6 +91,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   const document = anchor.value.ownerDocument;
 
+  props.session.trigger.removeEventListener('focusout', handleTriggerFocusout);
   document.removeEventListener('pointerdown', handleOutside);
   document.removeEventListener('focusin', handleOutside, true);
 });
@@ -134,6 +146,13 @@ function handleKeydown(event: KeyboardEvent) {
     }
   }
 }
+
+// Render the actual consumer slot independently of positioning and trigger ARIA updates.
+function Content() {
+  const { connection } = props.session;
+
+  return props.content?.({ connection, close: connection.close.bind(connection), modal: false });
+}
 </script>
 
 <template>
@@ -158,7 +177,7 @@ function handleKeydown(event: KeyboardEvent) {
       @keydown="handleKeydown"
     >
       <DrDropdownContent :scope="scope">
-        <slot />
+        <Content />
       </DrDropdownContent>
     </div>
   </div>
@@ -174,6 +193,8 @@ function handleKeydown(event: KeyboardEvent) {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
+    max-width: var(--dr-dropdown-available-width);
+    max-height: var(--dr-dropdown-available-height);
     overflow: auto;
     border: 1px solid var(--dr-color-border-primary);
     border-radius: var(--dr-border-radius-surface);

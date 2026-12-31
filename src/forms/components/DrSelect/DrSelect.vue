@@ -1,32 +1,19 @@
 <script setup lang="ts" generic="T">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, useTemplateRef, watch } from 'vue';
+import { computed, provide, ref, toRaw, useId, useTemplateRef } from 'vue';
+import DrListbox from '@/collections/components/DrListbox/DrListbox.vue';
+import { useCollectionKeys } from '@/collections/composables/useCollectionKeys/useCollectionKeys';
+import { listboxFieldKey } from '@/collections/keys';
 import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
 import DrControl from '@/forms/components/DrControl/DrControl.vue';
-import DrSelectList from '@/forms/components/DrSelect/components/DrSelectList/DrSelectList.vue';
-import DrSelectMobileDialog from '@/forms/components/DrSelect/components/DrSelectMobileDialog/DrSelectMobileDialog.vue';
 import DrSelectTrigger from '@/forms/components/DrSelect/components/DrSelectTrigger/DrSelectTrigger.vue';
-import { useDrSelectAria } from '@/forms/components/DrSelect/composables/useDrSelectAria/useDrSelectAria';
-import { useDrSelectDesktopPopup } from '@/forms/components/DrSelect/composables/useDrSelectDesktopPopup/useDrSelectDesktopPopup';
-import { useDrSelectNavigation } from '@/forms/components/DrSelect/composables/useDrSelectNavigation/useDrSelectNavigation';
-import { useDrSelectTriggerKeyboard } from '@/forms/components/DrSelect/composables/useDrSelectTriggerKeyboard/useDrSelectTriggerKeyboard';
 import { isSameValue } from '@/forms/lib/isSameValue/isSameValue';
-import { useOverlay } from '@/overlays/composables/useOverlay/useOverlay';
+import DrDropdown from '@/overlays/components/DrDropdown/DrDropdown.vue';
+import { dropdownCloseOnBackdropKey } from '@/overlays/keys';
 import { isNonBlankString } from '@/strings/lib/isNonBlankString/isNonBlankString';
-import type { DrSelectListExposed } from '@/forms/components/DrSelect/components/DrSelectList/types';
-import type { DrSelectTriggerExposed } from '@/forms/components/DrSelect/components/DrSelectTrigger/types';
-import type { DrSelectInitialActiveItem } from '@/forms/components/DrSelect/composables/useDrSelectNavigation/types';
-import type {
-  DrSelectExposed,
-  DrSelectItemSlotProps,
-  DrSelectPresentation,
-  DrSelectProps,
-  DrSelectSlots,
-} from '@/forms/components/DrSelect/types';
-import type { OverlayHandle } from '@/overlays/types';
+import type { DrSelectExposed, DrSelectOption, DrSelectProps, DrSelectSlots } from '@/forms/components/DrSelect/types';
+import type { DrDropdownExposed } from '@/overlays/components/DrDropdown/types';
 
-defineOptions({
-  inheritAttrs: false,
-});
+defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<DrSelectProps<T>>(), {
   disabled: false,
@@ -34,64 +21,14 @@ const props = withDefaults(defineProps<DrSelectProps<T>>(), {
 });
 
 const model = defineModel<T>({ required: true });
-
 const slots = defineSlots<DrSelectSlots<T>>();
-
+const dropdown = useTemplateRef<DrDropdownExposed>('dropdown');
 const t = useDrTranslation();
+const labelId = `${useId()}-label`;
+const disabled = computed(() => props.disabled || props.items.length === 0);
+const placeholder = computed(() => props.items.length === 0 ? props.emptyText ?? t('select.empty') : props.placeholder);
 
-const mobileMediaQuery = '(width <= 560px)';
-
-const rootElement = useTemplateRef<HTMLElement>('rootElement');
-const trigger = useTemplateRef<DrSelectTriggerExposed>('trigger');
-const popupElement = useTemplateRef<HTMLElement>('popupElement');
-const list = useTemplateRef<DrSelectListExposed>('list');
-const reference = computed(() => trigger.value?.element ?? null);
-
-const selectId = useId();
-const labelId = `${selectId}-label`;
-const desktopListboxId = `${selectId}-listbox`;
-const mobileListboxId = `${selectId}-dialog-listbox`;
-
-const navigation = useDrSelectNavigation({
-  getItems: () => props.items,
-  getSelectedItem: () => model.value,
-});
-
-const desktopPopup = useDrSelectDesktopPopup({
-  rootElement,
-  popupElement,
-  reference,
-});
-
-watch(desktopPopup.isPositioned, async (positioned) => {
-  if (positioned) {
-    await nextTick();
-    list.value?.ensureActiveVisible();
-  }
-});
-
-watch(model, () => {
-  navigation.activateInitialItem();
-});
-
-const isMobile = ref(false);
-let viewport: MediaQueryList | undefined;
-const dialogInitialActiveIndex = ref<number>();
-
-const hasSelection = computed(() => model.value !== undefined);
-const selectedItem = computed(() => model.value);
-
-const selectedIndex = computed(() => {
-  const item = selectedItem.value;
-
-  return item === undefined ? -1 : props.items.findIndex((candidate) => isSameValue(candidate, item));
-});
-
-const effectiveDisabled = computed(() => props.disabled || props.items.length === 0);
-const placeholderText = computed(() => (props.items.length === 0 ? props.emptyText ?? t('select.empty') : props.placeholder));
-const isPlaceholderVisible = computed(() => !hasSelection.value);
-
-function getLabelledBy() {
+function labelledBy() {
   return slots.label != null || isNonBlankString(props.label) ? labelId : undefined;
 }
 
@@ -100,168 +37,46 @@ const accessibleLabel = computed(() => {
     return props.label;
   }
 
-  if (isNonBlankString(props.placeholder)) {
-    return props.placeholder;
-  }
-
-  return t('select.choose');
+  return isNonBlankString(props.placeholder) ? props.placeholder : t('select.choose');
 });
 
-const selectedItemSlotProps = computed<DrSelectItemSlotProps<T> | undefined>(() => {
-  const item = selectedItem.value;
+// DrSelect accepts any T, including null. The list navigates positions, the field compares original values.
+const entries = computed(() => props.items.map((item, index) => ({ item, index })));
 
-  if (item === undefined) {
-    return undefined;
-  }
+// Navigation follows positions, but Vue must move slot instances with their original items.
+const rawItems = computed(() => props.items.map(toRaw));
+const itemKey = useCollectionKeys(rawItems);
 
-  return {
-    item,
-    index: selectedIndex.value,
-    selected: true,
-    active: desktopPopup.isOpen.value && selectedIndex.value === navigation.activeIndex.value,
-  };
-});
+const rowKeys = computed(() => {
+  const occurrences = new Map<T, number>();
 
-const overlay = useOverlay();
-const itemsDialogId = useId();
-const itemsDialogHandle = shallowRef<OverlayHandle>();
-const isItemsDialogOpen = computed(() => itemsDialogHandle.value != null);
-const mobileLayer = computed(() => itemsDialogHandle.value?.layer);
-const mobileLayerIsTop = computed(() => mobileLayer.value != null && overlay.isTop(mobileLayer.value.token));
-const mobileLayerOrder = computed(() => mobileLayer.value == null ? 0 : overlay.order(mobileLayer.value.token));
+  return rawItems.value.map((item) => {
+    const occurrence = occurrences.get(item) ?? 0;
+    occurrences.set(item, occurrence + 1);
 
-watch(overlay.isActive, (active) => {
-  if (!active) {
-    desktopPopup.close();
-  }
-}, { flush: 'sync' });
-
-function openItemsDialog() {
-  const handle = overlay.open({
-    opener: reference.value,
-    onClose: () => {
-      if (itemsDialogHandle.value === handle) {
-        itemsDialogHandle.value = undefined;
-      }
-    },
+    return `${itemKey(item)}-${occurrence}`;
   });
-
-  itemsDialogHandle.value = handle;
-}
-
-function closeItemsDialog() {
-  itemsDialogHandle.value?.close();
-}
-
-const { triggerAria } = useDrSelectAria({
-  presentation: getPreferredPresentation,
-  isDesktopOpen: desktopPopup.isOpen,
-  isDialogOpen: isItemsDialogOpen,
-  desktopListboxId,
-  dialogId: itemsDialogId,
-  activeIndex: navigation.activeIndex,
-  itemsCount: () => props.items.length,
 });
 
-function getPreferredPresentation(mobile = isMobile.value): DrSelectPresentation {
-  return mobile && overlay.isModalAvailable() ? 'dialog' : 'listbox';
-}
+const selectedIndex = computed(() => {
+  const selected = model.value;
 
-function handleViewportChange(event: MediaQueryListEvent) {
-  isMobile.value = event.matches;
-}
-
-function openOptions(initialActiveItem: DrSelectInitialActiveItem = 'selected') {
-  if (!overlay.isActive.value || effectiveDisabled.value || desktopPopup.isOpen.value || isItemsDialogOpen.value) {
-    return;
-  }
-
-  const presentation = getPreferredPresentation(viewport?.matches);
-
-  if (presentation === 'listbox' && !desktopPopup.ownerActive.value) {
-    return;
-  }
-
-  navigation.activateInitialItem(initialActiveItem);
-
-  if (presentation === 'dialog') {
-    dialogInitialActiveIndex.value = navigation.activeIndex.value;
-
-    openItemsDialog();
-
-    return;
-  }
-
-  reference.value?.focus({ preventScroll: true });
-  desktopPopup.open();
-}
-
-function selectDesktopItem(item: T) {
-  model.value = item;
-  desktopPopup.close();
-}
-
-function selectDialogItem(item: T) {
-  model.value = item;
-}
-
-function selectActiveDesktopItem() {
-  const item = props.items[navigation.activeIndex.value];
-
-  if (item !== undefined) {
-    selectDesktopItem(item);
-  }
-}
-
-const triggerKeyboard = useDrSelectTriggerKeyboard({
-  popup: desktopPopup,
-  navigation,
-  openOptions,
-  selectActiveItem: selectActiveDesktopItem,
+  return selected === undefined ? -1 : props.items.findIndex((item) => isSameValue(item, selected));
 });
 
-function handleTriggerKeydown(event: KeyboardEvent) {
-  triggerKeyboard(event);
+const activeIndex = ref<number>();
+provide(listboxFieldKey, { activeIndex, model, rowKeys });
+provide(dropdownCloseOnBackdropKey, false);
 
-  if (event.key !== 'Escape' || event.defaultPrevented || !desktopPopup.isOpen.value) {
-    return;
-  }
-
-  event.preventDefault();
-  event.stopPropagation();
-  desktopPopup.close();
-}
-
-function handleTriggerClick() {
-  if (desktopPopup.isOpen.value) {
-    desktopPopup.close();
-  } else {
-    openOptions();
-  }
+function handleSelection(option: DrSelectOption<T>) {
+  model.value = option.item;
 }
 
 function focus(options?: FocusOptions) {
-  trigger.value?.focus(options);
+  dropdown.value?.focus(options);
 }
 
-watch(effectiveDisabled, (disabled) => {
-  if (disabled) {
-    desktopPopup.close();
-    closeItemsDialog();
-  }
-});
-
-onMounted(() => {
-  viewport = window.matchMedia(mobileMediaQuery);
-  isMobile.value = viewport.matches;
-  viewport.addEventListener('change', handleViewportChange);
-});
-
-onBeforeUnmount(() => viewport?.removeEventListener('change', handleViewportChange));
-
-defineExpose<DrSelectExposed>({
-  focus,
-});
+defineExpose<DrSelectExposed>({ focus });
 </script>
 
 <template>
@@ -269,118 +84,81 @@ defineExpose<DrSelectExposed>({
     class="DrSelect__control"
     :class="$attrs.class"
     :label-position="props.labelPosition"
-    :disabled="effectiveDisabled"
+    :disabled="disabled"
     :state="props.state"
     :message="props.message"
     bordered
   >
     <template #label>
       <span
-        v-if="getLabelledBy() != null"
+        v-if="labelledBy() != null"
         :id="labelId"
       >
         <slot name="label">{{ props.label }}</slot>
       </span>
     </template>
 
-    <template #default="slotProps">
-      <div
-        ref="rootElement"
-        class="DrSelect"
-        @focusout="desktopPopup.close"
-      >
-        <DrSelectTrigger
-          :id="slotProps.id"
-          ref="trigger"
-          :disabled="slotProps.disabled"
-          :is-placeholder="isPlaceholderVisible"
-          :aria="triggerAria"
-          :accessible-label="accessibleLabel"
-          :labelled-by="getLabelledBy()"
-          :invalid="slotProps.state === 'error'"
-          :described-by="slotProps.describedBy"
-          @click="handleTriggerClick"
-          @keydown="handleTriggerKeydown"
+    <template #default="field">
+      <div class="DrSelect">
+        <DrDropdown
+          ref="dropdown"
+          class="DrSelect__popup"
+          popup="listbox"
+          combobox="select-only"
+          :title="accessibleLabel"
+          :disabled="disabled"
+          :modal-below="560"
         >
-          <template v-if="selectedItemSlotProps != null">
-            <slot
-              name="item"
-              v-bind="selectedItemSlotProps"
-            >
-              {{ String(selectedItemSlotProps.item) }}
-            </slot>
-          </template>
-
-          <template v-else>
-            {{ placeholderText }}
-          </template>
-        </DrSelectTrigger>
-
-        <Teleport
-          v-if="desktopPopup.portalTarget.value != null"
-          :to="desktopPopup.portalTarget.value"
-        >
-          <div
-            v-if="desktopPopup.isOpen.value"
-            ref="popupElement"
-            class="DrSelect__popup"
-            :style="[
-              desktopPopup.floatingStyles.value,
-              { visibility: desktopPopup.isPositioned.value ? 'visible' : 'hidden' },
-            ]"
-          >
-            <DrSelectList
-              :id="desktopListboxId"
-              ref="list"
-              :items="props.items"
-              :selected-item="selectedItem"
-              :has-selection="hasSelection"
-              :active-index="navigation.activeIndex.value"
+          <template #trigger="{ native, open, modal }">
+            <DrSelectTrigger
+              :id="field.id"
+              :ref="native.ref"
+              :disabled="field.disabled"
+              :is-placeholder="model === undefined"
+              :aria="native.aria"
               :accessible-label="accessibleLabel"
-              :labelled-by="getLabelledBy()"
-              @activate="navigation.activateItem"
-              @select="selectDesktopItem"
+              :labelled-by="labelledBy()"
+              :invalid="field.state === 'error'"
+              :described-by="field.describedBy"
+              @click="native.onClick"
+              @keydown="native.onKeydown"
             >
-              <template
-                v-if="slots.item != null"
-                #item="itemSlotProps"
-              >
+              <slot
+                v-if="model !== undefined"
+                name="item"
+                :item="model"
+                :index="selectedIndex"
+                :selected="true"
+                :active="open && !modal && activeIndex === selectedIndex"
+              >{{ String(model) }}</slot>
+
+              <template v-else>{{ placeholder }}</template>
+            </DrSelectTrigger>
+          </template>
+
+          <template #default="{ connection, modal }">
+            <DrListbox
+              class="DrSelectList"
+              :connection="connection"
+              :items="entries"
+              :item-key="option => option.index"
+              :model-value="entries[selectedIndex]"
+              :aria="{ ariaLabel: accessibleLabel, ariaLabelledBy: modal ? undefined : labelledBy() }"
+              @update:model-value="handleSelection"
+            >
+              <template #item="{ item: option, index, active, selected }">
                 <slot
                   name="item"
-                  v-bind="itemSlotProps"
-                />
+                  :item="option.item"
+                  :index="index"
+                  :selected="selected"
+                  :active="active"
+                >{{ String(option.item) }}</slot>
               </template>
-            </DrSelectList>
-          </div>
-        </Teleport>
+            </DrListbox>
+          </template>
+        </DrDropdown>
       </div>
-
-      <DrSelectMobileDialog
-        v-if="mobileLayer != null && overlay.portalTarget.value != null"
-        :id="mobileListboxId"
-        :key="mobileLayer.uid"
-        :dialog-id="itemsDialogId"
-        :layer="mobileLayer"
-        :portal-target="overlay.portalTarget.value"
-        :is-top-layer="mobileLayerIsTop"
-        :order="mobileLayerOrder"
-        :items="props.items"
-        :selected-item="selectedItem"
-        :has-selection="hasSelection"
-        :active-index="dialogInitialActiveIndex"
-        :accessible-label="accessibleLabel"
-        @select="selectDialogItem"
-      >
-        <template
-          v-if="slots.item != null"
-          #item="itemSlotProps"
-        >
-          <slot
-            name="item"
-            v-bind="itemSlotProps"
-          />
-        </template>
-      </DrSelectMobileDialog>
     </template>
   </DrControl>
 </template>
@@ -393,17 +171,24 @@ defineExpose<DrSelectExposed>({
     min-width: 0;
   }
 
-  .DrSelect__popup {
-    z-index: var(--dr-layer-floating);
-    display: flex;
-    flex-direction: column;
-    width: max-content;
-    max-height: min(20rem, var(--dr-select-available-height, 20rem));
-    overflow: clip;
-    border: 1px solid var(--dr-color-border-primary);
-    border-radius: var(--dr-border-radius-surface);
-    background: var(--dr-color-background-primary);
-    color: var(--dr-color-text-primary);
-    box-shadow: 0 var(--dr-space-small) var(--dr-space-large) rgb(0 0 0 / 18%);
+  /* The floating panel lacks this component's scope attribute. The dialog shares the class. */
+  :global(.DrSelect__popup:not([aria-modal])) {
+    min-width: min(var(--dr-dropdown-anchor-width), var(--dr-dropdown-available-width));
+    max-width: min(40rem, var(--dr-dropdown-available-width));
+    max-height: min(20rem, var(--dr-dropdown-available-height));
+  }
+
+  .DrSelectList {
+    border-radius: 0;
+  }
+
+  .DrSelectList:focus-visible {
+    outline: none;
+  }
+
+  /* Keep the bottom gap outside the scrollport so the dialog corners cannot clip the last option. */
+  .DrSelect__popup[aria-modal] .DrSelectList {
+    margin-block-end: var(--dr-space-xsmall);
+    padding-block-end: 0;
   }
 </style>

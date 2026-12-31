@@ -1,7 +1,8 @@
-import type { DrDropdownProps, DropdownSession } from '@/overlays/components/DrDropdown/types';
+import type { DrDropdownProps, DrDropdownSlots, DropdownSession } from '@/overlays/components/DrDropdown/types';
 
 export type DrDropdownFloatingProps = Required<Pick<DrDropdownProps, 'width' | 'placement'>> & {
   title: string;
+  content?: DrDropdownSlots['default'] | undefined;
   session: DropdownSession;
   suspended: boolean;
   id: string;

@@ -21,6 +21,39 @@ async function expectValueActive(list: Locator, focus: Locator, index: number) {
 
 test.describe('DrSelectGallery', () => {
   for (const [mode, width] of [['desktop', 561], ['mobile', 560]] as const) {
+    test(`${mode} opening, wrapping and confirming the current item do not propose a new value`, async ({ mount, page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      const root = await mount(selectStoryId, { values: 'mixed' });
+      const trigger = root.getByRole('combobox', { name: 'Values', includeHidden: true });
+      const list = page.getByRole('listbox', { name: 'Values' });
+      const focus = mode === 'mobile' ? list : trigger;
+      const model = root.getByTestId('value-model');
+
+      for (const [key, index] of [
+        ['ArrowDown', 1], ['ArrowUp', 1], ['Home', 0], ['End', 1], ['Space', 0], ['Enter', 0],
+      ] as const) {
+        await trigger.press(key);
+        await expect(focus).toBeFocused();
+        await expectValueActive(list, focus, index);
+        await page.keyboard.press('End');
+        await page.keyboard.press('ArrowDown');
+        await expectValueActive(list, focus, 0);
+        await page.keyboard.press('ArrowUp');
+        await expectValueActive(list, focus, 1);
+        await page.keyboard.press('Home');
+        await page.keyboard.press('Enter');
+        await expect(list).toHaveCount(0);
+        await expect(trigger).toBeFocused();
+        await expect(model).toHaveAttribute('data-updates', '0');
+      }
+
+      await root.update({ values: 'mixed', operation: 'select-last' });
+      await trigger.press('ArrowDown');
+      await expectValueActive(list, focus, 0);
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+    });
+
     test(`${mode} Select follows a rejected or transformed parent model when reopened`, async ({ mount, page }) => {
       await page.setViewportSize({ width, height: 844 });
       const component = await mount(selectStoryId, { values: 'objects', response: 'reject' });
@@ -108,6 +141,21 @@ test.describe('DrSelectGallery', () => {
       await expect(model).toHaveAttribute('data-updates', '3');
     });
   }
+
+  test('a custom item renders in the field and list, with public focus on the combobox', async ({ mount, page }) => {
+    const root = await mount(selectStoryId);
+    const trigger = root.getByRole('combobox', { name: 'Delivery', exact: true });
+    await root.getByRole('button', { name: 'Focus delivery' }).click();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toContainText('Express');
+    await page.keyboard.press('ArrowUp');
+    const list = page.getByRole('listbox', { name: 'Delivery' });
+    await expect(list.getByRole('option', { selected: true })).toContainText('Express');
+    await page.keyboard.press('Space');
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toContainText('Standard');
+    await expect(list).toHaveCount(0);
+  });
 
   test('Select keeps numeric and string values distinct', async ({ mount, page }) => {
     await page.setViewportSize({ width: 900, height: 844 });

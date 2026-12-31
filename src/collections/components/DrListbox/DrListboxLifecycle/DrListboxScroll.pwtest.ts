@@ -15,19 +15,22 @@ async function scrollIntoMiddle(page: Page, list: Locator) {
 
     const distance = (root.scrollHeight - rect.height) / 2;
 
-    return { x: rect.left + 2, y: rect.top + rect.height / 2, distance };
+    return { x: rect.left + 2, y: rect.top + rect.height / 2, distance, top: root.scrollTop };
   });
 
   await page.mouse.move(point.x, point.y);
-  const step = Math.floor(point.distance / 6);
+  const steps = 6;
+  const step = Math.floor(point.distance / steps);
+  const target = point.top + steps * step;
 
-  for (let i = 0; i < 6; i += 1) {
+  for (let i = 0; i < steps; i += 1) {
     await page.mouse.wheel(0, step);
   }
 
-  await expect.poll(() => scrollTop(list)).toBeGreaterThan(step * 5);
+  // WebKit can still be scrolling after the last wheel event has been dispatched.
+  await expect.poll(() => scrollTop(list)).toBe(target);
 
-  return scrollTop(list);
+  return target;
 }
 
 async function visibleTarget(list: Locator, role: 'option' | 'group' = 'option') {

@@ -1,7 +1,8 @@
 <script setup lang="ts" generic="T extends Item, M extends DrListboxMode | undefined = 'single', G = unknown">
-import { useTemplateRef } from 'vue';
+import { inject, nextTick, provide, useTemplateRef, watch } from 'vue';
 import DrCollectionOption from '@/collections/components/DrCollectionOption/DrCollectionOption.vue';
 import { useSelectionList } from '@/collections/composables/useSelectionList/useSelectionList';
+import { listboxFieldKey } from '@/collections/keys';
 import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
 import type {
   DrListboxEmits, DrListboxExposed, DrListboxMode, DrListboxProps, DrListboxSlots,
@@ -17,9 +18,28 @@ const list = useTemplateRef<HTMLElement>('list');
 const t = useDrTranslation();
 
 const {
-  activeId, attributes, caption, emptyId, focus, multiple, sections,
+  activeId, attributes, caption, emptyId, focus, multiple, sections, position, restoreSelection, ensureVisible,
   handleFocus, handleKeydown, handlePointermove, handleClick,
 } = useSelectionList<T, M, G>(props, list, emit);
+
+const field = inject(listboxFieldKey, undefined);
+
+if (field != null) {
+  provide(listboxFieldKey, undefined);
+
+  watch(position, (index) => {
+    field.activeIndex.value = index;
+  }, { immediate: true, flush: 'sync' });
+
+  watch(field.model, restoreSelection);
+
+  // A changed sequence can put a different option at the same active position.
+  watch(field.rowKeys, (keys, previous) => {
+    if (keys.length !== previous.length || keys.some((key, index) => key !== previous[index])) {
+      void nextTick(ensureVisible);
+    }
+  });
+}
 
 defineExpose<DrListboxExposed>({ focus });
 </script>
@@ -72,7 +92,7 @@ defineExpose<DrListboxExposed>({ focus });
       <DrCollectionOption
         v-for="row in section.rows"
         :id="row.id"
-        :key="row.id"
+        :key="field?.rowKeys.value[row.index] ?? row.id"
         :item-slot="slots.item"
         :fallback="caption"
         :item="row.item"

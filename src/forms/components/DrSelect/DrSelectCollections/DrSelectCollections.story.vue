@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { onBeforeMount, ref, watch } from 'vue';
 import DrSelect from '@/forms/components/DrSelect/DrSelect.vue';
+import TestItem from '@/forms/components/DrSelect/DrSelectCollections/TestItem/TestItem.story.vue';
 import type {
   SelectCollectionItem,
   SelectCollectionsProps,
@@ -23,6 +24,26 @@ if (initialSelection === undefined) {
 }
 
 const selected = ref(initialSelection);
+const updates = ref(0);
+let renders = 0;
+
+onBeforeMount(() => {
+  if (props.stateful) {
+    items.value = items.value.slice(0, 4);
+    selected.value = items.value[1] ?? selected.value;
+  }
+});
+
+function renderNumber() {
+  renders += 1;
+
+  return renders;
+}
+
+function handleSelection(item: SelectCollectionItem) {
+  updates.value += 1;
+  selected.value = item;
+}
 
 watch(() => props.operation, (operation) => {
   if (operation == null) {
@@ -46,6 +67,37 @@ watch(() => props.operation, (operation) => {
       items.value.unshift(createItem(43));
       break;
 
+    case 'copy':
+      items.value = [...items.value];
+      break;
+
+    case 'clone-first':
+      items.value = items.value.map((item, index) => index === 0 ? { ...item } : item);
+      break;
+
+    case 'rename':
+      for (const item of items.value) {
+        item.label = `Updated ${item.id}`;
+      }
+
+      break;
+
+    case 'last':
+      selected.value = items.value.at(-1) ?? selected.value;
+      break;
+
+    case 'shrink':
+      items.value = items.value.slice(0, 25);
+      break;
+
+    case 'remove':
+      items.value = items.value.filter((item) => item !== selected.value);
+      break;
+
+    case 'return':
+      items.value = [...items.value, selected.value];
+      break;
+
     case 'clear':
       items.value = [];
       break;
@@ -58,12 +110,26 @@ watch(() => props.operation, (operation) => {
 
 <template>
   <DrSelect
-    v-model="selected"
+    :model-value="selected"
     label="Collection"
     :items="items"
+    @update:model-value="handleSelection"
   >
-    <template #item="{ item }">{{ item.label }}</template>
+    <template #item="{ item, active }">
+      <TestItem
+        v-if="props.stateful"
+        :item="item"
+      />
+
+      <span
+        v-else
+        :data-render="renderNumber()"
+        :data-active="active"
+      >{{ item.label }}</span>
+    </template>
   </DrSelect>
 
   <p data-testid="selection">{{ selected.label }}</p>
+
+  <output aria-label="Updates">{{ updates }}</output>
 </template>

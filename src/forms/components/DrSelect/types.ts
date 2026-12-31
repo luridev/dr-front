@@ -1,7 +1,10 @@
 import type { Slot } from 'vue';
 import type { DrControlFieldProps } from '@/forms/components/DrControl/types';
 
-export type DrSelectPresentation = 'listbox' | 'dialog';
+export type DrSelectOption<T> = {
+  item: T;
+  index: number;
+};
 
 export type DrSelectItemSlotProps<T> = {
   item: T;

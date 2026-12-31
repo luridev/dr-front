@@ -3,6 +3,105 @@ import { expect, test } from '~/tests/playwright/fixtures';
 const story = 'forms/components/DrSelect/DrSelectPopup';
 
 test.describe('DrSelectPopup', () => {
+  for (const destination of ['body', 'iframe']) {
+    test(`desktop focus leaving for ${destination} closes the popup without restoring focus`, async ({ mount, page }) => {
+      const root = await mount(story);
+      const trigger = root.getByRole('combobox', { name: 'Choice' });
+      const list = page.getByRole('listbox');
+      const target = destination === 'body' ? page.locator('body') : page.frameLocator('iframe').getByRole('textbox');
+
+      await trigger.press('Enter');
+      await expect(list).toBeVisible();
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toHaveAttribute('aria-activedescendant', /.+/);
+
+      if (destination === 'body') {
+        await trigger.evaluate((element) => {
+          element.blur();
+        });
+      } else {
+        await page.evaluate(() => {
+          const frame = document.createElement('iframe');
+          frame.srcdoc = '<input aria-label="Outside">';
+          frame.style.cssText = 'position:fixed;right:0;bottom:0';
+          document.body.append(frame);
+        });
+
+        await target.click();
+
+        // Firefox can enter the frame without focusing its input on the first click.
+        if (!await target.evaluate((element) => element.matches(':focus'))) {
+          await target.click();
+        }
+      }
+
+      await expect(target).toBeFocused();
+      await expect(list).toHaveCount(0);
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).not.toHaveAttribute('aria-controls');
+      await expect(trigger).not.toHaveAttribute('aria-activedescendant');
+      await expect(root.getByTestId('selection')).toHaveText('39');
+    });
+  }
+
+  test('no selection, falsy values and single-item navigation preserve the field contract', async ({ mount, page }) => {
+    const primitives = [false, 0, '', null];
+    const root = await mount(story, { primitives, extraClass: 'custom-field' });
+    const trigger = root.getByRole('combobox', { name: 'Value' });
+    const list = page.getByRole('listbox');
+    const options = list.getByRole('option');
+    await expect(root.locator('.custom-field').getByRole('combobox')).toBeVisible();
+    await expect(root.locator('[data-ignored]')).toHaveCount(0);
+    await expect(trigger).toHaveText('Choose');
+    await trigger.press('ArrowUp');
+    await expect(options).toHaveText(['false', '0', '', 'null']);
+    await expect(list.getByRole('option', { selected: true })).toHaveCount(0);
+    await expect(trigger).toHaveAttribute('aria-activedescendant', await options.last().getAttribute('id') ?? '');
+    await page.keyboard.press('Escape');
+    await trigger.press('ArrowDown');
+
+    for (const [index, item] of primitives.entries()) {
+      await expect(trigger).toHaveAttribute('aria-activedescendant', await options.nth(index).getAttribute('id') ?? '');
+      await page.keyboard.press('Enter');
+      await expect(list).toHaveCount(0);
+      await expect(trigger).toHaveText(String(item));
+      await trigger.press('Space');
+      await expect(options.nth(index)).toHaveAttribute('aria-selected', 'true');
+      await page.keyboard.press('ArrowDown');
+    }
+
+    await page.keyboard.press('Escape');
+    await root.update({ primitives: [0] });
+    await expect(root.locator('.custom-field')).toHaveCount(0);
+    await expect(trigger).toHaveText('null');
+    await trigger.press('ArrowUp');
+    await expect(list.getByRole('option', { selected: true })).toHaveCount(0);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Space');
+    await expect(trigger).toHaveText('0');
+    await expect(trigger).toBeFocused();
+  });
+
+  test('repeated values keep distinct navigable options and one accepted selection', async ({ mount, page }) => {
+    const root = await mount(story, { primitives: [null, 0, null, 0] });
+    const trigger = root.getByRole('combobox', { name: 'Value' });
+    const list = page.getByRole('listbox');
+    const options = list.getByRole('option');
+    await trigger.press('Enter');
+    await expect(options).toHaveText(['null', '0', 'null', '0']);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(trigger).toHaveAttribute('aria-activedescendant', await options.nth(2).getAttribute('id') ?? '');
+    await page.keyboard.press('Enter');
+    await expect(trigger).toHaveText('null');
+    await trigger.press('Enter');
+    await root.update({ primitives: [0, null, 0, null] });
+    await expect(options).toHaveText(['0', 'null', '0', 'null']);
+    await expect(list.getByRole('option', { selected: true })).toHaveCount(1);
+    await expect(options.nth(1)).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Escape');
+  });
+
   test('desktop virtual focus remains visible in forced colors while DOM focus stays on the trigger', async ({ mount, page }) => {
     await page.setViewportSize({ width: 900, height: 844 });
     await page.emulateMedia({ forcedColors: 'active' });
@@ -50,6 +149,31 @@ test.describe('DrSelectPopup', () => {
 
     await page.emulateMedia({ forcedColors: 'active' });
     await expect(active).toHaveCSS('outline-style', 'solid');
+  });
+
+  test('the floating list fits the field and grows to a bounded width for long labels', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 960, height: 720 });
+    const root = await mount(story, { primitives: ['A', 'B'] });
+    const trigger = root.getByRole('combobox');
+    const popup = page.locator('.DrSelect__popup');
+    const list = page.getByRole('listbox');
+    const fieldWidth = await trigger.evaluate((element) => element.getBoundingClientRect().width);
+    const popupWidth = () => popup.evaluate((element) => element.getBoundingClientRect().width);
+
+    await trigger.press('Enter');
+    await expect(list).toBeVisible();
+    await expect.poll(popupWidth).toBe(fieldWidth);
+    await root.update({ primitives: ['A', 'W'.repeat(160)] });
+    await expect.poll(popupWidth).toBeGreaterThan(fieldWidth);
+    const expanded = await popupWidth();
+    expect(await list.evaluate((element) => element.scrollWidth === element.clientWidth)).toBe(true);
+
+    await page.keyboard.press('Escape');
+    await expect(list).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await trigger.press('Enter');
+    await expect(list).toBeVisible();
+    await expect.poll(popupWidth).toBe(expanded);
   });
 
   test('viewport placement and local scrolling preserve object selection through a clipped parent', async ({ mount, page }) => {
@@ -197,6 +321,7 @@ test.describe('DrSelectPopup', () => {
       await expect(list).toHaveCSS('border-top-width', '0px');
       await expect(list).toHaveCSS('border-radius', '0px');
       await expect(list).toHaveCSS('box-shadow', 'none');
+      await expect(list).toHaveCSS('outline-style', 'none');
       await expect(selected).toHaveCSS('outline-style', 'solid');
       const selectedId = await selected.getAttribute('id');
 
@@ -221,12 +346,21 @@ test.describe('DrSelectPopup', () => {
       }
 
       await page.emulateMedia({ forcedColors: 'active' });
+      await expect(list).toHaveCSS('outline-style', 'none');
       await expect(selected).toHaveCSS('outline-style', 'solid');
 
       expect(await selected.evaluate((element) => {
         const style = getComputedStyle(element);
 
         return style.outlineColor !== style.backgroundColor;
+      })).toBe(true);
+
+      // The last option can fit the scrollport but still be clipped by the rounded dialog.
+      expect(await selected.evaluate((row) => {
+        const { left, right, bottom } = row.getBoundingClientRect();
+        const inset = parseFloat(getComputedStyle(row).outlineWidth);
+
+        return [left + inset, right - inset].every((x) => row.contains(document.elementFromPoint(x, bottom - inset)));
       })).toBe(true);
 
       await list.press('Home');

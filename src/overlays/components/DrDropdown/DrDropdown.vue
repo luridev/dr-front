@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<DrDropdownProps>(), {
 });
 
 const emit = defineEmits<DrDropdownEmits>();
-defineSlots<DrDropdownSlots>();
+const slots = defineSlots<DrDropdownSlots>();
 
 const source = shallowRef<TriggerRefValue>(null);
 
@@ -103,18 +103,13 @@ defineExpose<DrDropdownExposed>({ show, close, focus });
       :id="dialogId"
       :class="$attrs.class"
       :session="session"
+      :content="slots.default"
       :suspended="dropdown.suspended.value"
       :title="dialogTitle"
       :placement="props.placement"
       :width="props.width"
       @leave="dropdown.leave"
       @hidden="dropdown.invalidate"
-    >
-      <slot
-        :connection="session.connection"
-        :close="session.connection.close"
-        :modal="false"
-      />
-    </DrDropdownFloating>
+    />
   </Teleport>
 </template>
