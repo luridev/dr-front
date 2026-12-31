@@ -15,6 +15,7 @@ export const ru = Object.freeze({
   'inputTime.switchPeriod': ({ period }) => `Переключить на ${period}`,
   'inputTime.switchPeriodNamed': ({ label, period }) => `Переключить поле «${label}» на ${period}`,
   'select.choose': () => 'Выберите вариант',
+  'select.done': () => 'Готово',
   'select.empty': () => 'Нет вариантов для выбора',
   'listbox.group': ({ number }) => `Группа ${number}`,
   'listbox.option': ({ number }) => `Вариант ${number}`,

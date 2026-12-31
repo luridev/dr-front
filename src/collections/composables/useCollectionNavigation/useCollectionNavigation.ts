@@ -205,7 +205,7 @@ export function useCollectionNavigation<Row extends NavigationRow>({
   return {
     virtual,
     logicalId: activeId,
-    position,
+    activeRow: computed(() => position.value == null ? undefined : enabled.value[position.value]),
     restoreSelection,
     ensureVisible,
     activeId: currentId,

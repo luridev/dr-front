@@ -113,6 +113,11 @@ export const galleryGroups: Array<GalleryGroup> = [
         description: 'Selection and states.',
       },
       {
+        id: 'forms/components/DrSelect/DrSelectMultipleGallery',
+        title: 'Multiple selection · DrSelect',
+        description: 'Immediate selection, limits, locked values and custom summaries.',
+      },
+      {
         id: 'forms/components/DrCheckbox/DrCheckboxGallery',
         title: 'DrCheckbox · DrCheckboxBase',
         description: 'Checked, indeterminate and disabled states, select all, and decorative indicators.',

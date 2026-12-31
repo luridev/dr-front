@@ -94,7 +94,14 @@ const dialogHtml = await renderToString(createDialogApp());
 assert.match(dialogHtml, /hydrated-background/);
 assert.match(dialogHtml, /id="hydrated-trigger"/);
 assert.match(dialogHtml, /aria-expanded="false"/);
-assert.doesNotMatch(dialogHtml, /Close panel|aria-controls=|<button[^>]*aria-activedescendant=/);
+assert.doesNotMatch(dialogHtml, /Close panel|<button[^>]*aria-activedescendant=/);
+// Only the clear button has a target on the server. All popup triggers are closed.
+const controls = Array.from(dialogHtml.matchAll(/aria-controls="([^"]+)"/g), match => match[1]);
+assert.equal(controls.length, 1);
+assert.ok(dialogHtml.match(/<button[^>]*aria-haspopup="listbox"[^>]*>/g)
+  ?.some(button => button.includes(`id="${controls[0]}"`) && !button.includes('role="combobox"')));
+assert.match(dialogHtml, /Hydrated languages/);
+assert.match(dialogHtml, /English/);
 assert.match(dialogHtml, /role="listbox"/);
 assert.match(dialogHtml, /aria-multiselectable="true"/);
 assert.match(dialogHtml, /role="group"/);

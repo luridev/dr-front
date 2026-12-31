@@ -188,6 +188,18 @@ try {
   await expect(choices).toHaveCount(0);
   await expect(choice).toHaveText('1');
   await expect(choice).not.toHaveAttribute('aria-activedescendant');
+  const languages = page.getByRole('button', { name: 'Hydrated languages', exact: true });
+  await expect(languages).toHaveAccessibleDescription('English');
+  await languages.press('Enter');
+  const options = page.getByRole('listbox', { name: 'Hydrated languages' });
+  await expect(options).toBeFocused();
+  await expect(languages).toHaveAttribute('aria-controls', await options.getAttribute('id') ?? '');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(languages).toHaveAccessibleDescription('English, French');
+  await expect(options.getByRole('option', { selected: true })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(languages).toBeFocused();
   process.stdout.write('[select] installed package SSR, hydration and keyboard selection verified\n');
   const list = page.getByRole('listbox', { name: 'Hydrated numbers' });
   await expect(list.getByRole('group', { name: 'Digits 2' }).getByRole('option')).toHaveCount(2);

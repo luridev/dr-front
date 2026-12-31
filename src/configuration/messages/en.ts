@@ -13,6 +13,7 @@ export const en = Object.freeze({
   'inputTime.switchPeriod': ({ period }: { period: string }) => `Switch to ${period}`,
   'inputTime.switchPeriodNamed': ({ label, period }: { label: string; period: string }) => `Switch ${label} to ${period}`,
   'select.choose': () => 'Select an option',
+  'select.done': () => 'Done',
   'select.empty': () => 'No options available',
   'listbox.group': ({ number }: { number: number }) => `Group ${number}`,
   'listbox.option': ({ number }: { number: number }) => `Option ${number}`,

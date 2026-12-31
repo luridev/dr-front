@@ -18,17 +18,21 @@ const list = useTemplateRef<HTMLElement>('list');
 const t = useDrTranslation();
 
 const {
-  activeId, attributes, caption, emptyId, focus, multiple, sections, position, restoreSelection, ensureVisible,
+  activeId, attributes, caption, emptyId, focus, multiple, sections, activeRow, restoreSelection, ensureVisible,
   handleFocus, handleKeydown, handlePointermove, handleClick,
 } = useSelectionList<T, M, G>(props, list, emit);
 
-const field = inject(listboxFieldKey, undefined);
+const parentField = inject(listboxFieldKey, undefined);
+// Only Single tracks the field's position. Multiple keeps its own active row on model changes.
+const field = multiple.value ? undefined : parentField;
+
+if (parentField != null) {
+  provide(listboxFieldKey, undefined);
+}
 
 if (field != null) {
-  provide(listboxFieldKey, undefined);
-
-  watch(position, (index) => {
-    field.activeIndex.value = index;
+  watch(activeRow, (row) => {
+    field.activeIndex.value = row != null && 'index' in row ? row.index : undefined;
   }, { immediate: true, flush: 'sync' });
 
   watch(field.model, restoreSelection);

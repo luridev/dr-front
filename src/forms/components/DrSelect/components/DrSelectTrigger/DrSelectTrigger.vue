@@ -61,6 +61,7 @@ defineExpose<DrSelectTriggerExposed>({
     @keydown="handleKeydown"
   >
     <span
+      :id="props.valueId"
       class="DrSelectTrigger__value"
       :class="{ DrSelectTrigger__value_placeholder: props.isPlaceholder }"
     >

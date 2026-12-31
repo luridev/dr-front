@@ -1,5 +1,12 @@
 export type SelectPrimitive = boolean | number | string | null;
 
+export type SelectClearProps = {
+  clearable?: boolean;
+  disabled?: boolean;
+  empty?: boolean;
+  locked?: boolean;
+};
+
 export type SelectPopupProps = {
   before?: boolean;
   after?: boolean;

@@ -34,6 +34,7 @@ export function createDialogApp() {
       const open = ref(true);
       const nested = ref(false);
       const selected = ref([0]);
+      const languages = ref(['English']);
       const crew = ref([1]);
       const choice = ref(0);
       const items = [0, 1, 2] as const;
@@ -47,6 +48,11 @@ export function createDialogApp() {
           h(DrSelect<number>, {
             items, modelValue: choice.value, label: 'Hydrated choice',
             'onUpdate:modelValue': (value: number) => { choice.value = value; },
+          }),
+          h(DrSelect<string, 'multiple', true>, {
+            mode: 'multiple', clearable: true, modelValue: languages.value,
+            items: ['English', 'French', 'German'], label: 'Hydrated languages',
+            'onUpdate:modelValue': (value: string[]) => { languages.value = value; },
           }),
           h(DrListbox<number, 'multiple', string>, {
             items, mode: 'multiple', modelValue: selected.value,

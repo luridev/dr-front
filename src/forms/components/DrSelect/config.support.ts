@@ -6,3 +6,5 @@ export const deliveryOptions = [
   { name: 'Express', estimate: '1–2 days' },
   { name: 'Pickup', estimate: 'Today' },
 ] as const;
+
+export const timeZones = Intl.supportedValuesOf('timeZone');

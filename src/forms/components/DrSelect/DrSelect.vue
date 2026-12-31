@@ -1,31 +1,49 @@
-<script setup lang="ts" generic="T">
-import { computed, provide, ref, toRaw, useId, useTemplateRef } from 'vue';
+<script setup lang="ts" generic="T, M extends Mode | undefined = 'single', C extends boolean | undefined = false">
+import { computed, h, provide, useId, useTemplateRef, watch } from 'vue';
+import DrButtonBase from '@/actions/components/DrButtonBase/DrButtonBase.vue';
+import DrIconButton from '@/actions/components/DrIconButton/DrIconButton.vue';
 import DrListbox from '@/collections/components/DrListbox/DrListbox.vue';
-import { useCollectionKeys } from '@/collections/composables/useCollectionKeys/useCollectionKeys';
-import { listboxFieldKey } from '@/collections/keys';
 import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
 import DrControl from '@/forms/components/DrControl/DrControl.vue';
 import DrSelectTrigger from '@/forms/components/DrSelect/components/DrSelectTrigger/DrSelectTrigger.vue';
-import { isSameValue } from '@/forms/lib/isSameValue/isSameValue';
+import DrSelectValueItem from '@/forms/components/DrSelect/components/DrSelectValueItem/DrSelectValueItem.vue';
+import { useSelectValue } from '@/forms/components/DrSelect/composables/useSelectValue/useSelectValue';
+import { resolveClearButtonAriaLabel } from '@/forms/lib/resolveClearButtonAriaLabel/resolveClearButtonAriaLabel';
+import DrCloseIcon from '@/icons/components/DrCloseIcon/DrCloseIcon.generated.vue';
 import DrDropdown from '@/overlays/components/DrDropdown/DrDropdown.vue';
 import { dropdownCloseOnBackdropKey } from '@/overlays/keys';
 import { isNonBlankString } from '@/strings/lib/isNonBlankString/isNonBlankString';
-import type { DrSelectExposed, DrSelectOption, DrSelectProps, DrSelectSlots } from '@/forms/components/DrSelect/types';
+import type { DrIconButtonExposed } from '@/actions/components/DrIconButton/types';
+import type {
+  DrSelectEmits,
+  DrSelectExposed,
+  DrSelectMultipleItem,
+  DrSelectPanel,
+  DrSelectProps,
+  DrSelectSlots,
+  DrSelectMode as Mode,
+} from '@/forms/components/DrSelect/types';
 import type { DrDropdownExposed } from '@/overlays/components/DrDropdown/types';
 
 defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<DrSelectProps<T>>(), {
-  disabled: false,
-  state: 'normal',
-});
-
-const model = defineModel<T>({ required: true });
-const slots = defineSlots<DrSelectSlots<T>>();
+const props: DrSelectProps<T, Mode | undefined, boolean | undefined> = defineProps<DrSelectProps<T, M, C>>();
+const emit = defineEmits<DrSelectEmits<NoInfer<T>, M, C>>();
+const slots = defineSlots<DrSelectSlots<T, M>>();
+const anchor = useTemplateRef<HTMLElement>('anchor');
+const clearButton = useTemplateRef<DrIconButtonExposed>('clearButton');
 const dropdown = useTemplateRef<DrDropdownExposed>('dropdown');
 const t = useDrTranslation();
 const labelId = `${useId()}-label`;
-const disabled = computed(() => props.disabled || props.items.length === 0);
+const valueId = `${labelId}-value`;
+
+const {
+  multiple, disabled, entries, selectedIndex, activeIndex, selected, valueKeys, valueProps, isDisabled, clear,
+  handleSelection, update,
+} = useSelectValue<T, M, C>(props, emit);
+
+provide(dropdownCloseOnBackdropKey, false);
+
 const placeholder = computed(() => props.items.length === 0 ? props.emptyText ?? t('select.empty') : props.placeholder);
 
 function labelledBy() {
@@ -40,36 +58,64 @@ const accessibleLabel = computed(() => {
   return isNonBlankString(props.placeholder) ? props.placeholder : t('select.choose');
 });
 
-// DrSelect accepts any T, including null. The list navigates positions, the field compares original values.
-const entries = computed(() => props.items.map((item, index) => ({ item, index })));
+const clearLabel = computed(() => resolveClearButtonAriaLabel(t, accessibleLabel.value));
 
-// Navigation follows positions, but Vue must move slot instances with their original items.
-const rawItems = computed(() => props.items.map(toRaw));
-const itemKey = useCollectionKeys(rawItems);
-
-const rowKeys = computed(() => {
-  const occurrences = new Map<T, number>();
-
-  return rawItems.value.map((item) => {
-    const occurrence = occurrences.get(item) ?? 0;
-    occurrences.set(item, occurrence + 1);
-
-    return `${itemKey(item)}-${occurrence}`;
-  });
+// Check focus before Vue removes the button and the browser moves focus to the document.
+watch(() => clear.value != null, (visible) => {
+  if (!visible && !disabled.value && clearButton.value?.element?.matches(':focus') === true) {
+    focus({ preventScroll: true });
+  }
 });
 
-const selectedIndex = computed(() => {
-  const selected = model.value;
+// Prevent the focus change on mousedown. Canceling pointerdown also suppresses the tap's click in WebKit.
+function handleClearMousedown(event: MouseEvent) {
+  event.preventDefault();
+}
 
-  return selected === undefined ? -1 : props.items.findIndex((item) => isSameValue(item, selected));
+watch(() => clearButton.value?.element, (button, _, cleanup) => {
+  if (button != null) {
+    button.addEventListener('mousedown', handleClearMousedown);
+
+    cleanup(() => {
+      button.removeEventListener('mousedown', handleClearMousedown);
+    });
+  }
 });
 
-const activeIndex = ref<number>();
-provide(listboxFieldKey, { activeIndex, model, rowKeys });
-provide(dropdownCloseOnBackdropKey, false);
+function handleClear(open: boolean) {
+  if (clear.value != null) {
+    update(clear.value());
 
-function handleSelection(option: DrSelectOption<T>) {
-  model.value = option.item;
+    if (!open || !multiple.value) {
+      focus({ preventScroll: true });
+    }
+  }
+}
+
+// Pass the original slot through. Recreating a forwarding slot here invalidates every row on each edit.
+function MultipleList(panel: DrSelectPanel<T>) {
+  if (props.mode !== 'multiple') {
+    return;
+  }
+
+  return h(DrListbox<DrSelectMultipleItem<T>, 'multiple'>, {
+    class: 'DrSelectList',
+    mode: 'multiple',
+    connection: panel.connection,
+    items: props.items,
+    itemKey: props.itemKey,
+    itemDisabled: props.itemDisabled,
+    max: props.max,
+    modelValue: props.modelValue,
+    aria: { ariaLabel: accessibleLabel.value, ariaLabelledBy: panel.modal ? undefined : labelledBy() },
+    'onUpdate:modelValue': update,
+  }, { item: panel.content });
+}
+
+MultipleList.inheritAttrs = false;
+
+function describe(message?: string) {
+  return multiple.value ? [valueId, message].filter(isNonBlankString).join(' ') : message;
 }
 
 function focus(options?: FocusOptions) {
@@ -85,7 +131,7 @@ defineExpose<DrSelectExposed>({ focus });
     :class="$attrs.class"
     :label-position="props.labelPosition"
     :disabled="disabled"
-    :state="props.state"
+    :state="props.state ?? 'normal'"
     :message="props.message"
     bordered
   >
@@ -99,12 +145,16 @@ defineExpose<DrSelectExposed>({ focus });
     </template>
 
     <template #default="field">
-      <div class="DrSelect">
+      <div
+        ref="anchor"
+        class="DrSelect"
+      >
         <DrDropdown
           ref="dropdown"
           class="DrSelect__popup"
           popup="listbox"
-          combobox="select-only"
+          :combobox="multiple ? undefined : 'select-only'"
+          :anchor="anchor"
           :title="accessibleLabel"
           :disabled="disabled"
           :modal-below="560"
@@ -114,48 +164,101 @@ defineExpose<DrSelectExposed>({ focus });
               :id="field.id"
               :ref="native.ref"
               :disabled="field.disabled"
-              :is-placeholder="model === undefined"
+              :is-placeholder="valueProps == null"
+              :value-id="multiple ? valueId : undefined"
               :aria="native.aria"
               :accessible-label="accessibleLabel"
               :labelled-by="labelledBy()"
               :invalid="field.state === 'error'"
-              :described-by="field.describedBy"
+              :described-by="describe(field.describedBy)"
               @click="native.onClick"
               @keydown="native.onKeydown"
             >
               <slot
-                v-if="model !== undefined"
-                name="item"
-                :item="model"
-                :index="selectedIndex"
-                :selected="true"
-                :active="open && !modal && activeIndex === selectedIndex"
-              >{{ String(model) }}</slot>
+                v-if="valueProps != null"
+                name="value"
+                v-bind="valueProps"
+              >
+                <template
+                  v-for="(option, position) in selected"
+                  :key="multiple ? valueKeys[position] : position"
+                >
+                  <template v-if="position > 0">, </template>
+
+                  <DrSelectValueItem
+                    v-if="multiple && slots.item != null"
+                    :item="option.item"
+                    :index="option.index"
+                    :disabled="isDisabled(option)"
+                    :content="slots.item"
+                  />
+
+                  <slot
+                    v-else
+                    name="item"
+                    :item="option.item"
+                    :index="option.index"
+                    :selected="true"
+                    :disabled="isDisabled(option)"
+                    :active="open && !modal && activeIndex === option.index"
+                  >{{ String(option.item) }}</slot>
+                </template>
+              </slot>
 
               <template v-else>{{ placeholder }}</template>
             </DrSelectTrigger>
+
+            <DrIconButton
+              v-if="clear != null"
+              ref="clearButton"
+              class="DrSelect__clear"
+              :title="clearLabel"
+              :aria="{ ariaControls: field.id }"
+              focus-ring="inside"
+              size="small"
+              @click="() => handleClear(open)"
+            >
+              <DrCloseIcon :size="16" />
+            </DrIconButton>
           </template>
 
-          <template #default="{ connection, modal }">
+          <template #default="{ connection, modal, close }">
+            <MultipleList
+              v-if="multiple"
+              :connection="connection"
+              :modal="modal"
+              :content="slots.item"
+            />
+
             <DrListbox
+              v-else
               class="DrSelectList"
               :connection="connection"
               :items="entries"
               :item-key="option => option.index"
+              :item-disabled="isDisabled"
               :model-value="entries[selectedIndex]"
               :aria="{ ariaLabel: accessibleLabel, ariaLabelledBy: modal ? undefined : labelledBy() }"
               @update:model-value="handleSelection"
             >
-              <template #item="{ item: option, index, active, selected }">
+              <template #item="{ item: option, index, active, selected: checked, disabled: locked }">
                 <slot
                   name="item"
                   :item="option.item"
                   :index="index"
-                  :selected="selected"
+                  :selected="checked"
+                  :disabled="locked"
                   :active="active"
                 >{{ String(option.item) }}</slot>
               </template>
             </DrListbox>
+
+            <div
+              v-if="multiple && modal"
+              class="DrSelect__actions"
+            >
+              <DrButtonBase @click="close">{{ t('select.done') }}</DrButtonBase>
+            </div>
           </template>
         </DrDropdown>
       </div>
@@ -171,6 +274,25 @@ defineExpose<DrSelectExposed>({ focus });
     min-width: 0;
   }
 
+  .DrSelect__clear {
+    align-self: center;
+    margin-inline-end: var(--dr-space-xsmall);
+    color: var(--dr-color-text-secondary);
+  }
+
+  .DrSelect__clear:hover {
+    background: var(--dr-color-layer-hover);
+    color: var(--dr-color-text-primary);
+  }
+
+  .DrSelect__actions {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    padding: var(--dr-space-small) var(--dr-space-medium);
+    border-top: 1px solid var(--dr-color-border-primary);
+  }
+
   /* The floating panel lacks this component's scope attribute. The dialog shares the class. */
   :global(.DrSelect__popup:not([aria-modal])) {
     min-width: min(var(--dr-dropdown-anchor-width), var(--dr-dropdown-available-width));
@@ -182,12 +304,12 @@ defineExpose<DrSelectExposed>({ focus });
     border-radius: 0;
   }
 
-  .DrSelectList:focus-visible {
+  .DrSelectList[aria-activedescendant]:focus-visible {
     outline: none;
   }
 
   /* Keep the bottom gap outside the scrollport so the dialog corners cannot clip the last option. */
-  .DrSelect__popup[aria-modal] .DrSelectList {
+  .DrSelect__popup[aria-modal] .DrSelectList:last-child {
     margin-block-end: var(--dr-space-xsmall);
     padding-block-end: 0;
   }

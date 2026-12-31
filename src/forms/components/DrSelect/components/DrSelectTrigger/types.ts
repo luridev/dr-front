@@ -4,6 +4,7 @@ export type DrSelectTriggerProps = {
   id: string;
   disabled: boolean;
   isPlaceholder: boolean;
+  valueId?: string | undefined;
   aria: DropdownTrigger['native']['aria'];
   accessibleLabel: string;
   labelledBy?: string | undefined;

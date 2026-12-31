@@ -11,6 +11,7 @@ export const publicTypeExports = [
   'DrDialogAria', 'DrOutputAria', 'DrInputAria', 'DrInputDateAria', 'DrInputNumberAria', 'DrInputTimeAria', 'DrTextareaAria', 'DrTabSwitcherAria',
   'DrDialogProps', 'DrDialogEmits', 'DrDialogSlots',
   'DrListboxAria', 'DrListboxEmits', 'DrListboxExposed', 'DrListboxMode', 'DrListboxProps', 'DrListboxSlots',
+  'DrSelectEmits', 'DrSelectExposed', 'DrSelectMode', 'DrSelectProps', 'DrSelectSlots',
   'DrGridListAria', 'DrGridListEmits', 'DrGridListExposed', 'DrGridListMode', 'DrGridListProps', 'DrGridListSlots',
   'DrDropdownProps', 'DrDropdownEmits', 'DrDropdownExposed', 'DrDropdownSlots', 'DrDropdownConnection',
   'DrDialogOptions', 'DrDialogButtonOptions', 'DrDialogMessageOptions', 'DrDialogConfirmOptions', 'DrDialogService',

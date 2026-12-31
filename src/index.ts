@@ -24,6 +24,15 @@ export { default as DrInputNumber } from '@/forms/components/DrInputNumber/DrInp
 export { default as DrInputTime } from '@/forms/components/DrInputTime/DrInputTime.vue';
 export { default as DrRadioGroup } from '@/forms/components/DrRadioGroup/DrRadioGroup.vue';
 export { default as DrSelect } from '@/forms/components/DrSelect/DrSelect.vue';
+
+export type {
+  DrSelectEmits,
+  DrSelectExposed,
+  DrSelectMode,
+  DrSelectProps,
+  DrSelectSlots,
+} from '@/forms/components/DrSelect/types';
+
 export { default as DrTextarea } from '@/forms/components/DrTextarea/DrTextarea.vue';
 export { useControlsState } from '@/forms/composables/useControlsState/useControlsState';
 export { default as DrExpandableSection } from '@/layout/components/DrExpandableSection/DrExpandableSection.vue';
