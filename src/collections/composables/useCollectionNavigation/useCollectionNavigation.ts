@@ -1,13 +1,16 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { typeaheadInterval } from '@/collections/components/DrListbox/composables/useListboxNavigation/config';
+import { typeaheadInterval } from '@/collections/composables/useCollectionNavigation/config';
 import { ensureOptionVisible, getOptionScrollDelta } from '@/collections/lib/ensureOptionVisible/ensureOptionVisible';
 import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
-import type { ListboxNavigationOptions } from '@/collections/components/DrListbox/composables/useListboxNavigation/types';
+import type { CollectionNavigationOptions, NavigationRow } from '@/collections/composables/useCollectionNavigation/types';
 import type { DrDropdownConnection } from '@/overlays/components/DrDropdown/types';
 
-export function useListboxNavigation<T>({ list, rows, connection, choose }: ListboxNavigationOptions<T>) {
+export function useCollectionNavigation<Row extends NavigationRow>({
+  list, rows, connection, choose, actions,
+}: CollectionNavigationOptions<Row>) {
   const virtual = computed(() => connection()?.focus === 'trigger');
   const activeId = ref<string>();
+  const currentId = computed(() => actions?.interacting.value === true ? undefined : activeId.value);
   const enabled = computed(() => rows.value.filter((row) => !row.disabled));
   const indices = computed(() => new Map(enabled.value.map((row, index) => [row.id, index])));
   const position = computed(() => activeId.value == null ? undefined : indices.value.get(activeId.value));
@@ -43,7 +46,7 @@ export function useListboxNavigation<T>({ list, rows, connection, choose }: List
   }
 
   function handleFocus() {
-    if (connection() == null) {
+    if (connection() == null && actions?.interacting.value !== true) {
       startAt('selected');
     }
 
@@ -85,6 +88,10 @@ export function useListboxNavigation<T>({ list, rows, connection, choose }: List
       return;
     }
 
+    if (actions?.enter(event, activeId.value) === true) {
+      return;
+    }
+
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowUp':
@@ -116,32 +123,40 @@ export function useListboxNavigation<T>({ list, rows, connection, choose }: List
     void nextTick(ensureVisible);
   }
 
-  function targetRow(event: MouseEvent) {
-    const option = event.target instanceof Element ? event.target.closest('[role="option"]') : null;
+  function targetRow(event: Event) {
+    const selector = actions == null ? '[role="option"]' : '[data-dr-grid-target]';
+    const option = event.target instanceof Element ? event.target.closest(selector) : null;
     const index = option == null ? undefined : indices.value.get(option.id);
 
     return index == null ? undefined : enabled.value[index];
   }
 
-  function handlePointermove(event: PointerEvent) {
-    if (event.pointerType === 'mouse' && hasFocus()) {
-      const row = targetRow(event);
+  function activate(event: Event) {
+    const row = targetRow(event);
 
-      if (row != null) {
-        activeId.value = row.id;
-      }
+    if (row != null) {
+      activeId.value = row.id;
+    }
+  }
+
+  function handlePointermove(event: PointerEvent) {
+    if (event.pointerType === 'mouse' && hasFocus() && actions?.interacting.value !== true &&
+      actions?.isAction(event) !== true) {
+      activate(event);
     }
   }
 
   function handleClick(event: MouseEvent) {
     const row = targetRow(event);
 
-    if (event.defaultPrevented || row == null) {
+    if (event.defaultPrevented || row == null || actions?.isAction(event) === true) {
       return;
     }
 
     if (!virtual.value) {
       list.value?.focus({ preventScroll: true });
+    } else if (actions?.interacting.value === true) {
+      actions.leave();
     }
 
     activeId.value = row.id;
@@ -152,19 +167,21 @@ export function useListboxNavigation<T>({ list, rows, connection, choose }: List
     startAt(link?.initial ?? 'selected');
 
     if (link != null) {
-      cleanup(link.register({ activeId: () => activeId.value, onKeydown: handleKeydown }));
+      cleanup(link.register({ activeId: () => currentId.value, onKeydown: handleKeydown }));
     }
   }, { immediate: true });
 
   watch(rows, () => {
-    const focused = hasFocus();
+    const interacting = actions?.interacting.value === true;
+    const focused = hasFocus() || interacting;
 
     // Check the old DOM before resetting the active row. Preserve a manual scroll away from it.
-    if (focused && (activeId.value == null || getOptionScrollDelta(list.value, activeId.value) === 0)) {
+    if (focused && !interacting && (activeId.value == null || getOptionScrollDelta(list.value, activeId.value) === 0)) {
       void nextTick(ensureVisible);
     }
 
-    if (position.value == null || (connection() == null && !focused)) {
+    // A grid action can move focus to a teleported panel. Re-entry resets to the selection in handleFocus.
+    if (position.value == null || (actions == null && connection() == null && !focused)) {
       startAt('selected');
     }
   });
@@ -179,5 +196,15 @@ export function useListboxNavigation<T>({ list, rows, connection, choose }: List
 
   onBeforeUnmount(() => observer?.disconnect());
 
-  return { virtual, activeId, handleFocus, handleKeydown, handlePointermove, handleClick };
+  // Keep the slot active while its control owns DOM focus and aria-activedescendant is suspended.
+  return {
+    virtual,
+    logicalId: activeId,
+    activeId: currentId,
+    activate,
+    handleFocus,
+    handleKeydown,
+    handlePointermove,
+    handleClick,
+  };
 }

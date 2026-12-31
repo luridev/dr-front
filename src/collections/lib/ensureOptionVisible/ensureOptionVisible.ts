@@ -1,5 +1,5 @@
-export function getOptionScrollDelta(scroller: HTMLElement | null, activeId: string | undefined) {
-  const option = activeId == null ? undefined : scroller?.querySelector<HTMLElement>(`#${CSS.escape(activeId)}`);
+export function getOptionScrollDelta(scroller: HTMLElement | null, active: string | HTMLElement | undefined) {
+  const option = typeof active === 'string' ? scroller?.querySelector<HTMLElement>(`#${CSS.escape(active)}`) : active;
 
   if (scroller == null || option == null || scroller.clientHeight === 0) {
     return undefined;
@@ -17,10 +17,11 @@ export function getOptionScrollDelta(scroller: HTMLElement | null, activeId: str
   return bottom > scroller.clientHeight ? Math.min(top, bottom - scroller.clientHeight) : 0;
 }
 
-export function ensureOptionVisible(scroller: HTMLElement | null, activeId: string | undefined) {
-  const delta = getOptionScrollDelta(scroller, activeId);
+export function ensureOptionVisible(scroller: HTMLElement | null, active: string | HTMLElement | undefined) {
+  const delta = getOptionScrollDelta(scroller, active);
 
   if (scroller != null && delta != null && delta !== 0) {
-    scroller.scrollTop += delta;
+    // Some engines truncate fractional scroll offsets, leaving the edge of a cell clipped.
+    scroller.scrollTop += delta < 0 ? Math.floor(delta) : Math.ceil(delta);
   }
 }

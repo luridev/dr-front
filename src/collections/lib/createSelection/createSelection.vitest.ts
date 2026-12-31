@@ -109,6 +109,22 @@ describe('createSelection', () => {
     expect(current.toggle([{ ...previous }])).toStrictEqual([locked, other]);
   });
 
+  it('describes the editable part of a group independently of hidden and locked choices', () => {
+    const props = { mode: 'multiple' as const, modelValue: [99, 1, 2], itemDisabled: (item: number) => item === 1 };
+    const limited = createMultipleSelection({ ...props, max: 4 });
+    const partial = limited.describe([1, 2, 3]);
+    expect(partial).toMatchObject({ checked: false, indeterminate: true, disabled: false });
+    expect(partial.next()).toStrictEqual([99, 1, 2, 3]);
+    const tooLarge = limited.describe([2, 3, 4]);
+    expect(tooLarge).toMatchObject({ checked: false, indeterminate: true, disabled: true });
+    expect(tooLarge.next()).toBeUndefined();
+    expect(limited.describe([1])).toMatchObject({ checked: false, indeterminate: false, disabled: true });
+    expect(limited.describe([1, 3])).toMatchObject({ checked: false, indeterminate: false, disabled: false });
+    const over = createMultipleSelection({ ...props, max: 1 }).describe([1, 2]);
+    expect(over).toMatchObject({ checked: true, indeterminate: false, disabled: false });
+    expect(over.next()).toStrictEqual([99, 1]);
+  });
+
   it('applies only nonnegative integer limits and keeps max one in multiple mode', () => {
     for (const max of [undefined, -1, 0.5, Infinity, NaN]) {
       const current = createMultipleSelection({ mode: 'multiple', modelValue: [0], max });

@@ -1,6 +1,7 @@
 import { computed, shallowRef } from 'vue';
 import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
 import type { BackgroundOwnership, DocumentLayer, OverflowSnapshot } from '@/overlays/lib/documentModality/types';
+import type { OverlayReturnFocus } from '@/overlays/types';
 
 const documents = new WeakMap<Document, ReturnType<typeof createDocumentModality>>();
 
@@ -150,7 +151,14 @@ function createDocumentModality(document: Document) {
     }
   }
 
-  function focusReturnFor(token: symbol, resolveTarget?: (opener: HTMLElement | null) => HTMLElement | null) {
+  function resolveReturnFocus(opener: HTMLElement | null, resolveTarget?: OverlayReturnFocus) {
+    const target = resolveTarget == null ? opener : focusElement(resolveTarget(opener));
+    const top = layers.value.at(-1);
+
+    return target != null && (top == null || top.element?.contains(target) === true) ? target : false;
+  }
+
+  function focusReturnFor(token: symbol, resolveTarget?: OverlayReturnFocus) {
     const layer = layers.value.find((entry) => entry.token === token);
 
     return (): HTMLElement | false => {
@@ -158,10 +166,7 @@ function createDocumentModality(document: Document) {
         return false;
       }
 
-      const target = resolveTarget == null ? layer.restoreFocusTo : focusElement(resolveTarget(layer.restoreFocusTo));
-      const top = layers.value.at(-1);
-
-      return target != null && (top == null || top.element?.contains(target) === true) ? target : false;
+      return resolveReturnFocus(layer.restoreFocusTo, resolveTarget);
     };
   }
 
@@ -171,6 +176,7 @@ function createDocumentModality(document: Document) {
     release,
     updateBackground,
     setLayerElement,
+    resolveReturnFocus,
     focusReturnFor,
     isTop: (token: symbol) => topToken() === token,
     hasTopDescendant: (token: symbol) => layers.value.at(-1)?.ancestors.includes(token) === true,

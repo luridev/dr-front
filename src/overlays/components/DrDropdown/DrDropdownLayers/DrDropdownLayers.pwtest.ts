@@ -22,6 +22,58 @@ async function expectDraft(draft: Locator, inert: boolean) {
 }
 
 test.describe('DrDropdown layers', () => {
+  for (const { width, previewAction } of [
+    { width: 390 },
+    { width: 1280 },
+    { width: 390, previewAction: 'disabled' },
+    { width: 390, previewAction: 'removed' },
+  ]) {
+    test(`Escape closes one layer at a time with ${previewAction ?? 'available'} Preview at ${width}px`, async ({
+      page, mount,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const props = { parentModal: true, nested: true, fallback: previewAction != null };
+      const root = await mount(story, props);
+      const settings = root.getByRole('button', { name: 'Settings' });
+      const draft = page.getByRole('textbox', { name: 'Draft' });
+      const theme = page.getByRole('button', { name: 'Theme' });
+      const review = page.getByRole('button', { name: 'Preview', disabled: false });
+      const apply = page.getByRole('button', { name: 'Apply' });
+      const preview = page.getByRole('dialog', { name: 'Preview' });
+      const modal = width === 390;
+      await settings.press('Enter');
+      await draft.fill('unsaved');
+      await theme.press('Enter');
+      await expect(apply).toBeFocused();
+      await review.press('Enter');
+      await expect(preview.getByRole('heading')).toBeFocused();
+
+      if (previewAction != null) {
+        await root.update({ ...props, previewAction });
+      }
+
+      await expect(preview.getByRole('heading')).toBeFocused();
+      await expectBackground(page, true);
+
+      await page.keyboard.press('Escape');
+      await expect(preview).toHaveCount(0);
+      await expect(props.fallback ? apply : review).toBeFocused();
+      await expect(review).toHaveCount(props.fallback ? 0 : 1);
+      await expectDraft(draft, false);
+      await expectBackground(page, modal);
+      await page.keyboard.press('Escape');
+      await expect(apply).toHaveCount(0);
+      await expect(theme).toBeFocused();
+      await expectDraft(draft, false);
+      await expectBackground(page, modal);
+      await page.keyboard.press('Escape');
+      await expect(settings).toBeFocused();
+      await expect(draft).toHaveCount(0);
+      await expectBackground(page, false);
+      await expect(root.getByTestId('closes')).toHaveText('1');
+    });
+  }
+
   for (const parentModal of [false, true]) {
     const parent = parentModal ? 'modal' : 'floating';
 

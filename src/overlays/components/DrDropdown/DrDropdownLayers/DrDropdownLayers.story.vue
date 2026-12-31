@@ -8,6 +8,8 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps<LayerProps>();
 const open = ref(false);
 const dialog = ref(false);
+const preview = ref(false);
+const apply = useTemplateRef<HTMLButtonElement>('apply');
 const opener = useTemplateRef<HTMLButtonElement>('opener');
 const city = ref('Rome');
 const cities = ['Rome', 'Paris'];
@@ -21,8 +23,16 @@ function handleRequest(value: boolean) {
   open.value = value;
 }
 
+function showPreview() {
+  preview.value = true;
+}
+
 function showDialog() {
   dialog.value = true;
+}
+
+function returnToApply() {
+  return apply.value;
 }
 
 function returnToOpener() {
@@ -59,7 +69,7 @@ function returnToOpener() {
 
         <DrDropdown
           title="Theme"
-          :modal-below="560"
+          :modal-below="props.nested ? undefined : 560"
         >
           <template #trigger="{ dom }">
             <button
@@ -70,10 +80,26 @@ function returnToOpener() {
 
           <template #default="{ close }">
             <button
+              ref="apply"
               type="button"
               data-dr-dialog-initial-focus
               @click="close"
             >Apply</button>
+
+            <template v-if="props.nested">
+              <button
+                v-if="props.previewAction !== 'removed'"
+                type="button"
+                :disabled="props.previewAction === 'disabled'"
+                @click="showPreview"
+              >Preview</button>
+
+              <DrDialog
+                v-model="preview"
+                :return-focus="props.fallback ? returnToApply : undefined"
+                title="Preview"
+              />
+            </template>
           </template>
         </DrDropdown>
 

@@ -105,7 +105,14 @@ test.describe('DrDropdown Gallery', () => {
       await expect(action).toBeVisible();
       await action.dispatchEvent('keydown', { key: 'Escape', isComposing: true });
       await expect(action).toBeVisible();
-      await action.focus();
+      const preview = inner.getByRole('button', { name: 'Preview notification' });
+      await preview.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'Notification preview' });
+      await dialog.getByRole('checkbox').uncheck();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+      await expect(preview).toBeDisabled();
+      await expect(action).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
       await expect(inner).toHaveCount(0);

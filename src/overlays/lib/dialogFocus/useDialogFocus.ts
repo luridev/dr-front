@@ -1,6 +1,7 @@
 import { createFocusTrap } from 'focus-trap';
 import { isFocusable } from 'tabbable';
 import { nextTick, onBeforeUnmount, watch } from 'vue';
+import { canReturnFocus } from '@/overlays/lib/dialogFocus/dialogFocus';
 import type { FocusTrap } from 'focus-trap';
 import type { DialogFocusSetup } from '@/overlays/lib/dialogFocus/types';
 
@@ -36,6 +37,8 @@ export function useDialogFocus(context: DialogFocusSetup) {
         stacks.set(document, stack);
       }
 
+      let resuming = false;
+
       trap = createFocusTrap(root, {
         document,
         trapStack: stack,
@@ -45,7 +48,18 @@ export function useDialogFocus(context: DialogFocusSetup) {
         allowOutsideClick: true,
         preventScroll: true,
         delayInitialFocus: false,
+        onUnpause() {
+          resuming = true;
+        },
+        onPostUnpause() {
+          resuming = false;
+        },
         initialFocus: () => {
+          // Reapplying initial focus would dismiss the floating panel before the child can return to its opener.
+          if (resuming && context.floatingTarget?.value?.firstElementChild != null) {
+            return false;
+          }
+
           const target = context.initialFocus?.(root);
           const elementType = document.defaultView?.HTMLElement;
 
@@ -65,7 +79,7 @@ export function useDialogFocus(context: DialogFocusSetup) {
 
           const target = context.returnFocus();
 
-          return target !== false && target.ownerDocument === document && isFocusable(target) ? target : false;
+          return canReturnFocus(document, target) ? target : false;
         },
       });
 
@@ -76,9 +90,14 @@ export function useDialogFocus(context: DialogFocusSetup) {
   }, { flush: 'post', immediate: true });
 
   function isDialogTab(event: KeyboardEvent) {
+    // Let composites cycle between their own controls before trapping Tab at the dialog edge.
+    if (event.key !== 'Tab' || (event.target instanceof Element && event.target.closest('[data-dr-managed-tab]') != null)) {
+      return false;
+    }
+
     const target = context.floatingTarget?.value;
 
-    return event.key === 'Tab' && (target == null || !event.composedPath().includes(target));
+    return target == null || !event.composedPath().includes(target);
   }
 
   onBeforeUnmount(() => {

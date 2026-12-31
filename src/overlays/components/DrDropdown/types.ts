@@ -1,5 +1,5 @@
 import type { ComponentPublicInstance, Ref } from 'vue';
-import type { OverlayHandle } from '@/overlays/types';
+import type { OverlayHandle, OverlayReturnFocus } from '@/overlays/types';
 
 type Popup = 'dialog' | 'menu' | 'listbox' | 'grid';
 
@@ -24,6 +24,7 @@ export type DrDropdownProps = {
   title?: string | undefined;
   open?: boolean | undefined;
   disabled?: boolean;
+  returnFocus?: OverlayReturnFocus | undefined;
   popup?: Popup | undefined;
   combobox?: 'editable' | 'select-only' | undefined;
   anchor?: HTMLElement | null | undefined;

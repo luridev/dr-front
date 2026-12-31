@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, useId, useTemplateRef } from 'vue';
+import { computed, inject, useId, useTemplateRef } from 'vue';
 import DrIconButton from '@/actions/components/DrIconButton/DrIconButton.vue';
+import { compositeTabIndexKey } from '@/collections/keys';
 import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
 import { useDrInputEditor } from '@/forms/components/DrInput/composables/useDrInputEditor/useDrInputEditor';
 import { inputDefaults } from '@/forms/components/DrInputBase/config';
@@ -22,6 +23,8 @@ const props = withDefaults(defineProps<DrInputBaseProps>(), inputDefaults);
 const emit = defineEmits<DrInputBaseEmits>();
 const [model, { trim }] = defineModel<string, 'trim'>({ required: true });
 defineSlots<DrInputBaseSlots>();
+
+const compositeTabIndex = inject(compositeTabIndexKey, undefined);
 
 const emitClick = bindInputEvent('click', emit);
 const emitPointerdown = bindInputEvent('pointerdown', emit);
@@ -129,6 +132,7 @@ defineExpose<DrInputBaseExposed>({
     <input
       :id="inputId"
       ref="inputElement"
+      :tabindex="compositeTabIndex"
       :value="getInputValue?.() ?? model"
       class="DrInput"
       :class="{ DrInput_clearable: isClearButtonVisible }"

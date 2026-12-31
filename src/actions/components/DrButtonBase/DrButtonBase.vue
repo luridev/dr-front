@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed, inject, useTemplateRef } from 'vue';
 import { buttonDefaults } from '@/actions/components/DrButtonBase/config';
 import { bindButtonEvent } from '@/actions/lib/bindButtonEvent/bindButtonEvent';
 import { createButtonHandle } from '@/actions/lib/createButtonHandle/createButtonHandle';
+import { compositeTabIndexKey } from '@/collections/keys';
 import type { DrButtonBaseEmits, DrButtonBaseExposed, DrButtonBaseProps } from '@/actions/components/DrButtonBase/types';
 
 defineOptions({ inheritAttrs: false });
 
 const props = withDefaults(defineProps<DrButtonBaseProps>(), buttonDefaults);
 const emit = defineEmits<DrButtonBaseEmits>();
+
+const compositeTabIndex = inject(compositeTabIndexKey, undefined);
 const emitClick = bindButtonEvent('click', emit);
 const emitPointerdown = bindButtonEvent('pointerdown', emit);
 const emitKeydown = bindButtonEvent('keydown', emit);
@@ -36,7 +39,7 @@ defineExpose<DrButtonBaseExposed>(createButtonHandle(button));
     ref="button"
     :form="props.form"
     :title="props.title"
-    :tabindex="props.tabindex"
+    :tabindex="compositeTabIndex ?? props.tabindex"
     class="DrButton DrButtonBase"
     :class="[buttonClasses, $attrs.class]"
     :type="props.type"

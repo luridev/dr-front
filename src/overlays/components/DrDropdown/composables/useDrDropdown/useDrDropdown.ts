@@ -1,7 +1,8 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useId, watch } from 'vue';
 import { createDropdownConnection } from '@/overlays/components/DrDropdown/lib/createDropdownConnection/createDropdownConnection';
 import { useFloatingOwner } from '@/overlays/composables/useFloatingOwner/useFloatingOwner';
 import { useOverlay } from '@/overlays/composables/useOverlay/useOverlay';
+import { canReturnFocus } from '@/overlays/lib/dialogFocus/dialogFocus';
 import { getDocumentModality } from '@/overlays/lib/documentModality/documentModality';
 import type { Ref } from 'vue';
 import type { DrDropdownConnection, DrDropdownProps, DropdownSession } from '@/overlays/components/DrDropdown/types';
@@ -121,16 +122,21 @@ export function useDrDropdown(
 
   function finish(restore: boolean) {
     const current = session.value;
-    returnTarget = restore ? current?.trigger : undefined;
+
+    if (current == null) {
+      return;
+    }
+
+    returnTarget = restore ? current.trigger : undefined;
     session.value = undefined;
     // The post-flush watcher handles both presentations. Skip the trap's delayed return.
-    current?.modal?.close(false);
+    current.modal?.close(false);
   }
 
   // A refused close can keep a valid panel open, never a layer without an owner.
-  function invalidate() {
+  function invalidate(returnToOwner = false) {
     invalidated.value = true;
-    finish(false);
+    finish(returnToOwner && restoreFocus);
     close();
   }
 
@@ -191,17 +197,22 @@ export function useDrDropdown(
   watch(
     [mounted, requested, invalidated, trigger, anchor, () => props.disabled, ownerActive, overlay.isActive, suspended],
     ([ready, open, stale, element, reference, disabled, active, live, covered]) => {
-      if (!ready || stale) {
+      if (!ready) {
         return;
       }
 
-      if (!open) {
+      if (!open || stale) {
         // Child modals have released inert, but the consumer's await nextTick() has not resumed yet.
         const target = returnTarget;
         returnTarget = undefined;
 
-        if (target != null && target === element && active && live) {
-          focus({ preventScroll: true });
+        if (target != null && active && live && (target === element || props.returnFocus != null)) {
+          const document = target.ownerDocument;
+          const destination = getDocumentModality(document).resolveReturnFocus(target, props.returnFocus);
+
+          if (canReturnFocus(document, destination)) {
+            destination.focus({ preventScroll: true });
+          }
         }
 
         return;
@@ -209,9 +220,20 @@ export function useDrDropdown(
 
       const current = session.value;
 
-      if (disabled === true || !live || (!active && !covered && current?.modal == null) || element?.matches(':disabled') === true ||
-        (current != null && (current.trigger !== element || current.anchor !== reference))) {
+      if (!live || (!active && !covered && current?.modal == null)) {
         invalidate();
+
+        return;
+      }
+
+      if (current != null && (current.trigger !== element || current.anchor !== reference)) {
+        invalidate(props.returnFocus != null);
+
+        return;
+      }
+
+      if (disabled === true || element?.matches(':disabled') === true) {
+        invalidate(true);
 
         return;
       }
@@ -223,18 +245,32 @@ export function useDrDropdown(
     { flush: 'post' },
   );
 
+  function checkDisabled() {
+    if (session.value?.trigger.matches(':disabled') === true) {
+      invalidate(true);
+    }
+  }
+
+  // Check slot updates in Vue's flush, before a consumer awaiting nextTick resumes.
+  onUpdated(checkDisabled);
+
   watch(session, (current, _, cleanup) => {
     if (current == null) {
       return;
     }
 
-    const observer = new MutationObserver(() => {
-      if (current.trigger.matches(':disabled') && session.value === current) {
-        invalidate();
-      }
-    });
+    // Native controls and ancestor fieldsets can also change without rendering the Dropdown.
+    const observer = new MutationObserver(checkDisabled);
+    const options = { attributeFilter: ['disabled'] };
+    observer.observe(current.trigger, options);
 
-    observer.observe(current.trigger, { attributes: true, attributeFilter: ['disabled'] });
+    // Inherited disabled changes :disabled without changing the trigger's own attribute.
+    let fieldset = current.trigger.closest('fieldset');
+
+    while (fieldset != null) {
+      observer.observe(fieldset, options);
+      fieldset = fieldset.parentElement?.closest('fieldset') ?? null;
+    }
 
     cleanup(() => {
       observer.disconnect();

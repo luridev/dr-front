@@ -68,6 +68,11 @@ export const galleryGroups: Array<GalleryGroup> = [
         description: 'Standalone selection, groups, limits and dropdowns with button and editable triggers.',
       },
       {
+        id: 'collections/components/DrGridList/DrGridListGallery',
+        title: 'DrGridList',
+        description: 'Selectable groups, row actions, nested dialogs and filtered grids.',
+      },
+      {
         id: 'forms/components/DrInput/DrInputGallery',
         title: 'DrInput',
         description: 'Text, validation, and slots.',

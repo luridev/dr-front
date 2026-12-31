@@ -30,28 +30,39 @@ export function createMultipleSelection<T>(props: SelectionProps<T, 'multiple'>)
   const free = max != null && Number.isInteger(max) && max >= 0 ? max - model.length : Infinity;
 
   // A row, a group and the visible results can all supply a scope of unique items.
-  function toggle(scope: ReadonlyArray<T>) {
+  function describe(scope: ReadonlyArray<T>) {
     const eligible = scope.filter((item) => props.itemDisabled?.(item) !== true && !Number.isNaN(identity(item)));
-
-    if (eligible.length === 0) {
-      return undefined;
-    }
-
     const missing = eligible.filter((item) => !keys.has(identity(item)));
+    const checked = eligible.length > 0 && missing.length === 0;
+    const indeterminate = missing.length > 0 && missing.length < eligible.length;
+    const disabled = eligible.length === 0 || (!checked && missing.length > free);
 
-    if (missing.length > 0) {
-      return missing.length <= free ? [...model, ...missing] : undefined;
+    function next() {
+      if (disabled) {
+        return undefined;
+      }
+
+      if (!checked) {
+        return [...model, ...missing];
+      }
+
+      const remove = new Set(eligible.map((item) => identity(item)));
+
+      return model.filter((item) => !remove.has(identity(item)));
     }
 
-    const remove = new Set(eligible.map((item) => identity(item)));
+    return { checked, indeterminate, disabled, next };
+  }
 
-    return model.filter((item) => !remove.has(identity(item)));
+  function toggle(scope: ReadonlyArray<T>) {
+    return describe(scope).next();
   }
 
   return {
     full: free <= 0,
     has: (key: unknown) => keys.has(key),
     next: (item: T) => toggle([item]),
+    describe,
     toggle,
   };
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, provide, useTemplateRef } from 'vue';
+import { compositeTabIndexKey } from '@/collections/keys';
 import { drConfigKey } from '@/configuration/keys';
 import DrComponent from '@/dynamicComponents/components/DrComponent/DrComponent.vue';
 import { drToastKey } from '@/feedback/toasts/keys';
@@ -25,6 +26,7 @@ function resolveReturnFocus(opener: HTMLElement | null) {
 const restoreFocus = getDocumentModality(props.layer.document).focusReturnFor(props.layer.token, resolveReturnFocus);
 
 provide(dialogReturnFocusKey, restoreFocus);
+provide(compositeTabIndexKey, undefined);
 provide(layerAncestorsKey, computed(() => [...(props.layer.context.ancestors ?? []), props.layer.token]));
 
 onMounted(() => {

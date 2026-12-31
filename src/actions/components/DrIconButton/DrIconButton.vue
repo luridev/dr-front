@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed, inject, useTemplateRef } from 'vue';
 import { bindButtonEvent } from '@/actions/lib/bindButtonEvent/bindButtonEvent';
 import { createButtonHandle } from '@/actions/lib/createButtonHandle/createButtonHandle';
+import { compositeTabIndexKey } from '@/collections/keys';
 import type {
   DrIconButtonEmits,
   DrIconButtonExposed,
@@ -21,6 +22,8 @@ const props = withDefaults(defineProps<DrIconButtonProps>(), {
 const emit = defineEmits<DrIconButtonEmits>();
 
 defineSlots<DrIconButtonSlots>();
+
+const compositeTabIndex = inject(compositeTabIndexKey, undefined);
 
 const emitClick = bindButtonEvent('click', emit);
 const emitPointerdown = bindButtonEvent('pointerdown', emit);
@@ -48,7 +51,7 @@ defineExpose<DrIconButtonExposed>(createButtonHandle(button));
     type="button"
     :title="props.title"
     :disabled="props.disabled"
-    :tabindex="props.tabindex"
+    :tabindex="compositeTabIndex ?? props.tabindex"
     :aria-label="props.aria?.ariaLabel ?? props.title"
     :aria-controls="props.aria?.ariaControls"
     :aria-describedby="props.aria?.ariaDescribedBy"

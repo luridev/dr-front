@@ -16,7 +16,10 @@ import type {
 
 const indicator: DrCheckboxBaseProps = { checked: true, indeterminate: true, disabled: true };
 declare const dropdown: InstanceType<typeof DrDropdown>;
-const dropdownProps: DrDropdownProps = { popup: 'listbox', combobox: 'editable', width: 'anchor' };
+const dropdownProps: DrDropdownProps = {
+  popup: 'listbox', combobox: 'editable', width: 'anchor',
+  returnFocus: opener => opener?.isConnected ? opener : null,
+};
 const dropdownAttrs: typeof dropdown.$props = dropdownProps;
 const dropdownHandle: DrDropdownExposed = dropdown;
 dropdownHandle.focus({ preventScroll: true });
@@ -39,9 +42,11 @@ panelSlot.selected;
 const unsupportedPopup: typeof dropdown.$props = { title: 'Unexpected', popup: 'tooltip' };
 // @ts-expect-error An optional dropdown title is still a string.
 const invalidTitle: DrDropdownProps = { title: 42 };
+// @ts-expect-error The return target must be an HTMLElement or null.
+const invalidFocus: DrDropdownProps = { returnFocus: () => 'trigger' };
 // @ts-expect-error Opening a panel takes a boolean.
 dropdown.$emit('update:open', 'true');
-void [dropdownAttrs, triggerAria, iconTriggerAria, unsupportedPopup, invalidTitle];
+void [dropdownAttrs, triggerAria, iconTriggerAria, unsupportedPopup, invalidTitle, invalidFocus];
 const visual: InstanceType<typeof DrCheckboxBase>['$props'] = indicator;
 declare const checkbox: InstanceType<typeof DrCheckbox>;
 const partial: typeof checkbox.$props = { modelValue: false, indeterminate: true };

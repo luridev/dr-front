@@ -16,6 +16,18 @@ test.describe('DrDropdown lifecycle', () => {
 
   for (const width of [390, 1080]) {
     for (const local of [false, true]) {
+      test(`returnFocus sees the new ref before nextTick (${local ? 'local' : 'controlled'}, ${width}px)`, async ({
+        mount, page,
+      }) => {
+        await page.setViewportSize({ width, height: 760 });
+        const root = await mount(story, { local, commands: true, restore: 'editor' });
+        await root.getByRole('button', { name: 'Open panel' }).press('Enter');
+        await page.getByRole('button', { name: 'Rename' }).press('Enter');
+        await expect(root.getByTestId('returns')).toHaveText('[true]');
+        await expect(root.getByTestId('restored')).toHaveText('true');
+        await expect(root.getByRole('textbox', { name: 'Note name' })).toBeFocused();
+      });
+
       test(`rename keeps consumer focus with ${local ? 'local' : 'controlled'} state at ${width}px`, async ({ page, mount }) => {
         await page.setViewportSize({ width, height: 760 });
         const root = await mount(story, { local, commands: true });
@@ -38,6 +50,20 @@ test.describe('DrDropdown lifecycle', () => {
         await expect(editor).toBeFocused();
       });
     }
+
+    test(`disabling the native trigger in a slot restores focus before nextTick at ${width}px`, async ({
+      mount, page,
+    }) => {
+      await page.setViewportSize({ width, height: 760 });
+      const root = await mount(story, { commands: true, restore: 'editor' });
+      const button = root.getByRole('button', { name: 'Open panel' });
+      await button.press('Enter');
+      await page.getByRole('button', { name: 'Lock trigger' }).press('Enter');
+      await expect(button).toBeDisabled();
+      await expect(root.getByTestId('returns')).toHaveText('[true]');
+      await expect(root.getByTestId('restored')).toHaveText('true');
+      await expect(root.getByRole('textbox', { name: 'Note name' })).toBeFocused();
+    });
 
     test(`only accepted changes affect focus, controls and layer lifetime at ${width}px`, async ({ page, mount }) => {
       await page.setViewportSize({ width, height: 760 });
@@ -75,6 +101,83 @@ test.describe('DrDropdown lifecycle', () => {
     });
   }
 
+  for (const combobox of ['select-only', 'editable']) {
+    test(`direct and inherited disabled close a focused ${combobox} and prevent reopening`, async ({ mount, page }) => {
+      const props = { combobox, restore: 'fallback' };
+      const root = await mount(story, props);
+      const trigger = root.getByRole('combobox');
+      const list = page.getByRole('listbox');
+      const show = root.getByRole('button', { name: 'Show' });
+
+      for (const blocked of [{ disabled: true }, { fieldsetDisabled: true }, { blocked: true }]) {
+        await root.update(props);
+        await trigger.press('ArrowDown');
+        await expect(list).toBeVisible();
+        await expect(trigger).toBeFocused();
+        await root.update({ ...props, ...blocked });
+        await expect(list).toHaveCount(0);
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(show).toBeFocused();
+        await show.click();
+        await expect(root.getByTestId('model')).toHaveText('false');
+        await expect(list).toHaveCount(0);
+      }
+
+      await root.update(props);
+      await trigger.press('ArrowDown');
+      await expect(list).toBeVisible();
+
+      // Outside Vue, the trigger's own disabled attribute does not change.
+      await root.locator('fieldset').evaluate((fieldset: HTMLFieldSetElement) => {
+        fieldset.disabled = true;
+      });
+
+      await expect(list).toHaveCount(0);
+      await expect(show).toBeFocused();
+      await expect(root.getByTestId('returns')).toHaveText('[true,true,true,true]');
+    });
+  }
+
+  for (const width of [390, 1080]) {
+    test(`fallback receives the original trigger on disable, replacement and removal at ${width}px`, async ({
+      mount, page,
+    }) => {
+      await page.setViewportSize({ width, height: 760 });
+      const props = { restore: 'fallback' };
+      const root = await mount(story, props);
+      const trigger = root.getByRole('button', { name: 'Open panel' });
+      const panel = page.getByRole('dialog', { name: 'Details' });
+
+      for (const change of [{ disabled: true }, { blocked: true }, { version: 1 }, { removed: true }]) {
+        await root.update(props);
+        await trigger.press('Enter');
+        await expect(panel.getByRole('textbox')).toBeFocused();
+        await root.update({ ...props, ...change });
+        await expect(panel).toHaveCount(0);
+        await expect(root.getByRole('button', { name: 'Show' })).toBeFocused();
+      }
+
+      await expect(root.getByTestId('returns')).toHaveText('[true,true,false,false]');
+    });
+  }
+
+  test('null and an unavailable explicit destination never fall back to the trigger', async ({ mount, page }) => {
+    const root = await mount(story, { restore: 'fallback' });
+    const trigger = root.getByRole('button', { name: 'Open panel' });
+    const panel = page.getByRole('dialog', { name: 'Details' });
+
+    for (const restore of ['none', 'unavailable']) {
+      await root.update({ restore });
+      await trigger.press('Enter');
+      await expect(panel.getByRole('textbox')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+      await expect(trigger).not.toBeFocused();
+    }
+
+    await expect(root.getByTestId('returns')).toHaveText('[true,true]');
+  });
+
   test('renaming from a child modal releases the parent before the editor takes focus', async ({ mount, page }) => {
     await page.setViewportSize({ width: 1080, height: 760 });
     const root = await mount(story, { commands: true });
@@ -91,7 +194,7 @@ test.describe('DrDropdown lifecycle', () => {
 
   test('closing and reopening the active modal in one tick keeps focus inside', async ({ mount, page }) => {
     await page.setViewportSize({ width: 390, height: 760 });
-    const root = await mount(story, { commands: true });
+    const root = await mount(story, { commands: true, restore: 'opener' });
     const trigger = root.getByRole('button', { name: 'Open panel' });
     await trigger.press('Enter');
     const panel = page.getByRole('dialog', { name: 'Details' });
@@ -99,9 +202,11 @@ test.describe('DrDropdown lifecycle', () => {
     await reopen.press('Enter');
     await expect(root.getByTestId('requests')).toHaveText('3');
     await expect(reopen).toBeFocused();
+    await expect(root.getByTestId('returns')).toHaveText('[]');
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
     await expect(panel).toHaveCount(0);
+    await expect(root.getByTestId('returns')).toHaveText('[true]');
   });
 
   test('a late native target, replacement and rejected removal never leave an orphan', async ({ mount, page }) => {
@@ -140,7 +245,7 @@ test.describe('DrDropdown lifecycle', () => {
   });
 
   test('cancelled clicks, same-tick requests, outside pointer and focus', async ({ mount, page }) => {
-    const root = await mount(story);
+    const root = await mount(story, { restore: 'fallback' });
     const trigger = root.getByRole('button', { name: 'Open panel' });
     const panel = page.getByRole('dialog', { name: 'Details' });
     const external = root.getByRole('button', { name: 'External' });
@@ -159,10 +264,11 @@ test.describe('DrDropdown lifecycle', () => {
     await page.mouse.click(2, 2);
     await expect(panel).toHaveCount(0);
     await expect(trigger).not.toBeFocused();
+    await expect(root.getByTestId('returns')).toHaveText('[]');
   });
 
   test('Tab follows the trigger order, nested Escape closes one panel', async ({ mount, page }) => {
-    const root = await mount(story);
+    const root = await mount(story, { restore: 'fallback' });
     const trigger = root.getByRole('button', { name: 'Open panel' });
     await trigger.press('Enter');
     const panel = page.getByRole('dialog', { name: 'Details' });
@@ -184,6 +290,7 @@ test.describe('DrDropdown lifecycle', () => {
     await page.keyboard.press('Shift+Tab');
     await expect(trigger).toBeFocused();
     await expect(panel).toHaveCount(0);
+    await expect(root.getByTestId('returns')).toHaveText('[]');
   });
 
   test('presentation is fixed until close and the mobile layer contains focus and scroll', async ({ mount, page }) => {

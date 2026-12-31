@@ -19,6 +19,8 @@ const details = ref(false);
 const share = useTemplateRef<DrButtonBaseExposed>('share');
 const dialog = ref(false);
 const notify = ref(true);
+const preview = ref(false);
+const apply = useTemplateRef<DrButtonBaseExposed>('apply');
 const folders = ['Field notes', 'Project ideas', 'Reading list', 'Travel notes'];
 const notebook = ref('Field notes');
 const folder = ref('');
@@ -41,6 +43,14 @@ function closeDialog() {
 
 function returnToShare() {
   return share.value?.element ?? null;
+}
+
+function showPreview() {
+  preview.value = true;
+}
+
+function returnFromPreview(opener: HTMLElement | null) {
+  return notify.value ? opener : apply.value?.element ?? null;
 }
 
 function handleInput(event: InputEvent) {
@@ -221,7 +231,10 @@ function handleInput(event: InputEvent) {
           @click="showDialog"
         >Share note</DrButtonBase>
 
-        <span class="DrDropdownGallery__caption">Use Escape to close one layer at a time.</span>
+        <span class="DrDropdownGallery__caption">
+          Open Sharing options and preview a notification. Turn off notifications in the preview,
+          then press Escape to return to Apply.
+        </span>
 
         <DrDialog
           v-model="dialog"
@@ -253,8 +266,30 @@ function handleInput(event: InputEvent) {
 
                   <DrButtonBase
                     size="small"
+                    variant="outline"
+                    :disabled="!notify"
+                    @click="showPreview"
+                  >Preview notification</DrButtonBase>
+
+                  <DrButtonBase
+                    ref="apply"
+                    size="small"
                     @click="close"
                   >Apply</DrButtonBase>
+
+                  <DrDialog
+                    v-model="preview"
+                    title="Notification preview"
+                    :description="`${author} edited “${title}”.`"
+                    :return-focus="returnFromPreview"
+                  >
+                    <div class="DrDropdownGallery__body">
+                      <DrCheckbox
+                        v-model="notify"
+                        label="Notify me of edits"
+                      />
+                    </div>
+                  </DrDialog>
                 </div>
               </template>
             </DrDropdown>

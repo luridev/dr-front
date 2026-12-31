@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef, watchPostEffect } from 'vue';
+import { inject, nextTick, useTemplateRef, watchPostEffect } from 'vue';
+import { compositeTabIndexKey } from '@/collections/keys';
 import DrCheckboxBase from '@/forms/components/DrCheckboxBase/DrCheckboxBase.vue';
 import DrControl from '@/forms/components/DrControl/DrControl.vue';
 import type { DrCheckboxProps } from '@/forms/components/DrCheckbox/types';
@@ -20,6 +21,7 @@ const model = defineModel<boolean>({
 });
 
 const input = useTemplateRef<HTMLInputElement>('input');
+const compositeTabIndex = inject(compositeTabIndexKey, undefined);
 
 function syncInput() {
   if (input.value !== null) {
@@ -63,6 +65,7 @@ async function handleChange() {
         <input
           :id="slot.id"
           ref="input"
+          :tabindex="compositeTabIndex"
           class="DrCheckbox"
           type="checkbox"
           :checked="model"

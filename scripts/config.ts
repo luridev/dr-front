@@ -4,13 +4,14 @@ export const publicRuntimeExports = [
   'DrInput', 'DrInputBase', 'DrMaskedInput', 'DrInputDate', 'DrInputNumber', 'DrInputTime', 'DrRadioGroup', 'DrSelect', 'DrTextarea',
   'useControlsState', 'DrExpandableSection', 'DrGrid', 'DrGridItem', 'DrResizeHandle', 'DrSection',
   'DrTabPanel', 'DrTabSwitcher', 'DrModalHost', 'DrDropdown', 'DrDialog', 'useDrDialog',
-  'DrListbox',
+  'DrListbox', 'DrGridList',
 ];
 
 export const publicTypeExports = [
   'DrDialogAria', 'DrOutputAria', 'DrInputAria', 'DrInputDateAria', 'DrInputNumberAria', 'DrInputTimeAria', 'DrTextareaAria', 'DrTabSwitcherAria',
   'DrDialogProps', 'DrDialogEmits', 'DrDialogSlots',
   'DrListboxAria', 'DrListboxEmits', 'DrListboxExposed', 'DrListboxMode', 'DrListboxProps', 'DrListboxSlots',
+  'DrGridListAria', 'DrGridListEmits', 'DrGridListExposed', 'DrGridListMode', 'DrGridListProps', 'DrGridListSlots',
   'DrDropdownProps', 'DrDropdownEmits', 'DrDropdownExposed', 'DrDropdownSlots', 'DrDropdownConnection',
   'DrDialogOptions', 'DrDialogButtonOptions', 'DrDialogMessageOptions', 'DrDialogConfirmOptions', 'DrDialogService',
   'DrLanguage', 'DrLocale', 'DrFrontProviderProps', 'DrConfigProviderProps', 'DrMessageKey', 'DrTranslationRequest', 'DrTranslateOverride',

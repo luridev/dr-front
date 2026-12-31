@@ -175,7 +175,7 @@ try {
   await expect(panel.getByRole('button')).toBeFocused();
   await expect(panelTrigger).toHaveAttribute('aria-controls', await panel.getAttribute('id') ?? '');
   await page.keyboard.press('Escape');
-  await expect(panelTrigger).toBeFocused();
+  await expect(reopen).toBeFocused();
   await expect(panelTrigger).not.toHaveAttribute('aria-controls');
   const list = page.getByRole('listbox', { name: 'Hydrated numbers' });
   await expect(list.getByRole('group', { name: 'Digits 2' }).getByRole('option')).toHaveCount(2);
@@ -185,6 +185,19 @@ try {
   await expect(list.getByRole('option', { selected: true })).toHaveText(['0', '1']);
   await expect(list).toHaveAttribute('aria-activedescendant', await list.getByRole('option').nth(1).getAttribute('id') ?? '');
   process.stdout.write('[listbox] installed package SSR, hydration IDs, groups and keyboard selection verified\n');
+  const grid = page.getByRole('grid', { name: 'Hydrated crew' });
+  const toggle = grid.getByRole('checkbox', { name: 'Crew' });
+  await expect(toggle).toHaveAttribute('aria-checked', 'mixed');
+  await grid.focus();
+  await page.keyboard.press('F2');
+  await expect(grid.getByRole('button', { name: 'Details 1' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(grid).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(grid).toHaveAttribute('aria-activedescendant', await toggle.getAttribute('id') ?? '');
+  await page.keyboard.press('Space');
+  await expect(grid.getByRole('gridcell', { selected: true })).toHaveCount(3);
+  process.stdout.write('[grid] installed package hydration IDs, actions and group selection verified\n');
   assert.deepEqual(csp, []);
   process.stdout.write('[dialog] installed package SSR hydration, strict CSP, nested focus and layer styles verified\n');
   assert.deepEqual(errors, []);

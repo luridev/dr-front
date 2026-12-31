@@ -74,8 +74,10 @@ export function useDropdownTrigger(
       return;
     }
 
+    const gridAction = current?.connection.popup === 'grid' && event.key === 'F2';
+
     if (popup.value === 'dialog' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
-      (combo.value === 'editable' && !['ArrowUp', 'ArrowDown', 'Enter'].includes(event.key))) {
+      (combo.value === 'editable' && !gridAction && !['ArrowUp', 'ArrowDown', 'Enter'].includes(event.key))) {
       return;
     }
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { isFocusable, tabbable } from 'tabbable';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, useTemplateRef, watch } from 'vue';
+import { compositeTabIndexKey } from '@/collections/keys';
 import DrDropdownContent from '@/overlays/components/DrDropdown/components/DrDropdownFloating/DrDropdownContent/DrDropdownContent.vue';
 import { useFloatingPanel } from '@/overlays/composables/useFloatingPanel/useFloatingPanel';
 import { layerAncestorsKey } from '@/overlays/keys';
@@ -20,6 +21,7 @@ const scope = { target: region, active: computed(() => mounted.value && !props.s
 
 // Teleport preserves Vue ancestry even when a modal has a separate DOM portal.
 const ancestors = inject(layerAncestorsKey, undefined);
+provide(compositeTabIndexKey, undefined);
 provide(layerAncestorsKey, computed(() => [...(ancestors?.value ?? []), props.session.token]));
 
 const { floatingStyles, isPositioned, placement, update } = useFloatingPanel({

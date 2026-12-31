@@ -19,4 +19,12 @@ export type Selection<T, Value> = {
   full: boolean;
   has: (key: unknown) => boolean;
   next: (item: T) => Value | undefined;
+  describe?: (scope: ReadonlyArray<T>) => SelectionScope<Value>;
+};
+
+export type SelectionScope<Value> = {
+  checked: boolean;
+  indeterminate: boolean;
+  disabled: boolean;
+  next: () => Value | undefined;
 };

@@ -1,7 +1,8 @@
-import { DrButtonBase, DrConfigProvider, DrDialog, DrIconButton, DrModalHost, useDrDialog } from '@protoapps/dr-front';
+import { DrButtonBase, type DrButtonBaseExposed, DrConfigProvider, DrDialog, DrIconButton, DrModalHost, useDrDialog } from '@protoapps/dr-front';
 import { DrSettingsIcon } from '@protoapps/dr-front/icons';
 import { DrDropdown, type DrDropdownSlots } from '@protoapps/dr-front';
 import { DrListbox, type DrListboxSlots } from '@protoapps/dr-front';
+import { DrGridList, type DrGridListSlots } from '@protoapps/dr-front';
 import { createSSRApp, defineComponent, h, ref, useTemplateRef } from 'vue';
 
 const ReviewAction = defineComponent({
@@ -29,14 +30,16 @@ export function createDialogApp() {
     inheritAttrs: false,
     setup() {
       const root = useTemplateRef<HTMLElement>('background');
+      const reopen = useTemplateRef<DrButtonBaseExposed>('reopen');
       const open = ref(true);
       const nested = ref(false);
       const selected = ref([0]);
+      const crew = ref([1]);
       const items = [0, 1, 2] as const;
 
       return () => h(DrModalHost, { backgroundRoot: root.value }, {
         default: () => h('main', { ref: 'background', id: 'hydrated-background' }, [
-          h(DrDropdown, { title: 'Hydrated panel' }, {
+          h(DrDropdown, { title: 'Hydrated panel', returnFocus: () => reopen.value?.element ?? null }, {
             trigger: ({ dom }) => h('button', { ...dom, type: 'button', id: 'hydrated-trigger' }, 'Open panel'),
             default: ({ close }) => h('button', { onClick: close }, 'Close panel'),
           } satisfies DrDropdownSlots),
@@ -49,7 +52,15 @@ export function createDialogApp() {
             group: ({ group, count }) => [h('span', group + ' ' + count)],
             item: ({ item, index }) => [h('span', { 'data-index': index }, String(item))],
           } satisfies DrListboxSlots<number, string>),
+          h(DrGridList<number, 'multiple', string>, {
+            items, mode: 'multiple', modelValue: crew.value, selectGroups: true,
+            'onUpdate:modelValue': (value: number[]) => { crew.value = value; },
+            groupBy: () => 'Crew', aria: { ariaLabel: 'Hydrated crew' },
+          }, {
+            item: ({ item, disabled }) => [h('span', String(item)), h(DrButtonBase, { disabled }, () => 'Details ' + item)],
+          } satisfies DrGridListSlots<number, string>),
           h(DrButtonBase, {
+            ref: 'reopen',
             aria: { ariaHasPopup: 'dialog', ariaExpanded: open.value },
             onClick: () => { open.value = true; },
           }, () => 'Open again'),

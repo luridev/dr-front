@@ -4,6 +4,8 @@ import type { DrToastService } from '@/feedback/toasts/types';
 
 export type ModalReadiness = 'missing' | 'pending' | 'invalid' | 'ready';
 
+export type OverlayReturnFocus = (opener: HTMLElement | null) => HTMLElement | null;
+
 export type OverlayContextSnapshot = {
   ancestors?: ReadonlyArray<symbol>;
   config: DrConfigContext;
