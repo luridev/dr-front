@@ -76,7 +76,7 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@commitlint/types": "^21.2.3",
-    "@playwright/test": "^1.62.1",
+    "@playwright/test": "^1.65.2",
     "@protoapps/browser-targets": "^0.1.1",
     "@protoapps/eslint-config": "^0.3.7",
     "@protoapps/package-verifier": "^0.1.0",

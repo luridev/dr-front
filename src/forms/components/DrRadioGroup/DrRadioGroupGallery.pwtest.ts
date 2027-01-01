@@ -5,13 +5,17 @@ const story = 'forms/components/DrRadioGroup/DrRadioGroupGallery';
 
 async function expectSelection(component: Locator, index: number) {
   const group = component.getByRole('radiogroup', { name: 'Values', exact: true });
-  const checked = [index === 0, index === 1];
+  const radios = group.getByRole('radio');
+  const slots = group.getByTestId('value-slot');
+  await expect(radios).toHaveCount(2);
+  await expect(slots).toHaveCount(2);
 
-  await expect.poll(async () => ({
-    inputs: await group.getByRole('radio').evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).checked)),
-    slots: await group.getByTestId('value-slot').evaluateAll((slots) => slots.map((slot) => slot.getAttribute('data-checked') === 'true')),
-    modelIndex: await component.getByTestId('value-model').getAttribute('data-selected-index'),
-  })).toEqual({ inputs: checked, slots: checked, modelIndex: String(index) });
+  for (const position of [0, 1]) {
+    await expect(radios.nth(position)).toBeChecked({ checked: position === index });
+    await expect(slots.nth(position)).toHaveAttribute('data-checked', String(position === index));
+  }
+
+  await expect(component.getByTestId('value-model')).toHaveAttribute('data-selected-index', String(index));
 }
 
 test.describe('DrRadioGroupGallery', () => {
@@ -115,14 +119,15 @@ test.describe('DrRadioGroupGallery', () => {
 
   test('pending synchronization uses the current collection after reordering and rapid changes', async ({ mount }) => {
     const component = await mount(story, { values: 'objects', response: 'reverse' });
-    const radios = component.getByRole('radiogroup', { name: 'Values', exact: true }).getByRole('radio');
+    const group = component.getByRole('radiogroup', { name: 'Values', exact: true });
 
-    await radios.nth(1).click();
+    await group.getByRole('radio').nth(1).click();
     await expectSelection(component, 0);
 
-    await radios.evaluateAll((inputs) => {
-      (inputs[1] as HTMLInputElement).click();
-      (inputs[0] as HTMLInputElement).click();
+    await group.evaluate((element) => {
+      const inputs = element.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+      inputs.item(1).click();
+      inputs.item(0).click();
     });
 
     await expectSelection(component, 0);

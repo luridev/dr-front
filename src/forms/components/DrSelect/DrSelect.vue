@@ -67,21 +67,6 @@ watch(() => clear.value != null, (visible) => {
   }
 });
 
-// Prevent the focus change on mousedown. Canceling pointerdown also suppresses the tap's click in WebKit.
-function handleClearMousedown(event: MouseEvent) {
-  event.preventDefault();
-}
-
-watch(() => clearButton.value?.element, (button, _, cleanup) => {
-  if (button != null) {
-    button.addEventListener('mousedown', handleClearMousedown);
-
-    cleanup(() => {
-      button.removeEventListener('mousedown', handleClearMousedown);
-    });
-  }
-});
-
 function handleClear(open: boolean) {
   if (clear.value != null) {
     update(clear.value());
@@ -216,6 +201,7 @@ defineExpose<DrSelectExposed>({ focus });
               :aria="{ ariaControls: field.id }"
               focus-ring="inside"
               size="small"
+              @pointerdown.prevent
               @click="() => handleClear(open)"
             >
               <DrCloseIcon :size="16" />

@@ -228,7 +228,7 @@ test.describe('DrGridList lifecycle', () => {
     const root = await mount(story, { items, nested: true });
     const grid = root.getByRole('grid', { name: 'Numbers' });
     const child = grid.getByRole('grid', { name: 'Children' });
-    await expect(child).toHaveJSProperty('tabIndex', -1);
+    await expect.poll(() => child.evaluate((element) => element.tabIndex)).toBe(-1);
     await grid.focus();
     await page.keyboard.press('F2');
     await expect(child).toBeFocused();

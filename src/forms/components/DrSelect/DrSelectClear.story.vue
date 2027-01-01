@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import DrSelect from '@/forms/components/DrSelect/DrSelect.vue';
 import type { SelectClearProps } from '@/forms/components/DrSelect/types.support';
 
@@ -10,6 +10,11 @@ const selected = { id: 1, locked: false };
 const items = computed(() => [{ ...selected, locked: props.locked }]);
 const single = computed(() => props.empty ? undefined : selected);
 const multiple = computed(() => props.empty ? [] : [selected]);
+const updates = ref(0);
+
+function handleUpdate() {
+  updates.value += 1;
+}
 </script>
 
 <template>
@@ -22,6 +27,7 @@ const multiple = computed(() => props.empty ? [] : [selected]);
       :item-disabled="row => row.locked"
       :clearable="props.clearable"
       :disabled="props.disabled"
+      @update:model-value="handleUpdate"
     />
 
     <DrSelect
@@ -33,8 +39,11 @@ const multiple = computed(() => props.empty ? [] : [selected]);
       :item-disabled="row => row.locked"
       :clearable="props.clearable"
       :disabled="props.disabled"
+      @update:model-value="handleUpdate"
     />
 
     <button type="button">After</button>
+
+    <p data-testid="updates">{{ updates }}</p>
   </div>
 </template>

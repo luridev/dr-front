@@ -410,10 +410,9 @@ test.describe('DrSelectPopup', () => {
     });
   }
 
-  test('Tab with a teleported popup follows the trigger in both directions', async ({ mount, page }) => {
-    for (const [key, name] of [['Tab', 'After select'], ['Shift+Tab', 'Before select']] satisfies Array<[key: string, name: string]>) {
-      for (const opening of ['keyboard', 'pointer']) {
-        await page.goto('about:blank');
+  for (const [key, name] of [['Tab', 'After select'], ['Shift+Tab', 'Before select']] as const) {
+    for (const opening of ['keyboard', 'pointer']) {
+      test(`${key} with a teleported popup follows the trigger (${opening})`, async ({ mount, page }) => {
         const closedRoot = await mount(story);
         const closedTrigger = closedRoot.getByRole('combobox');
 
@@ -450,9 +449,9 @@ test.describe('DrSelectPopup', () => {
           .toBe(opening === 'keyboard' || nativeTarget === name);
 
         await expect(root.getByTestId('selection')).toHaveText('39');
-      }
+      });
     }
-  });
+  }
 
   test('disabling or unmounting an open Select removes the popup without taking outside focus', async ({ mount, page }) => {
     const root = await mount(story);
@@ -486,33 +485,37 @@ test.describe('DrSelectPopup', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('popup Tab at either document boundary preserves native navigation without wrapping', async ({ mount, page }) => {
-    for (const [key, props] of [
-      ['Tab', { before: true, after: false }],
-      ['Shift+Tab', { before: false, after: true }],
-    ] as const) {
-      for (const opening of ['keyboard', 'pointer']) {
-        // Leaving the document changes WebKit's next Tab after reentry, so each
-        // measurement starts on a fresh document with the same focus history.
-        await page.goto('about:blank');
-        const closedRoot = await mount(story, props);
+  for (const [key, props] of [
+    ['Tab', { before: true, after: false }],
+    ['Shift+Tab', { before: false, after: true }],
+  ] as const) {
+    for (const opening of ['keyboard', 'pointer']) {
+      test(`popup ${key} at the document boundary follows native navigation (${opening})`, async ({
+        mount, page, context,
+      }) => {
+        // Firefox can retain focus history across navigations. Use a fresh page for each measurement.
+        const baseline = await context.newPage();
+        const closedRoot = await mount(story, props, baseline);
         const closedTrigger = closedRoot.getByRole('combobox');
 
         if (opening === 'pointer') {
           await closedTrigger.click();
-          await page.keyboard.press('Escape');
+          await baseline.keyboard.press('Escape');
         } else {
           await closedTrigger.focus();
         }
 
-        await expect(page.getByRole('listbox')).toHaveCount(0);
-        await page.keyboard.press(key);
+        await expect(closedTrigger).toBeFocused();
+        await expect(baseline.getByRole('listbox')).toHaveCount(0);
+        await baseline.keyboard.press(key);
 
-        const nativeTarget = await page.evaluate(() => document.activeElement === document.body
+        const nativeTarget = await baseline.evaluate(() => document.activeElement === document.body
           ? 'body'
           : document.activeElement?.textContent.trim());
 
-        await page.goto('about:blank');
+        expect(await baseline.pageErrors()).toStrictEqual([]);
+        await baseline.close();
+
         const root = await mount(story, props);
         const trigger = root.getByRole('combobox');
 
@@ -533,7 +536,7 @@ test.describe('DrSelectPopup', () => {
 
         expect(popupTarget).toBe(nativeTarget);
         await expect(root.getByTestId('selection')).toHaveText('39');
-      }
+      });
     }
-  });
+  }
 });

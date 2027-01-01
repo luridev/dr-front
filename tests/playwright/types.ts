@@ -1,5 +1,6 @@
 import type {
   Locator,
+  Page,
   PlaywrightTestArgs,
   PlaywrightTestOptions,
   PlaywrightWorkerArgs,
@@ -16,7 +17,7 @@ export type MountedStory = Locator & {
 };
 
 export type ComponentTestArgs = Omit<PlaywrightTestArgs, 'mount'> & {
-  mount: (storyId: string, props?: StoryProps) => Promise<MountedStory>;
+  mount: (storyId: string, props?: StoryProps, target?: Page) => Promise<MountedStory>;
 };
 
 export type ComponentTest = TestType<

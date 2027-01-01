@@ -103,7 +103,13 @@ test.describe('DrDropdown Gallery', () => {
       const inner = page.getByRole('dialog', { name: 'Sharing options' });
       const action = inner.getByRole('button', { name: 'Apply' });
       await expect(action).toBeVisible();
-      await action.dispatchEvent('keydown', { key: 'Escape', isComposing: true });
+
+      await action.evaluate((button) => {
+        button.dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'Escape', isComposing: true, bubbles: true, cancelable: true, composed: true,
+        }));
+      });
+
       await expect(action).toBeVisible();
       const preview = inner.getByRole('button', { name: 'Preview notification' });
       await preview.press('Enter');

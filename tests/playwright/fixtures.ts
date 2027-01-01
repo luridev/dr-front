@@ -76,25 +76,24 @@ export const test = componentTest.extend({
     }
   },
   mount: async ({ baseURL, page }, use) => {
-    const callMount = (story: string, storyProps?: StoryProps) =>
-      page.evaluate(async (mountParams) => {
-        const hostWindow = window as unknown as HostWindow;
-
-        await hostWindow.mount(mountParams);
-      }, storyProps === undefined ? { story } : { story, props: storyProps });
-
-    await use(async (storyId, props) => {
+    await use(async (storyId, props, target = page) => {
       if (baseURL == null) {
         throw new Error('mount() requires `baseURL` to point at the component host.');
       }
 
-      await openReadyHost(page, baseURL);
+      const callMount = (storyProps?: StoryProps) =>
+        target.evaluate(async (mountParams) => {
+          const hostWindow = window as unknown as HostWindow;
 
-      await callMount(storyId, props);
+          await hostWindow.mount(mountParams);
+        }, storyProps === undefined ? { story: storyId } : { story: storyId, props: storyProps });
 
-      return Object.assign(page.locator('#root'), {
-        update: (newProps?: StoryProps) => callMount(storyId, newProps),
-        unmount: () => page.evaluate(async () => {
+      await openReadyHost(target, baseURL);
+      await callMount(props);
+
+      return Object.assign(target.locator('#root'), {
+        update: callMount,
+        unmount: () => target.evaluate(async () => {
           const hostWindow = window as unknown as HostWindow;
 
           await hostWindow.unmount();

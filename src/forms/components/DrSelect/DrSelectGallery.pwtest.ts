@@ -4,14 +4,17 @@ import type { Locator } from '@playwright/test';
 const selectStoryId = 'forms/components/DrSelect/DrSelectGallery';
 
 async function expectValueSelection(trigger: Locator, list: Locator, index: number) {
-  const expected = [index === 0, index === 1];
-
+  const options = list.getByRole('option');
+  const slots = list.getByTestId('value-slot');
   await expect(trigger.getByTestId('value-slot')).toHaveAttribute('data-index', String(index));
+  await expect(options).toHaveCount(2);
+  await expect(slots).toHaveCount(2);
 
-  await expect.poll(async () => ({
-    options: await list.getByRole('option').evaluateAll((options) => options.map((option) => option.getAttribute('aria-selected') === 'true')),
-    slots: await list.getByTestId('value-slot').evaluateAll((slots) => slots.map((slot) => slot.getAttribute('data-selected') === 'true')),
-  })).toEqual({ options: expected, slots: expected });
+  for (const position of [0, 1]) {
+    const selected = String(position === index);
+    await expect(options.nth(position)).toHaveAttribute('aria-selected', selected);
+    await expect(slots.nth(position)).toHaveAttribute('data-selected', selected);
+  }
 }
 
 async function expectValueActive(list: Locator, focus: Locator, index: number) {

@@ -59,7 +59,8 @@ test.describe('DrGridList Gallery', () => {
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: 'Loft' });
     await expect(dialog.getByRole('heading')).toBeFocused();
-    await expect(dialog.getByRole('button', { name: 'Done' })).toHaveJSProperty('tabIndex', 0);
+    const done = dialog.getByRole('button', { name: 'Done' });
+    await expect.poll(() => done.evaluate((button) => button.tabIndex)).toBe(0);
     await page.keyboard.press('Escape');
     await expect(action).toBeFocused();
     await page.keyboard.press('F2');

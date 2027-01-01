@@ -2,6 +2,7 @@ import { expect, test } from '~/tests/playwright/fixtures';
 
 const gallery = 'forms/components/DrSelect/DrSelectMultipleGallery';
 const story = 'forms/components/DrSelect/DrSelectClear';
+const selects = [['Single', 'combobox'], ['Multiple', 'button']] as const;
 
 test.describe('DrSelect clear focus', () => {
   for (const [label, action, next, remaining] of [
@@ -58,7 +59,33 @@ test.describe('DrSelect clear focus', () => {
     await expect(trigger).toBeFocused();
   });
 
-  for (const [label, role] of [['Single', 'combobox'], ['Multiple', 'button']] as const) {
+  test.describe('rejected clear', () => {
+    test.use({ hasTouch: true });
+
+    for (const [label, role] of selects) {
+      test(`a tap proposes one change and keeps the open ${label} selection and focus`, async ({ mount, page }) => {
+        const root = await mount(story);
+        const trigger = root.getByRole(role, { name: label, exact: true });
+        const clear = root.getByRole('button', { name: `Clear ${label}` });
+        const list = page.getByRole('listbox');
+        const owner = role === 'combobox' ? trigger : list;
+
+        await trigger.tap();
+        await expect(list).toBeVisible();
+        await expect(owner).toBeFocused();
+        await clear.tap();
+        await expect(root.getByTestId('updates')).toHaveText('1');
+        await expect(clear).toBeVisible();
+        await expect(list.getByRole('option', { selected: true })).toHaveCount(1);
+        await expect(owner).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(list).toHaveCount(0);
+        await expect(trigger).toBeFocused();
+      });
+    }
+  });
+
+  for (const [label, role] of selects) {
     test(`${label} returns focus only when its focused clear button disappears`, async ({ mount, page }) => {
       const root = await mount(story);
       const trigger = root.getByRole(role, { name: label, exact: true });

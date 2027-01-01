@@ -4,6 +4,24 @@ import { expect, test } from '~/tests/playwright/fixtures';
 const story = 'forms/components/DrInputBase/DrInputBaseContract/DrInputBaseContract';
 
 test.describe('DrInputBase', () => {
+  test.describe('touch', () => {
+    test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+    test('a tap clears once without transient focus changes', async ({ mount }) => {
+      const root = await mount(story);
+      const input = root.getByRole('textbox', { name: 'Location' });
+      const clear = root.getByRole('button', { name: 'Clear field', exact: true });
+
+      await input.focus();
+      await clear.tap();
+      await expect(input).toHaveValue('');
+      await expect(input).toBeFocused();
+      await expect(clear).toHaveCount(0);
+      await expect(root.getByTestId('attempts')).toHaveText('[""]');
+      await expect(root.getByTestId('events')).toHaveText('focus');
+    });
+  });
+
   test('only the input delivers the original events and the consumer can cancel them', async ({ mount }) => {
     const root = await mount(story);
     const input = root.getByRole('textbox', { name: 'Location' });

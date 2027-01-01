@@ -9,8 +9,9 @@ async function expectActive(list: Locator, name: string) {
   await expect(active).toBeInViewport({ ratio: 1 });
 }
 
-function renders(list: Locator) {
-  return list.locator('[data-render]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-render')));
+function renders(owner: Locator) {
+  return owner.evaluate((element) =>
+    Array.from(element.querySelectorAll('[data-render]'), (node) => node.getAttribute('data-render')));
 }
 
 function scrollTop(list: Locator) {
