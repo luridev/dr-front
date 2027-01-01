@@ -48,6 +48,7 @@ export { useControlsState } from '@/forms/composables/useControlsState/useContro
 export { default as DrExpandableSection } from '@/layout/components/DrExpandableSection/DrExpandableSection.vue';
 export { default as DrGrid } from '@/layout/components/DrGrid/DrGrid.vue';
 export { default as DrGridItem } from '@/layout/components/DrGridItem/DrGridItem.vue';
+export { default as DrDivider } from '@/layout/components/DrDivider/DrDivider.vue';
 export { default as DrResizeHandle } from '@/layout/components/DrResizeHandle/DrResizeHandle.vue';
 export { default as DrSection } from '@/layout/components/DrSection/DrSection.vue';
 export { default as DrTabPanel } from '@/navigation/tabs/components/DrTabPanel/DrTabPanel.vue';
@@ -56,6 +57,11 @@ export { default as DrModalHost } from '@/overlays/components/DrModalHost/DrModa
 export { default as DrDropdown } from '@/overlays/components/DrDropdown/DrDropdown.vue';
 export { default as DrListbox } from '@/collections/components/DrListbox/DrListbox.vue';
 export { default as DrGridList } from '@/collections/components/DrGridList/DrGridList.vue';
+export { default as DrMenu } from '@/collections/components/DrMenu/DrMenu.vue';
+export { default as DrMenuItem } from '@/collections/components/DrMenuItem/DrMenuItem.vue';
+
+export type { DrMenuAria, DrMenuProps, DrMenuSlots } from '@/collections/components/DrMenu/types';
+export type { DrMenuItemAria, DrMenuItemEmits, DrMenuItemProps, DrMenuItemSlots } from '@/collections/components/DrMenuItem/types';
 
 export type {
   DrGridListAria,

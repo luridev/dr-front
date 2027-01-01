@@ -102,6 +102,10 @@ assert.ok(dialogHtml.match(/<button[^>]*aria-haspopup="listbox"[^>]*>/g)
   ?.some(button => button.includes(`id="${controls[0]}"`) && !button.includes('role="combobox"')));
 assert.match(dialogHtml, /Hydrated languages/);
 assert.match(dialogHtml, /Hydrated location/);
+assert.match(dialogHtml, /role="menu"[^>]*aria-label="History"/);
+assert.equal(dialogHtml.match(/role="menuitem"/g)?.length, 2);
+assert.match(dialogHtml.replace(/<!--[\s\S]*?-->/g, ''), /role="menuitem"[^>]*aria-disabled="true"[^>]*>Undo/);
+assert.match(dialogHtml, /<hr\b/);
 const suggestionInput = dialogHtml.match(/<input[^>]*aria-autocomplete="list"[^>]*>/)?.[0];
 assert.ok(suggestionInput?.includes('value="Lo"') && suggestionInput.includes('aria-expanded="false"'));
 assert.doesNotMatch(suggestionInput, /aria-activedescendant|aria-controls/);

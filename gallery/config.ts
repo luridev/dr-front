@@ -43,6 +43,11 @@ export const galleryGroups: Array<GalleryGroup> = [
     title: 'Actions',
     stories: [
       {
+        id: 'collections/components/DrMenu/DrMenuGallery',
+        title: 'DrMenu · DrMenuItem · DrDivider',
+        description: 'Note actions, keyboard navigation, disabled commands and standalone menus.',
+      },
+      {
         id: 'actions/components/DrButton/DrButtonGallery',
         title: 'DrButton · DrIconButton',
         description: 'Compare hover, press, keyboard focus, loading and disabled states across variants.',

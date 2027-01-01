@@ -4,6 +4,7 @@ import { DrAutocomplete, type DrAutocompleteSlots } from '@protoapps/dr-front';
 import { DrDropdown, type DrDropdownSlots } from '@protoapps/dr-front';
 import { DrListbox, type DrListboxSlots } from '@protoapps/dr-front';
 import { DrGridList, type DrGridListSlots } from '@protoapps/dr-front';
+import { DrDivider, DrMenu, DrMenuItem, type DrMenuSlots } from '@protoapps/dr-front';
 import { createSSRApp, defineComponent, h, ref, useTemplateRef } from 'vue';
 
 const ReviewAction = defineComponent({
@@ -39,6 +40,7 @@ export function createDialogApp() {
       const crew = ref([1]);
       const choice = ref(0);
       const location = ref('Lo');
+      const invoked = ref('');
       const items = [0, 1, 2] as const;
 
       return () => h(DrModalHost, { backgroundRoot: root.value }, {
@@ -63,6 +65,17 @@ export function createDialogApp() {
           }, {
             item: ({ item }) => [h('strong', item)],
           } satisfies DrAutocompleteSlots<string>),
+          h(DrMenu<string | null>, {
+            items: ['Undo', null, 'Redo'], aria: { ariaLabel: 'History' },
+            itemDisabled: (item: string | null) => item === 'Undo',
+          }, {
+            item: ({ item, index }) => [
+              item == null ? h(DrDivider) : h(DrMenuItem, {
+                onInvoke: () => { invoked.value += item + index; },
+              }, () => item),
+            ],
+          } satisfies DrMenuSlots<string | null>),
+          h('output', { id: 'command-log' }, invoked.value),
           h(DrListbox<number, 'multiple', string>, {
             items, mode: 'multiple', modelValue: selected.value,
             'onUpdate:modelValue': (value: number[]) => { selected.value = value; },

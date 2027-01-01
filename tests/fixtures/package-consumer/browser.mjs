@@ -217,6 +217,18 @@ try {
   await expect(location).toHaveValue('A new stop');
   await expect(location).toHaveAttribute('aria-expanded', 'false');
   process.stdout.write('[autocomplete] installed package SSR, hydration and manual confirmation verified\n');
+  const historyMenu = page.getByRole('menu', { name: 'History' });
+  const undo = historyMenu.getByRole('menuitem', { name: 'Undo' });
+  const redo = historyMenu.getByRole('menuitem', { name: 'Redo' });
+  await expect(historyMenu.getByRole('separator')).toHaveCount(1);
+  await expect(undo).toHaveAttribute('aria-disabled', 'true');
+  await undo.press('Enter');
+  await expect(page.locator('#command-log')).toBeEmpty();
+  await page.keyboard.press('ArrowDown');
+  await expect(redo).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#command-log')).toHaveText('Redo2');
+  process.stdout.write('[menu] installed package SSR, hydration, disabled commands and keyboard invocation verified\n');
   const list = page.getByRole('listbox', { name: 'Hydrated numbers' });
   await expect(list.getByRole('group', { name: 'Digits 2' }).getByRole('option')).toHaveCount(2);
   await list.focus();

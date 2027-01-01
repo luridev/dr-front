@@ -1,5 +1,5 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { typeaheadInterval } from '@/collections/composables/useCollectionNavigation/config';
+import { createTypeahead } from '@/collections/lib/createTypeahead/createTypeahead';
 import { ensureOptionVisible, getOptionScrollDelta } from '@/collections/lib/ensureOptionVisible/ensureOptionVisible';
 import { isComposingKey } from '@/keyboard/lib/isComposingKey/isComposingKey';
 import type { CollectionNavigationOptions, NavigationRow } from '@/collections/composables/useCollectionNavigation/types';
@@ -14,8 +14,7 @@ export function useCollectionNavigation<Row extends NavigationRow>({
   const enabled = computed(() => rows.value.filter((row) => !row.disabled));
   const indices = computed(() => new Map(enabled.value.map((row, index) => [row.id, index])));
   const position = computed(() => activeId.value == null ? undefined : indices.value.get(activeId.value));
-  let prefix = '';
-  let lastKey = 0;
+  const typeahead = createTypeahead<Row>((row) => list.value?.ownerDocument.getElementById(row.id)?.textContent);
   let observer: ResizeObserver | undefined;
 
   function move(step: number, start: number | undefined) {
@@ -66,34 +65,6 @@ export function useCollectionNavigation<Row extends NavigationRow>({
     void nextTick(ensureVisible);
   }
 
-  function findByPrefix(event: KeyboardEvent) {
-    if (event.key.length !== 1 || enabled.value.length === 0) {
-      return;
-    }
-
-    const key = event.key.toLocaleLowerCase();
-    prefix = event.timeStamp - lastKey < typeaheadInterval && prefix !== key ? prefix + key : key;
-    lastKey = event.timeStamp;
-    const items = enabled.value;
-    const start = (position.value ?? -1) + (prefix === key ? 1 : 0);
-
-    for (let offset = 0; offset < items.length; offset += 1) {
-      const row = items[(start + offset) % items.length];
-
-      if (row != null) {
-        const label = list.value?.ownerDocument.getElementById(row.id)?.textContent;
-
-        if (label?.trimStart().toLocaleLowerCase().startsWith(prefix) === true) {
-          activeId.value = row.id;
-          event.preventDefault();
-          void nextTick(ensureVisible);
-
-          return;
-        }
-      }
-    }
-  }
-
   function handleKeydown(event: KeyboardEvent) {
     if (event.defaultPrevented || isComposingKey(event) ||
       event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -130,13 +101,21 @@ export function useCollectionNavigation<Row extends NavigationRow>({
         }
 
         break;
-      default:
-        findByPrefix(event);
+
+      default: {
+        const match = typeahead.find(event, enabled.value, position.value);
+
+        if (match != null) {
+          activeId.value = match.id;
+          event.preventDefault();
+          void nextTick(ensureVisible);
+        }
 
         return;
+      }
     }
 
-    prefix = '';
+    typeahead.reset();
     event.preventDefault();
     void nextTick(ensureVisible);
   }

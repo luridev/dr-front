@@ -58,6 +58,13 @@ export function useDropdownTrigger(
       return;
     }
 
+    // A held Enter can follow focus back from a command to its menu button.
+    if (popup.value === 'menu' && event.key === 'Enter' && event.repeat) {
+      event.preventDefault();
+
+      return;
+    }
+
     const current = session.value;
 
     if (event.key === 'Escape' && current != null) {
