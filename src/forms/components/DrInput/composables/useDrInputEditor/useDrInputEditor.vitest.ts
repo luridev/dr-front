@@ -118,7 +118,31 @@ describe('useDrInputEditor', () => {
     readonly.value = false;
     handleCompositionEnd?.();
     await nextTick();
-    expect(field.value).toBe('external');
+    expect(field.value).toBe('に');
+    expect(getInputValue?.()).toBe('に');
+
+    await vi.waitFor(() => {
+      expect(field.value).toBe('external');
+    });
+  });
+
+  it('uses the normal update cycle once the final input arrives', async () => {
+    const { Input, editor, params } = createEditorProbe();
+
+    await renderToString(createSSRApp(() => h(Input, { name: 'input' })));
+
+    const { handleCompositionEnd, handleInput, getInputValue } = editor();
+    const field = { value: '東京' } as HTMLInputElement;
+    params.input.value = field;
+    handleCompositionEnd?.();
+    await nextTick();
+    expect(getInputValue?.()).toBe('東京');
+
+    handleInput?.();
+    expect(params.model.value).toBe('東京');
+    params.model.value = 'accepted';
+    await nextTick();
+    expect(field.value).toBe('accepted');
   });
 
   it('passes the live field bindings to the editor and preserves reactive input mode', async () => {

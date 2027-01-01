@@ -104,6 +104,17 @@ test.describe('DrInputBase', () => {
   });
 
   for (const name of ['Location', 'Mirror']) {
+    test(`${name} replaces the selection once and keeps the caret after the inserted text`, async ({ mount, page }) => {
+      const root = await mount(story);
+      const input = root.getByRole('textbox', { name });
+
+      await selectInputRange(input, 1, 3);
+      await page.keyboard.insertText('東京');
+      await expect(root.getByTestId('attempts')).toHaveText('["C東京y"]');
+      await expect(input).toHaveValue('C東京y');
+      expect(await readSelection(input)).toStrictEqual([3, 3]);
+    });
+
     test(`${name} blur sees the final keystroke when the parent immediately moves focus`, async ({ mount }) => {
       const root = await mount(story, { autoAdvance: true });
       const input = root.getByRole('textbox', { name });
@@ -115,6 +126,30 @@ test.describe('DrInputBase', () => {
       await expect(input).toHaveValue('1234');
     });
   }
+
+  test('a render between compositionend and input preserves the commit even when the parent rejects it', async ({ mount }) => {
+    const root = await mount(story, { reject: true });
+    const input = root.getByRole('textbox', { name: 'Location' });
+
+    await input.focus();
+
+    await input.evaluate(async (element: HTMLInputElement) => {
+      element.dispatchEvent(new CompositionEvent('compositionstart'));
+      element.value = 'City東';
+      element.dispatchEvent(new InputEvent('input', { data: '東', isComposing: true }));
+      await Promise.resolve();
+      element.value = 'City東京';
+      element.dispatchEvent(new CompositionEvent('compositionend', { data: '東京' }));
+      // Firefox can flush Vue's pending updates before delivering the final input.
+      await Promise.resolve();
+      element.dispatchEvent(new InputEvent('input', { data: '東京' }));
+    });
+
+    await expect(root.getByTestId('attempts')).toHaveText('["City東","City東京"]');
+    await expect(root.getByTestId('events')).toHaveText('focus compositionstart input compositionend input');
+    await expect(input).toHaveValue('City');
+    await expect(input).toBeFocused();
+  });
 
   test('a rejected composition stays editable until compositionend even without another input', async ({ mount }) => {
     const root = await mount(story, { reject: true });

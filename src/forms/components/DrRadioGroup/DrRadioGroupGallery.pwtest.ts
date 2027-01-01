@@ -119,15 +119,14 @@ test.describe('DrRadioGroupGallery', () => {
 
   test('pending synchronization uses the current collection after reordering and rapid changes', async ({ mount }) => {
     const component = await mount(story, { values: 'objects', response: 'reverse' });
-    const group = component.getByRole('radiogroup', { name: 'Values', exact: true });
+    const radios = component.getByRole('radiogroup', { name: 'Values', exact: true }).getByRole('radio');
 
-    await group.getByRole('radio').nth(1).click();
+    await radios.nth(1).click();
     await expectSelection(component, 0);
 
-    await group.evaluate((element) => {
-      const inputs = element.querySelectorAll<HTMLInputElement>('input[type="radio"]');
-      inputs.item(1).click();
-      inputs.item(0).click();
+    await radios.evaluateAll((inputs) => {
+      (inputs[1] as HTMLInputElement).click();
+      (inputs[0] as HTMLInputElement).click();
     });
 
     await expectSelection(component, 0);
