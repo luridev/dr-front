@@ -1,7 +1,7 @@
 export const publicRuntimeExports = [
   'DrFrontProvider', 'DrConfigProvider', 'DrButton', 'DrButtonBase', 'DrIconButton', 'DrOutput', 'DrMessage', 'DrProgress', 'DrToastHost', 'useDrToast',
   'DrCheckbox', 'DrCheckboxBase', 'DrControl', 'DrControlGroup', 'DrFilePickerButton',
-  'DrInput', 'DrInputBase', 'DrMaskedInput', 'DrInputDate', 'DrInputNumber', 'DrInputTime', 'DrRadioGroup', 'DrSelect', 'DrTextarea',
+  'DrInput', 'DrInputBase', 'DrAutocomplete', 'DrMaskedInput', 'DrInputDate', 'DrInputNumber', 'DrInputTime', 'DrRadioGroup', 'DrSelect', 'DrTextarea',
   'useControlsState', 'DrExpandableSection', 'DrGrid', 'DrGridItem', 'DrResizeHandle', 'DrSection',
   'DrTabPanel', 'DrTabSwitcher', 'DrModalHost', 'DrDropdown', 'DrDialog', 'useDrDialog',
   'DrListbox', 'DrGridList',
@@ -12,6 +12,7 @@ export const publicTypeExports = [
   'DrDialogProps', 'DrDialogEmits', 'DrDialogSlots',
   'DrListboxAria', 'DrListboxEmits', 'DrListboxExposed', 'DrListboxMode', 'DrListboxProps', 'DrListboxSlots',
   'DrSelectEmits', 'DrSelectExposed', 'DrSelectMode', 'DrSelectProps', 'DrSelectSlots',
+  'DrAutocompleteAria', 'DrAutocompleteEmits', 'DrAutocompleteExposed', 'DrAutocompleteProps', 'DrAutocompleteSlots',
   'DrGridListAria', 'DrGridListEmits', 'DrGridListExposed', 'DrGridListMode', 'DrGridListProps', 'DrGridListSlots',
   'DrDropdownProps', 'DrDropdownEmits', 'DrDropdownExposed', 'DrDropdownSlots', 'DrDropdownConnection',
   'DrDialogOptions', 'DrDialogButtonOptions', 'DrDialogMessageOptions', 'DrDialogConfirmOptions', 'DrDialogService',

@@ -32,6 +32,8 @@ test.describe('DrSelectGallery', () => {
       const focus = mode === 'mobile' ? list : trigger;
       const model = root.getByTestId('value-model');
 
+      await trigger.scrollIntoViewIfNeeded();
+
       for (const [key, index] of [
         ['ArrowDown', 1], ['ArrowUp', 1], ['Home', 0], ['End', 1], ['Space', 0], ['Enter', 0],
       ] as const) {
@@ -64,6 +66,8 @@ test.describe('DrSelectGallery', () => {
       const list = page.getByRole('listbox', { name: 'Values', exact: true });
       const focus = mode === 'mobile' ? list : trigger;
       const model = component.getByTestId('value-model');
+
+      await trigger.scrollIntoViewIfNeeded();
 
       for (const [response, expectedIndex, updates] of [['reject', 0, '1'], ['clone', -1, '2']] as const) {
         await component.update({ values: 'objects', response });
@@ -101,6 +105,7 @@ test.describe('DrSelectGallery', () => {
       const focus = mode === 'mobile' ? list : trigger;
       const model = component.getByTestId('value-model');
 
+      await trigger.scrollIntoViewIfNeeded();
       await trigger.press('Enter');
       await expect(focus).toBeFocused();
       await expectValueSelection(trigger, list, 0);

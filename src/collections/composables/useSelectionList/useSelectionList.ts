@@ -5,7 +5,7 @@ import { createSelection } from '@/collections/lib/createSelection/createSelecti
 import { useDrTranslation } from '@/configuration/composables/useDrTranslation/useDrTranslation';
 import { isNonBlankString } from '@/strings/lib/isNonBlankString/isNonBlankString';
 import type { Ref } from 'vue';
-import type { CollectionActions } from '@/collections/composables/useCollectionNavigation/types';
+import type { CollectionNavigationSettings } from '@/collections/composables/useCollectionNavigation/types';
 import type {
   CollectionMode, CollectionProps, CollectionRow, CollectionValue, GroupToggle,
 } from '@/collections/composables/useSelectionList/types';
@@ -15,7 +15,7 @@ export function useSelectionList<T extends CollectionValue, M extends Collection
   props: CollectionProps<T, M, G> & { selectGroups?: boolean | undefined },
   list: Readonly<Ref<HTMLElement | null>>,
   emit: (event: 'update:modelValue', value: SelectionValue<T, M>) => void,
-  actions?: CollectionActions,
+  settings: CollectionNavigationSettings = {},
 ) {
   const t = useDrTranslation();
   const uid = useId();
@@ -59,7 +59,7 @@ export function useSelectionList<T extends CollectionValue, M extends Collection
     }
   }
 
-  const navigation = useCollectionNavigation({ list, rows, connection: () => props.connection, choose, actions });
+  const navigation = useCollectionNavigation({ list, rows, connection: () => props.connection, choose, ...settings });
   const { activeId, virtual } = navigation;
 
   const attributes = computed(() => {

@@ -1,4 +1,4 @@
-import type { Ref } from 'vue';
+import type { Ref, WatchSource } from 'vue';
 import type {
   CollectionAria,
   CollectionEmits,
@@ -22,4 +22,6 @@ export type ListboxField = {
   activeIndex: Ref<number | undefined>;
   model: Readonly<Ref<unknown>>;
   rowKeys: Readonly<Ref<ReadonlyArray<string>>>;
+} | {
+  resetOn: Array<WatchSource>;
 };

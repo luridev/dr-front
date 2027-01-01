@@ -2,7 +2,7 @@ import { focusable, isFocusable } from 'tabbable';
 import { computed, nextTick, onMounted, shallowRef, watch } from 'vue';
 import { cellSelector, gridSelector } from '@/collections/components/DrGridList/composables/useGridActions/config';
 import { ensureOptionVisible } from '@/collections/lib/ensureOptionVisible/ensureOptionVisible';
-import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
+import { isComposingKey } from '@/keyboard/lib/isComposingKey/isComposingKey';
 import type { Ref } from 'vue';
 
 export function useGridActions(list: Readonly<Ref<HTMLElement | null>>, virtual: () => boolean) {

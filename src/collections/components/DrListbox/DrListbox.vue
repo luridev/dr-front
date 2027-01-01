@@ -16,18 +16,29 @@ const emit = defineEmits<DrListboxEmits<NoInfer<T>, M>>();
 const slots = defineSlots<DrListboxSlots<T, G>>();
 const list = useTemplateRef<HTMLElement>('list');
 const t = useDrTranslation();
+const parentField = inject(listboxFieldKey, undefined);
+const resetOn = parentField != null && 'resetOn' in parentField ? parentField.resetOn : undefined;
 
 const {
   activeId, attributes, caption, emptyId, focus, multiple, sections, activeRow, restoreSelection, ensureVisible,
   handleFocus, handleKeydown, handlePointermove, handleClick,
-} = useSelectionList<T, M, G>(props, list, emit);
+} = useSelectionList<T, M, G>(props, list, emit, { manual: resetOn != null });
 
-const parentField = inject(listboxFieldKey, undefined);
 // Only Single tracks the field's position. Multiple keeps its own active row on model changes.
-const field = multiple.value ? undefined : parentField;
+const field = !multiple.value && parentField != null && 'model' in parentField ? parentField : undefined;
 
 if (parentField != null) {
   provide(listboxFieldKey, undefined);
+}
+
+if (resetOn != null) {
+  watch(resetOn, () => {
+    restoreSelection();
+
+    if (list.value != null) {
+      list.value.scrollTop = 0;
+    }
+  });
 }
 
 if (field != null) {

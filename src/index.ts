@@ -18,6 +18,16 @@ export { default as DrControlGroup } from '@/forms/components/DrControlGroup/DrC
 export { default as DrFilePickerButton } from '@/forms/components/DrFilePickerButton/DrFilePickerButton.vue';
 export { default as DrInput } from '@/forms/components/DrInput/DrInput.vue';
 export { default as DrInputBase } from '@/forms/components/DrInputBase/DrInputBase.vue';
+export { default as DrAutocomplete } from '@/forms/components/DrAutocomplete/DrAutocomplete.vue';
+
+export type {
+  DrAutocompleteAria,
+  DrAutocompleteEmits,
+  DrAutocompleteExposed,
+  DrAutocompleteProps,
+  DrAutocompleteSlots,
+} from '@/forms/components/DrAutocomplete/types';
+
 export { default as DrMaskedInput } from '@/forms/components/DrMaskedInput/DrMaskedInput.vue';
 export { default as DrInputDate } from '@/forms/components/DrInputDate/DrInputDate.vue';
 export { default as DrInputNumber } from '@/forms/components/DrInputNumber/DrInputNumber.vue';

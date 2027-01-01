@@ -1,5 +1,5 @@
 import { computed, watch } from 'vue';
-import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
+import { isComposingKey } from '@/keyboard/lib/isComposingKey/isComposingKey';
 import type { Ref } from 'vue';
 import type { useDrDropdown } from '@/overlays/components/DrDropdown/composables/useDrDropdown/useDrDropdown';
 import type { DrDropdownConnection, DropdownTrigger, TriggerRefValue } from '@/overlays/components/DrDropdown/types';

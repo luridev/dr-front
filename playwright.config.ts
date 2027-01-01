@@ -20,6 +20,7 @@ const crossBrowserTests = [
   'src/forms/components/DrInput/DrInputLayout.pwtest.ts',
   'src/forms/components/DrInput/DrInputGeometry.pwtest.ts',
   'src/forms/components/DrInputBase/**/*.pwtest.ts',
+  'src/forms/components/DrAutocomplete/**/*.pwtest.ts',
   'src/forms/components/DrInputNumber/DrInputNumberControls.pwtest.ts',
   'src/forms/components/DrInputTime/DrInputTimePeriod.pwtest.ts',
   'src/forms/components/DrMaskedInput/DrMaskedInputEditing.pwtest.ts',

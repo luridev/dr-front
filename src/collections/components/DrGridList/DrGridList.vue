@@ -26,7 +26,7 @@ provide(compositeTabIndexKey, -1);
 const {
   activeId, logicalId, attributes, caption, emptyId, focus, multiple, sections,
   activate, handleFocus, handleKeydown, handlePointermove, handleClick,
-} = useSelectionList<T, M, G>(props, list, emit, actions);
+} = useSelectionList<T, M, G>(props, list, emit, { actions });
 
 function handleMousedown(event: MouseEvent) {
   if (!actions.isAction(event)) {

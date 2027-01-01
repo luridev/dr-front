@@ -2,10 +2,10 @@
 import { isFocusable, tabbable } from 'tabbable';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, provide, useTemplateRef, watch } from 'vue';
 import { compositeTabIndexKey } from '@/collections/keys';
+import { isComposingKey } from '@/keyboard/lib/isComposingKey/isComposingKey';
 import DrDropdownContent from '@/overlays/components/DrDropdown/components/DrDropdownFloating/DrDropdownContent/DrDropdownContent.vue';
 import { useFloatingPanel } from '@/overlays/composables/useFloatingPanel/useFloatingPanel';
 import { layerAncestorsKey } from '@/overlays/keys';
-import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
 import type { DrDropdownFloatingEmits, DrDropdownFloatingProps } from '@/overlays/components/DrDropdown/components/DrDropdownFloating/types';
 
 defineOptions({ inheritAttrs: false });

@@ -14,10 +14,14 @@ export type CollectionActions = {
   isAction: (event: Event) => boolean;
 };
 
-export type CollectionNavigationOptions<Row> = {
+export type CollectionNavigationSettings = {
+  actions?: CollectionActions | undefined;
+  manual?: boolean;
+};
+
+export type CollectionNavigationOptions<Row> = CollectionNavigationSettings & {
   list: Readonly<Ref<HTMLElement | null>>;
   rows: Readonly<Ref<ReadonlyArray<Row>>>;
   connection: () => DrDropdownConnection | undefined;
   choose: (row: Row) => void;
-  actions?: CollectionActions | undefined;
 };

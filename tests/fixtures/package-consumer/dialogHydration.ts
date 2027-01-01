@@ -1,5 +1,6 @@
 import { DrButtonBase, type DrButtonBaseExposed, DrConfigProvider, DrDialog, DrIconButton, DrModalHost, DrSelect, useDrDialog } from '@protoapps/dr-front';
 import { DrSettingsIcon } from '@protoapps/dr-front/icons';
+import { DrAutocomplete, type DrAutocompleteSlots } from '@protoapps/dr-front';
 import { DrDropdown, type DrDropdownSlots } from '@protoapps/dr-front';
 import { DrListbox, type DrListboxSlots } from '@protoapps/dr-front';
 import { DrGridList, type DrGridListSlots } from '@protoapps/dr-front';
@@ -37,6 +38,7 @@ export function createDialogApp() {
       const languages = ref(['English']);
       const crew = ref([1]);
       const choice = ref(0);
+      const location = ref('Lo');
       const items = [0, 1, 2] as const;
 
       return () => h(DrModalHost, { backgroundRoot: root.value }, {
@@ -54,6 +56,13 @@ export function createDialogApp() {
             items: ['English', 'French', 'German'], label: 'Hydrated languages',
             'onUpdate:modelValue': (value: string[]) => { languages.value = value; },
           }),
+          h(DrAutocomplete<string>, {
+            items: ['London', 'Oslo'], modelValue: location.value, label: 'Hydrated location',
+            itemText: String, clearable: false,
+            'onUpdate:modelValue': (value: string) => { location.value = value; },
+          }, {
+            item: ({ item }) => [h('strong', item)],
+          } satisfies DrAutocompleteSlots<string>),
           h(DrListbox<number, 'multiple', string>, {
             items, mode: 'multiple', modelValue: selected.value,
             'onUpdate:modelValue': (value: number[]) => { selected.value = value; },

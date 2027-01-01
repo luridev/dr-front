@@ -1,5 +1,5 @@
 import { computed, shallowRef } from 'vue';
-import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
+import { isComposingKey } from '@/keyboard/lib/isComposingKey/isComposingKey';
 import type { BackgroundOwnership, DocumentLayer, OverflowSnapshot } from '@/overlays/lib/documentModality/types';
 import type { OverlayReturnFocus } from '@/overlays/types';
 

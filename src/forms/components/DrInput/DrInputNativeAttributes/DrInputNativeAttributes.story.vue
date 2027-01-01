@@ -4,6 +4,7 @@ import { DrConfigProvider, DrInput, DrInputDate, DrInputNumber, DrInputTime, DrM
 import type {
   DrInputNativeAttributesField,
   DrInputNativeAttributesFocus,
+  DrInputNativeAttributesKey,
   DrInputNativeAttributesProps,
 } from '@/forms/components/DrInput/DrInputNativeAttributes/types.support';
 
@@ -20,6 +21,7 @@ const date = shallowRef<Temporal.PlainDate | null>(Temporal.PlainDate.from('2026
 const time = shallowRef<Temporal.PlainTime | null>(Temporal.PlainTime.from('13:45'));
 const focusEvents = ref<Array<DrInputNativeAttributesFocus>>([]);
 const submissions = ref<Array<string>>([]);
+const keys = ref<Array<DrInputNativeAttributesKey>>([]);
 
 const nativeAttributes = computed(() => props.overrideAttrs
   ? {
@@ -39,8 +41,27 @@ const textAttributes = computed(() => props.overrideAttrs
   : {});
 
 const focusEventsText = computed(() => JSON.stringify(focusEvents.value));
+const keyEventsText = computed(() => JSON.stringify(keys.value));
 const lastSubmission = computed(() => submissions.value.at(-1) ?? '');
 let nativeFocus: FocusEvent | undefined;
+
+function handleKeydown(event: KeyboardEvent) {
+  keys.value.push({
+    native: event.isTrusted && event.currentTarget instanceof HTMLInputElement && event.currentTarget === event.target,
+    repeat: event.repeat,
+    defaultPrevented: event.defaultPrevented,
+  });
+
+  if (props.cancelEnter && event.key === 'Enter') {
+    event.preventDefault();
+  }
+}
+
+function handlePlainUpdate(value: string) {
+  if (!props.rejectClear || value !== '') {
+    plain.value = value;
+  }
+}
 
 function handleNativeFocus(event: FocusEvent) {
   nativeFocus = event;
@@ -97,11 +118,13 @@ function handleSubmit() {
     >
       <div class="GalleryExample__grid">
         <DrInput
-          v-model="plain"
+          :model-value="plain"
           v-bind="textAttributes"
           class="DrInputNativeAttributes__plain"
           label="Plain"
+          @update:model-value="handlePlainUpdate"
           @focus="handlePlainFocus"
+          @keydown="handleKeydown"
         />
 
         <DrMaskedInput
@@ -141,6 +164,8 @@ function handleSubmit() {
       <button type="submit">Submit models</button>
 
       <p data-testid="focus-events">{{ focusEventsText }}</p>
+
+      <p data-testid="key-events">{{ keyEventsText }}</p>
 
       <p data-testid="submissions">{{ submissions.length }}</p>
 

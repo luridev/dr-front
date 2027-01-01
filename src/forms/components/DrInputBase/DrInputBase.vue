@@ -10,6 +10,7 @@ import { isPasteOverMaxLength } from '@/forms/lib/isPasteOverMaxLength/isPasteOv
 import { normalizeMaxLength } from '@/forms/lib/normalizeMaxLength/normalizeMaxLength';
 import { resolveClearButtonAriaLabel } from '@/forms/lib/resolveClearButtonAriaLabel/resolveClearButtonAriaLabel';
 import DrCloseIcon from '@/icons/components/DrCloseIcon/DrCloseIcon.generated.vue';
+import { isComposingKey } from '@/keyboard/lib/isComposingKey/isComposingKey';
 import type {
   DrInputBaseEmits,
   DrInputBaseExposed,
@@ -30,7 +31,6 @@ const emitClick = bindInputEvent('click', emit);
 const emitPointerdown = bindInputEvent('pointerdown', emit);
 const emitFocus = bindInputEvent('focus', emit);
 const emitBlur = bindInputEvent('blur', emit);
-const emitKeydown = bindInputEvent('keydown', emit);
 const emitWheel = bindInputEvent('wheel', emit);
 const emitCompositionStart = bindInputEvent('compositionstart', emit);
 
@@ -61,6 +61,14 @@ const { inputMode: editorInputMode, getInputValue } = editor;
 function handleInput(event: InputEvent): void {
   editor.handleInput?.(event);
   emit('input', event);
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Enter' && event.repeat && !isComposingKey(event)) {
+    event.preventDefault();
+  }
+
+  emit('keydown', event);
 }
 
 function handleChange() {
@@ -171,7 +179,7 @@ defineExpose<DrInputBaseExposed>({
       @focus="emitFocus"
       @blur="emitBlur"
       @paste="handlePaste"
-      @keydown="emitKeydown"
+      @keydown="handleKeydown"
       @wheel="emitWheel"
     />
 

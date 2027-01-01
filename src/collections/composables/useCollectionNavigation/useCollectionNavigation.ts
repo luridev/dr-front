@@ -1,12 +1,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { typeaheadInterval } from '@/collections/composables/useCollectionNavigation/config';
 import { ensureOptionVisible, getOptionScrollDelta } from '@/collections/lib/ensureOptionVisible/ensureOptionVisible';
-import { isComposingKey } from '@/overlays/lib/isComposingKey/isComposingKey';
+import { isComposingKey } from '@/keyboard/lib/isComposingKey/isComposingKey';
 import type { CollectionNavigationOptions, NavigationRow } from '@/collections/composables/useCollectionNavigation/types';
 import type { DrDropdownConnection } from '@/overlays/components/DrDropdown/types';
 
 export function useCollectionNavigation<Row extends NavigationRow>({
-  list, rows, connection, choose, actions,
+  list, rows, connection, choose, actions, manual = false,
 }: CollectionNavigationOptions<Row>) {
   const virtual = computed(() => connection()?.focus === 'trigger');
   const activeId = ref<string>();
@@ -25,6 +25,13 @@ export function useCollectionNavigation<Row extends NavigationRow>({
   }
 
   function startAt(entry: DrDropdownConnection['initial']) {
+    // A free-text query has no implicit selection. An explicit arrow still enters the results.
+    if (manual && entry === 'selected') {
+      activeId.value = undefined;
+
+      return;
+    }
+
     const items = enabled.value;
     const selected = items.findIndex((row) => row.selected);
 
@@ -108,6 +115,12 @@ export function useCollectionNavigation<Row extends NavigationRow>({
         break;
       case 'Enter':
       case ' ':
+        if (manual && position.value == null) {
+          connection()?.close();
+
+          return;
+        }
+
         if (position.value != null && !event.repeat) {
           const row = enabled.value[position.value];
 
