@@ -117,6 +117,22 @@ test.describe('DrListbox scrolling', () => {
     await expect(list.getByRole('option').nth(2)).toBeInViewport({ ratio: 1 });
   });
 
+  test('consecutive reorders keep the active option visible under fractional zoom', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1080, height: 900 });
+    const props = { items, value: 0 };
+    const root = await mount(story, props);
+    const list = root.getByRole('listbox');
+    const option = list.getByRole('option', { name: '0', exact: true });
+
+    await page.addStyleTag({ content: 'html { zoom: 1.25; } [role="listbox"] { zoom: 1.5; }' });
+    await list.focus();
+    await root.update({ ...props, items: [...items.slice(1, 48), 0, ...items.slice(48)] });
+    await expect(option).toBeInViewport({ ratio: 1 });
+    await root.update(props);
+    await expect(list).toHaveAttribute('aria-activedescendant', await option.getAttribute('id') ?? '');
+    await expect(option).toBeInViewport({ ratio: 1 });
+  });
+
   for (const popup of [undefined, 'panel', 'trigger']) {
     test(`reveals a filtered selection on return (${popup ?? 'standalone'})`, async ({ mount, page }) => {
       const props = { popup, items, selected: [63], limit: 1 };

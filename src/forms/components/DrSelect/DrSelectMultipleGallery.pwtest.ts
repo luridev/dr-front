@@ -3,6 +3,33 @@ import { expect, test } from '~/tests/playwright/fixtures';
 const story = 'forms/components/DrSelect/DrSelectMultipleGallery';
 
 test.describe('DrSelect multiple', () => {
+  for (const zoom of [0.75, 1, 1.25]) {
+    test(`prefix search reveals a distant time zone before selection at zoom ${zoom}`, async ({ mount, page }) => {
+      const root = await mount(story);
+      const list = page.getByRole('listbox', { name: 'Time zones' });
+      const match = list.getByRole('option', { name: /^e/i }).first();
+
+      await page.addStyleTag({ content: `html { zoom: ${zoom}; }` });
+      await root.getByRole('button', { name: 'Time zones', exact: true }).press('Enter');
+      await expect(list).toBeFocused();
+      await page.keyboard.press('Home');
+      await page.keyboard.press('e');
+      await expect(list).toHaveAttribute('aria-activedescendant', await match.getAttribute('id') ?? '');
+
+      const viewport = await list.boundingBox();
+      const option = await match.boundingBox();
+
+      if (viewport == null || option == null) {
+        throw new Error('Expected both the list and the active option to have bounds.');
+      }
+
+      expect(option.y).toBeGreaterThanOrEqual(viewport.y);
+      expect(option.y + option.height).toBeLessThanOrEqual(viewport.y + viewport.height);
+      await page.keyboard.press('Enter');
+      await expect(match).toHaveAttribute('aria-selected', 'true');
+    });
+  }
+
   for (const width of [1080, 390]) {
     test(`the list owns focus and accepts each change immediately at ${width}px`, async ({ mount, page }) => {
       await page.setViewportSize({ width, height: 800 });

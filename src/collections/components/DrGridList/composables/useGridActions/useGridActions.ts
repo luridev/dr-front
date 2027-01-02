@@ -155,7 +155,10 @@ export function useGridActions(list: Readonly<Ref<HTMLElement | null>>, virtual:
   }
 
   function contentTop(root: HTMLElement, node: HTMLElement) {
-    return node.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+    // Both elements scroll together, even when CSS zoom makes scrollTop lose a fraction of a pixel.
+    const firstSection = root.firstElementChild ?? root;
+
+    return node.getBoundingClientRect().top - firstSection.getBoundingClientRect().top;
   }
 
   function handleFocusin(event: FocusEvent) {

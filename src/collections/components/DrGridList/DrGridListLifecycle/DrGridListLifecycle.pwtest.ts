@@ -193,6 +193,30 @@ test.describe('DrGridList lifecycle', () => {
     await expect(root.getByRole('status', { name: 'Proposals' })).toHaveText('[]');
   });
 
+  test('a focused action preserves manual scroll after a grid update under nested zoom', async ({ mount, page }) => {
+    const props = { items: Array.from({ length: 64 }, (_, index) => index), actions: [0] };
+    const root = await mount(story, props);
+    const grid = root.getByRole('grid');
+    const action = grid.getByRole('button', { name: 'Details 0' });
+
+    await page.addStyleTag({ content: 'html { zoom: 1.5; } [role="grid"] { zoom: 0.5; }' });
+    await grid.focus();
+    await page.keyboard.press('F2');
+    await expect(action).toBeFocused();
+
+    const top = await grid.evaluate((element) => {
+      // The requested position falls between viewport pixels at the effective zoom.
+      element.scrollTop = 803;
+
+      return element.scrollTop;
+    });
+
+    await expect(action).not.toBeInViewport();
+    await root.update({ ...props, extraClass: 'custom' });
+    await expect(action).toBeFocused();
+    await expect(grid).toHaveJSProperty('scrollTop', top);
+  });
+
   test('editors and checkbox labels keep their native interaction and stay out of the tab order', async ({
     mount, page,
   }) => {
