@@ -22,17 +22,33 @@ test.describe('DrIconButton', () => {
     await expect(component.getByRole('status')).toHaveText('pointerdown click keydown');
   });
 
-  test('focus accepts preventScroll and a canceled Space does not activate the trigger', async ({ mount, page }) => {
+  test('focus with preventScroll leaves the document at its current position', async ({ mount, page }) => {
+    const component = await mount(eventsStory);
+    const trigger = component.getByRole('button', { name: 'Settings' });
+    const opener = component.getByRole('button', { name: 'Focus trigger' });
+
+    await page.addStyleTag({ content: '#icon-trigger { position: absolute; top: 150vh; }' });
+    await expect(trigger).not.toBeInViewport();
+    const scroll = await page.evaluate(() => window.scrollY);
+
+    // Playwright's press() focuses the opener first, which can queue a separate scroll in WebKit.
+    await opener.evaluate((button: HTMLButtonElement) => {
+      button.click();
+    });
+
+    await expect(trigger).toBeFocused();
+    await expect(trigger).not.toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+  });
+
+  test('a canceled Space does not activate the trigger', async ({ mount, page }) => {
     const component = await mount(eventsStory);
     const trigger = component.getByRole('button', { name: 'Settings' });
     const opener = component.getByRole('button', { name: 'Focus trigger' });
     const events = component.getByRole('status');
 
-    await page.addStyleTag({ content: '#icon-trigger { position: absolute; top: 150vh; }' });
-    await expect(trigger).not.toBeInViewport();
     await opener.press('Enter');
     await expect(trigger).toBeFocused();
-    await expect(trigger).not.toBeInViewport();
     await expect(events).toHaveText('focus');
 
     await page.keyboard.press('Space');
