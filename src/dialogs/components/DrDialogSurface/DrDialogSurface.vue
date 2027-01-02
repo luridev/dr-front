@@ -114,16 +114,15 @@ provide(floatingScopeKey, {
 
 <style scoped>
   .DrDialogSurface {
-    width: min(var(--dr-dialog-width, 32rem), calc(100vw - var(--dr-space-medium) * 2));
-    max-height: calc(100vh - var(--dr-space-medium) * 2);
-    max-height: calc(100dvh - var(--dr-space-medium) * 2);
+    display: grid;
+    width: var(--dr-dialog-width, 32rem);
+    min-width: 0;
     border-radius: var(--dr-border-radius-dialog);
   }
 
   .DrDialogSurface__panel {
     display: flex;
     flex-direction: column;
-    max-height: inherit;
     overflow: hidden;
     border: 1px solid var(--dr-color-border-primary);
     border-radius: var(--dr-border-radius-dialog);

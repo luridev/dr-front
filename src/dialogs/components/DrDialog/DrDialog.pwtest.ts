@@ -4,6 +4,32 @@ const lifecycle = 'dialogs/components/DrDialog/DrDialogLifecycle/DrDialogLifecyc
 const gallery = 'dialogs/components/DrDialog/DrDialogGallery';
 
 test.describe('DrDialog', () => {
+  test('a wide, tall dialog keeps its outer spacing under CSS zoom', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    const root = await mount(gallery);
+    const dialog = page.getByRole('dialog', { name: 'Activity log' });
+    const close = dialog.getByRole('button', { name: 'Close', exact: true });
+    const spacing = 12;
+    const zoom = 1.25;
+    const inset = spacing * zoom;
+
+    await page.addStyleTag({ content: `:root { zoom: ${zoom}; --dr-space-medium: ${spacing}px; }` });
+    await root.getByRole('button', { name: 'Activity log' }).click();
+    await expect(dialog).toBeVisible();
+
+    const margins = await dialog.evaluate((element) => {
+      const { left, top, right, bottom } = element.getBoundingClientRect();
+
+      return [left, top, innerWidth - right, innerHeight - bottom];
+    });
+
+    expect(margins).toStrictEqual([inset, inset, inset, inset]);
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await expect(dialog.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
+    await close.click();
+    await expect(dialog).toHaveCount(0);
+  });
+
   test('a declined request keeps its layer and reads the current mode', async ({ mount, page }) => {
     const root = await mount(lifecycle, { open: true });
     const dialog = page.getByRole('dialog', { name: 'Controlled editor' });

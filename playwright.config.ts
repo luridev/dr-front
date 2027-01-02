@@ -54,7 +54,17 @@ export default defineConfig({
   projects: [
     { name: 'components', use: { browserName: 'chromium' } },
     { name: 'firefox', testMatch: crossBrowserTests, use: { browserName: 'firefox' } },
-    { name: 'webkit', testMatch: crossBrowserTests, use: { browserName: 'webkit' } },
+    {
+      name: 'webkit',
+      testMatch: crossBrowserTests,
+      use: {
+        browserName: 'webkit',
+        // Match Safari 26.4+ for CSS zoom. WebKit on Windows and Linux defaults to hiding currentCSSZoom.
+        launchOptions: {
+          args: ['--webkit-settings={"EnableElementCurrentCSSZoom":true}'],
+        },
+      },
+    },
   ],
   webServer: {
     command: 'npm run test:e2e:serve',

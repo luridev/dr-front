@@ -3,6 +3,40 @@ import { expect, test } from '~/tests/playwright/fixtures';
 const story = 'overlays/components/DrDropdown/DrDropdownLifecycle/DrDropdownLifecycle';
 
 test.describe('DrDropdown positioning', () => {
+  test('the panel stays aligned with its anchor under root CSS zoom', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 1100, height: 780 });
+    const root = await mount(story, { width: 'anchor' });
+    const frame = root.getByTestId('anchor');
+    const panel = page.getByRole('dialog', { name: 'Details' });
+
+    await page.addStyleTag({ content: 'html { zoom: 2; }' });
+
+    await frame.evaluate((element) => {
+      Object.assign(element.style, { position: 'absolute', top: '64px', left: '40px', width: '220px' });
+    });
+
+    await root.getByRole('button', { name: 'Open panel' }).click();
+    await expect(panel).toBeVisible();
+
+    const anchor = await frame.evaluate((element) => {
+      const { left, right, bottom, height } = element.getBoundingClientRect();
+
+      return { left, right, bottom, height };
+    });
+
+    const bounds = await panel.evaluate((element) => {
+      const { left, right, top } = element.getBoundingClientRect();
+
+      return { left, right, top };
+    });
+
+    // Rounding to a CSS pixel before 2x zoom can move an edge by one viewport pixel.
+    expect(Math.abs(bounds.left - anchor.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bounds.right - anchor.right)).toBeLessThanOrEqual(1);
+    expect(bounds.top).toBeGreaterThanOrEqual(anchor.bottom);
+    expect(bounds.top - anchor.bottom).toBeLessThan(anchor.height);
+  });
+
   test('RTL, clipping, resizing the anchor and growing content', async ({ mount, page }) => {
     await page.setViewportSize({ width: 900, height: 720 });
     const root = await mount(story, { rtl: true, width: 240 });

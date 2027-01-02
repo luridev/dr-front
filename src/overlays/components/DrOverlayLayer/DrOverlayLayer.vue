@@ -110,6 +110,7 @@ const layerStyle = computed(() => ({ '--dr-overlay-layer-order': props.order }))
   }
 
   .DrOverlayLayer__contentValue {
+    display: flex;
     max-width: 100%;
     max-height: 100%;
     pointer-events: none;
