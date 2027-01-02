@@ -71,6 +71,13 @@ function handleOutside(event: Event) {
   }
 }
 
+function handleTriggerMousedown(event: MouseEvent) {
+  // Keep the open select-only trigger focused until click toggles the popup.
+  if (event.button === 0) {
+    event.preventDefault();
+  }
+}
+
 function handleTriggerFocusout(event: FocusEvent) {
   const { connection, trigger } = props.session;
 
@@ -83,6 +90,10 @@ function handleTriggerFocusout(event: FocusEvent) {
 onMounted(() => {
   const document = anchor.value.ownerDocument;
 
+  if (props.session.selectOnly) {
+    props.session.trigger.addEventListener('mousedown', handleTriggerMousedown);
+  }
+
   props.session.trigger.addEventListener('focusout', handleTriggerFocusout);
   document.addEventListener('pointerdown', handleOutside);
   document.addEventListener('focusin', handleOutside, true);
@@ -91,6 +102,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   const document = anchor.value.ownerDocument;
 
+  props.session.trigger.removeEventListener('mousedown', handleTriggerMousedown);
   props.session.trigger.removeEventListener('focusout', handleTriggerFocusout);
   document.removeEventListener('pointerdown', handleOutside);
   document.removeEventListener('focusin', handleOutside, true);

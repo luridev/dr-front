@@ -13,6 +13,7 @@ export type LifecycleProps = Partial<TestTriggerProps> & {
   initiallyOpen?: boolean;
   reject?: boolean;
   combobox?: DrDropdownProps['combobox'];
+  selectTrigger?: 'dom' | 'base' | 'custom';
   fieldsetDisabled?: boolean;
   restore?: 'fallback' | 'none' | 'opener' | 'editor' | 'unavailable';
   blocked?: boolean;

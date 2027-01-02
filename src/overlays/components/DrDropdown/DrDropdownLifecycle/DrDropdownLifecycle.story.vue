@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeMount, ref, useTemplateRef } from 'vue';
-import { DrDropdown, DrListbox } from '@/index';
+import { DrButtonBase, DrDropdown, DrListbox } from '@/index';
+import NotebookButton from '@/overlays/components/DrDropdown/DrDropdownGallery/NotebookButton/NotebookButton.story.vue';
 import TestTrigger from '@/overlays/components/DrDropdown/DrDropdownLifecycle/TestTrigger/TestTrigger.story.vue';
 import type { DrDropdownExposed } from '@/index';
 import type { LifecycleProps } from '@/overlays/components/DrDropdown/DrDropdownLifecycle/types.support';
@@ -113,9 +114,9 @@ async function rename(close?: () => void) {
         title="Details"
         @update:open="handleRequest"
       >
-        <template #trigger="{ dom }">
+        <template #trigger="{ dom, native }">
           <fieldset
-            v-if="props.combobox != null"
+            v-if="props.combobox != null && !props.removed"
             :disabled="props.fieldsetDisabled"
           >
             <input
@@ -125,8 +126,19 @@ async function rename(close?: () => void) {
               aria-label="Search"
             />
 
+            <DrButtonBase
+              v-else-if="props.selectTrigger === 'base'"
+              v-bind="native"
+            >Search</DrButtonBase>
+
+            <NotebookButton
+              v-else-if="props.selectTrigger === 'custom'"
+              v-bind="native"
+            >Search</NotebookButton>
+
             <button
               v-else
+              :key="props.version"
               v-bind="dom"
               type="button"
               :disabled="props.disabled"

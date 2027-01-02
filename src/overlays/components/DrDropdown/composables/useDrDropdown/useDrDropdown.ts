@@ -123,7 +123,8 @@ export function useDrDropdown(
   }
 
   function leave() {
-    if (session.value != null && !suspended.value) {
+    // Removing a focused trigger can fire focusout after Vue clears its ref. Let invalidation handle returnFocus.
+    if (session.value?.trigger === trigger.value && !suspended.value) {
       restoreFocus = false;
       close();
     }
@@ -179,6 +180,7 @@ export function useDrDropdown(
       ...link,
       token: handle?.layer.token ?? Symbol(),
       trigger: element,
+      selectOnly: combo.value === 'select-only',
       anchor: reference,
       direction: getComputedStyle(reference).direction === 'rtl' ? 'rtl' : 'ltr',
       modal: handle,

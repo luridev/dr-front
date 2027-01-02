@@ -134,17 +134,67 @@ test.describe('DrDropdown lifecycle', () => {
     });
   }
 
-  test('a second activation of a select-only DOM trigger requests only a close', async ({ mount, page }) => {
-    const root = await mount(story, { combobox: 'select-only' });
-    const trigger = root.getByRole('combobox');
+  for (const selectTrigger of ['dom', 'base', 'custom']) {
+    test(`a second activation of a select-only ${selectTrigger} trigger requests only a close`, async ({ mount, page }) => {
+      const root = await mount(story, { combobox: 'select-only', selectTrigger });
+      const trigger = selectTrigger === 'dom' ? root.getByRole('combobox') : root.getByRole('button', { name: 'Search' });
+      const list = page.getByRole('listbox');
+
+      await trigger.click();
+      await expect(list).toBeVisible();
+      await trigger.click();
+      await expect(root.getByTestId('requests')).toHaveText('2');
+      await expect(list).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    });
+  }
+
+  test('releasing outside the select-only trigger keeps focus and the list open', async ({ mount, page }) => {
+    const root = await mount(story, { combobox: 'select-only', selectTrigger: 'base' });
+    const trigger = root.getByRole('button', { name: 'Search' });
     const list = page.getByRole('listbox');
 
     await trigger.click();
     await expect(list).toBeVisible();
-    await trigger.click();
-    await expect(root.getByTestId('requests')).toHaveText('2');
-    await expect(list).toHaveCount(0);
+    await trigger.hover();
+    await page.mouse.down();
+    await page.mouse.move(2, 2);
+    await page.mouse.up();
     await expect(trigger).toBeFocused();
+    await expect(list).toBeVisible();
+    await expect(root.getByTestId('requests')).toHaveText('1');
+  });
+
+  for (const change of [{ removed: true }, { version: 1 }]) {
+    const action = change.removed === true ? 'removing' : 'replacing';
+
+    test(`${action} a focused select-only trigger restores focus to the fallback`, async ({ mount, page }) => {
+      const props = { combobox: 'select-only', restore: 'fallback' };
+      const root = await mount(story, props);
+      const trigger = root.getByRole('combobox');
+      const list = page.getByRole('listbox');
+
+      await trigger.press('ArrowDown');
+      await expect(list).toBeVisible();
+      await expect(trigger).toBeFocused();
+      await root.update({ ...props, ...change });
+      await expect(list).toHaveCount(0);
+      await expect(root.getByRole('button', { name: 'Show' })).toBeFocused();
+      await expect(root.getByTestId('returns')).toHaveText('[false]');
+    });
+  }
+
+  test('leaving a select-only trigger preserves external focus despite a fallback', async ({ mount, page }) => {
+    const root = await mount(story, { combobox: 'select-only', restore: 'fallback' });
+    const external = root.getByRole('button', { name: 'External' });
+    const list = page.getByRole('listbox');
+
+    await root.getByRole('combobox').press('ArrowDown');
+    await expect(list).toBeVisible();
+    await external.focus();
+    await expect(list).toHaveCount(0);
+    await expect(external).toBeFocused();
+    await expect(root.getByTestId('returns')).toHaveText('[]');
   });
 
   for (const combobox of ['select-only', 'editable']) {

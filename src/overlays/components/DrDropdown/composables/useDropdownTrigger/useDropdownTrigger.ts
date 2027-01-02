@@ -16,13 +16,6 @@ export function useDropdownTrigger(
     source.value = target;
   }
 
-  function handleMousedown(event: MouseEvent) {
-    // Keep the trigger focused until click toggles the popup. A blur would close it first.
-    if (event.button === 0 && combo.value === 'select-only' && session.value?.connection.focus === 'trigger') {
-      event.preventDefault();
-    }
-  }
-
   function handleClick(event: MouseEvent) {
     if (event.defaultPrevented || combo.value === 'editable') {
       return;
@@ -150,7 +143,6 @@ export function useDropdownTrigger(
       native: { ...handlers, aria },
       dom: {
         ...handlers,
-        onMousedown: handleMousedown,
         role: aria.role,
         'aria-haspopup': aria.ariaHasPopup,
         'aria-expanded': aria.ariaExpanded,

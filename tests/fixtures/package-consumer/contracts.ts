@@ -32,10 +32,9 @@ release();
 declare const binding: Parameters<typeof dropdown.$slots.trigger>[0];
 const triggerAria: DrInputBaseAria = binding.native.aria;
 const iconTriggerAria: DrIconButtonAria = binding.native.aria;
-binding.dom.onMousedown(new MouseEvent('mousedown'));
-// @ts-expect-error The DOM mousedown handler requires a MouseEvent.
-binding.dom.onMousedown(new KeyboardEvent('keydown'));
-// @ts-expect-error Only the DOM binding provides a mousedown handler.
+// @ts-expect-error The DOM binding does not expose a mousedown handler.
+binding.dom.onMousedown;
+// @ts-expect-error The native binding does not expose a mousedown handler.
 binding.native.onMousedown;
 // @ts-expect-error The native handler needs a keyboard event, not an arbitrary event.
 binding.native.onKeydown(new MouseEvent('click'));
