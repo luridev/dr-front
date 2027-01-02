@@ -144,20 +144,17 @@ defineExpose<DrSelectExposed>({ focus });
           :disabled="disabled"
           :modal-below="560"
         >
-          <template #trigger="{ native, open, modal }">
+          <template #trigger="{ dom, open, modal }">
             <DrSelectTrigger
               :id="field.id"
-              :ref="native.ref"
+              :dom="dom"
               :disabled="field.disabled"
               :is-placeholder="valueProps == null"
               :value-id="multiple ? valueId : undefined"
-              :aria="native.aria"
               :accessible-label="accessibleLabel"
               :labelled-by="labelledBy()"
               :invalid="field.state === 'error'"
               :described-by="describe(field.describedBy)"
-              @click="native.onClick"
-              @keydown="native.onKeydown"
             >
               <slot
                 v-if="valueProps != null"

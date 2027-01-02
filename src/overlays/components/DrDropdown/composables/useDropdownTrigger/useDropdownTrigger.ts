@@ -16,6 +16,13 @@ export function useDropdownTrigger(
     source.value = target;
   }
 
+  function handleMousedown(event: MouseEvent) {
+    // Keep the trigger focused until click toggles the popup. A blur would close it first.
+    if (event.button === 0 && combo.value === 'select-only' && session.value?.connection.focus === 'trigger') {
+      event.preventDefault();
+    }
+  }
+
   function handleClick(event: MouseEvent) {
     if (event.defaultPrevented || combo.value === 'editable') {
       return;
@@ -58,8 +65,9 @@ export function useDropdownTrigger(
       return;
     }
 
-    // A held Enter can follow focus back from a command to its menu button.
-    if (popup.value === 'menu' && event.key === 'Enter' && event.repeat) {
+    // A held Enter can click the trigger again after confirmation. A custom editor may have no combobox mode.
+    if (event.key === 'Enter' && event.repeat && combo.value !== 'editable' &&
+      trigger.value?.matches(':read-write') !== true) {
       event.preventDefault();
 
       return;
@@ -142,6 +150,7 @@ export function useDropdownTrigger(
       native: { ...handlers, aria },
       dom: {
         ...handlers,
+        onMousedown: handleMousedown,
         role: aria.role,
         'aria-haspopup': aria.ariaHasPopup,
         'aria-expanded': aria.ariaExpanded,

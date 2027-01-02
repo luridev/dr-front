@@ -371,6 +371,27 @@ test.describe('DrSelectPopup', () => {
     });
   }
 
+  for (const action of ['click', 'tap'] as const) {
+    test.describe(`desktop ${action}`, () => {
+      test.use({ hasTouch: action === 'tap' });
+
+      test('a second activation of the open Select closes it and keeps focus', async ({ mount, page }) => {
+        const root = await mount(story);
+        const trigger = root.getByRole('combobox', { name: 'Choice' });
+        const list = page.getByRole('listbox');
+
+        await trigger[action]();
+        await expect(list).toBeVisible();
+        await expect(trigger).toBeFocused();
+        await trigger[action]();
+        await expect(list).toHaveCount(0);
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(trigger).toBeFocused();
+        await expect(root.getByTestId('selection')).toHaveText('39');
+      });
+    });
+  }
+
   for (const [mode, width, action] of [
     ['desktop touch', 900, 'tap'],
     ['mobile touch', 390, 'tap'],

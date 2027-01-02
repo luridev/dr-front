@@ -165,6 +165,34 @@ test.describe('DrSelectGallery', () => {
     await expect(list).toHaveCount(0);
   });
 
+  test('holding Enter confirms a choice once and only a new press reopens the list', async ({ mount, page }) => {
+    const root = await mount(selectStoryId, { values: 'mixed' });
+    const trigger = root.getByRole('combobox', { name: 'Values', exact: true });
+    const list = page.getByRole('listbox', { name: 'Values', exact: true });
+    const model = root.getByTestId('value-model');
+
+    await trigger.click();
+    await page.keyboard.press('ArrowDown');
+    await expectValueActive(list, trigger, 1);
+    await page.keyboard.down('Enter');
+    await expect(list).toHaveCount(0);
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+
+    await expect(model).toHaveAttribute('data-updates', '1');
+    await expect(model).toHaveAttribute('data-selected-index', '1');
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).not.toHaveAttribute('aria-controls');
+    await expect(trigger).not.toHaveAttribute('aria-activedescendant');
+    await expect(list).toHaveCount(0);
+
+    await page.keyboard.press('Enter');
+    await expectValueSelection(trigger, list, 1);
+    await expect(model).toHaveAttribute('data-updates', '1');
+  });
+
   test('Select keeps numeric and string values distinct', async ({ mount, page }) => {
     await page.setViewportSize({ width: 900, height: 844 });
     const component = await mount(selectStoryId, { values: 'mixed' });

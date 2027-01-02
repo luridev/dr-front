@@ -358,6 +358,23 @@ test.describe('DrGridList lifecycle', () => {
     });
   }
 
+  test('holding Enter after focus returns from the grid leaves its button collapsed', async ({ mount, page }) => {
+    const root = await mount(story, { items, popup: 'panel', value: 0 });
+    const trigger = root.getByRole('button', { name: 'Pick' });
+    const grid = page.getByRole('grid');
+
+    await trigger.press('Enter');
+    await expect(grid).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.down('Enter');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(root.getByRole('status', { name: 'Proposals' })).toHaveText('[1]');
+    await expect(grid).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
   for (const popup of [undefined, 'panel', 'trigger']) {
     test(`unblocks the selected row offscreen and returns from its action (${popup ?? 'standalone'})`, async ({
       mount, page,

@@ -5,19 +5,9 @@ export type DrSelectTriggerProps = {
   disabled: boolean;
   isPlaceholder: boolean;
   valueId?: string | undefined;
-  aria: DropdownTrigger['native']['aria'];
+  dom: DropdownTrigger['dom'];
   accessibleLabel: string;
   labelledBy?: string | undefined;
   invalid: boolean;
   describedBy?: string | undefined;
-};
-
-export type DrSelectTriggerEmits = {
-  click: [event: MouseEvent];
-  keydown: [event: KeyboardEvent];
-};
-
-export type DrSelectTriggerExposed = {
-  readonly element: HTMLButtonElement | null;
-  focus(options?: FocusOptions): void;
 };

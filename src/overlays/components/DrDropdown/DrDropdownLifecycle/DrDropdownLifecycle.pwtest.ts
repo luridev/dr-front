@@ -134,6 +134,19 @@ test.describe('DrDropdown lifecycle', () => {
     });
   }
 
+  test('a second activation of a select-only DOM trigger requests only a close', async ({ mount, page }) => {
+    const root = await mount(story, { combobox: 'select-only' });
+    const trigger = root.getByRole('combobox');
+    const list = page.getByRole('listbox');
+
+    await trigger.click();
+    await expect(list).toBeVisible();
+    await trigger.click();
+    await expect(root.getByTestId('requests')).toHaveText('2');
+    await expect(list).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+  });
+
   for (const combobox of ['select-only', 'editable']) {
     test(`direct and inherited disabled close a focused ${combobox} and prevent reopening`, async ({ mount, page }) => {
       const props = { combobox, restore: 'fallback' };

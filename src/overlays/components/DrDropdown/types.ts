@@ -64,6 +64,7 @@ export type DropdownTrigger = Pick<DrDropdownExposed, 'show' | 'close'> & {
   modal: boolean;
   native: TriggerEvents & { aria: TriggerAria };
   dom: TriggerEvents & {
+    onMousedown: (event: MouseEvent) => void;
     role: 'combobox' | undefined;
     'aria-expanded': boolean;
     'aria-haspopup': Popup;
