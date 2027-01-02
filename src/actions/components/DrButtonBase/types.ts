@@ -6,6 +6,9 @@ export type DrButtonState = 'normal' | 'warning' | 'danger';
 export type DrButtonVariant = 'solid' | 'outline' | 'ghost';
 
 export type DrButtonAria = ActionAria & {
+  role?: 'combobox' | undefined;
+  ariaLabelledBy?: string | undefined;
+  ariaActiveDescendant?: string | undefined;
   ariaInvalid?: boolean | undefined;
 };
 

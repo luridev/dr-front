@@ -38,6 +38,7 @@ export function createDialogApp() {
       const selected = ref([0]);
       const languages = ref(['English']);
       const crew = ref([1]);
+      const priority = ref(0);
       const choice = ref(0);
       const location = ref('Lo');
       const invoked = ref('');
@@ -48,6 +49,16 @@ export function createDialogApp() {
           h(DrDropdown, { title: 'Hydrated panel', returnFocus: () => reopen.value?.element ?? null }, {
             trigger: ({ dom }) => h('button', { ...dom, type: 'button', id: 'hydrated-trigger' }, 'Open panel'),
             default: ({ close }) => h('button', { onClick: close }, 'Close panel'),
+          } satisfies DrDropdownSlots),
+          h('span', { id: 'priority-label' }, 'Priority'),
+          h(DrDropdown, { popup: 'grid', combobox: 'select-only' }, {
+            trigger: ({ native }) => h(DrButtonBase, {
+              ...native, aria: { ...native.aria, ariaLabelledBy: 'priority-label' },
+            }, () => String(priority.value)),
+            default: ({ connection }) => h(DrGridList<number>, {
+              connection, items, modelValue: priority.value, aria: { ariaLabelledBy: 'priority-label' },
+              'onUpdate:modelValue': (value: number) => { priority.value = value; },
+            }),
           } satisfies DrDropdownSlots),
           h(DrSelect<number>, {
             items, modelValue: choice.value, label: 'Hydrated choice',

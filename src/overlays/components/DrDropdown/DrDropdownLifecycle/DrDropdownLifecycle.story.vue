@@ -129,6 +129,7 @@ async function rename(close?: () => void) {
             <DrButtonBase
               v-else-if="props.selectTrigger === 'base'"
               v-bind="native"
+              :aria="{ ...native.aria, ariaLabel: 'Search' }"
             >Search</DrButtonBase>
 
             <NotebookButton
@@ -141,6 +142,7 @@ async function rename(close?: () => void) {
               :key="props.version"
               v-bind="dom"
               type="button"
+              aria-label="Search"
               :disabled="props.disabled"
             >Search</button>
           </fieldset>
@@ -160,7 +162,7 @@ async function rename(close?: () => void) {
         >
           <DrListbox
             v-if="props.combobox != null"
-            :items="options"
+            :items="props.items ?? options"
             :model-value="null"
             :connection="connection"
             :aria="{ ariaLabel: 'Results' }"

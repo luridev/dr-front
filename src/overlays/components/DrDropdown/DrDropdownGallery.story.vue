@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useId, useTemplateRef } from 'vue';
 import { DrChevronDownIcon, DrSearchIcon, DrSettingsIcon } from '@/icons';
 import {
   DrButton, DrButtonBase, DrCheckbox, DrControl, DrDialog, DrDropdown, DrIconButton,
-  DrInput, DrInputBase, DrSection, DrSelect,
+  DrInput, DrInputBase, DrListbox, DrSection, DrSelect,
 } from '@/index';
 import FolderHints from '@/overlays/components/DrDropdown/DrDropdownGallery/FolderHints/FolderHints.story.vue';
 import NotebookButton from '@/overlays/components/DrDropdown/DrDropdownGallery/NotebookButton/NotebookButton.story.vue';
@@ -23,6 +23,9 @@ const preview = ref(false);
 const apply = useTemplateRef<DrButtonBaseExposed>('apply');
 const folders = ['Field notes', 'Project ideas', 'Reading list', 'Travel notes'];
 const notebook = ref('Field notes');
+const destination = ref('Reading list');
+const destinationLabel = 'Copy destination';
+const destinationLabelId = useId();
 const folder = ref('');
 const hints = ref(false);
 const frame = useTemplateRef<HTMLElement>('frame');
@@ -302,6 +305,41 @@ function handleInput(event: InputEvent) {
         </DrDialog>
       </DrSection>
     </div>
+
+    <DrSection
+      title="Select-only trigger"
+      class="GalleryExample__panel"
+    >
+      <div class="GalleryExample__row">
+        <span :id="destinationLabelId">{{ destinationLabel }}</span>
+
+        <DrDropdown
+          popup="listbox"
+          combobox="select-only"
+          :title="destinationLabel"
+          :modal-below="560"
+        >
+          <template #trigger="{ native }">
+            <DrButtonBase
+              v-bind="native"
+              :aria="{ ...native.aria, ariaLabelledBy: destinationLabelId }"
+            >
+              {{ destination }}
+              <DrChevronDownIcon :size="16" />
+            </DrButtonBase>
+          </template>
+
+          <template #default="{ connection }">
+            <DrListbox
+              v-model="destination"
+              :items="folders"
+              :connection="connection"
+              :aria="{ ariaLabel: destinationLabel }"
+            />
+          </template>
+        </DrDropdown>
+      </div>
+    </DrSection>
 
     <DrSection
       title="Editable trigger"

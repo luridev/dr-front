@@ -31,6 +31,7 @@ const release = connection.register({ activeId: () => undefined, onKeydown: even
 release();
 declare const binding: Parameters<typeof dropdown.$slots.trigger>[0];
 const triggerAria: DrInputBaseAria = binding.native.aria;
+const buttonTriggerAria: DrButtonAria = binding.native.aria;
 const iconTriggerAria: DrIconButtonAria = binding.native.aria;
 // @ts-expect-error The DOM binding does not expose a mousedown handler.
 binding.dom.onMousedown;
@@ -50,7 +51,7 @@ const invalidTitle: DrDropdownProps = { title: 42 };
 const invalidFocus: DrDropdownProps = { returnFocus: () => 'trigger' };
 // @ts-expect-error Opening a panel takes a boolean.
 dropdown.$emit('update:open', 'true');
-void [dropdownAttrs, triggerAria, iconTriggerAria, unsupportedPopup, invalidTitle, invalidFocus];
+void [dropdownAttrs, triggerAria, buttonTriggerAria, iconTriggerAria, unsupportedPopup, invalidTitle, invalidFocus];
 const visual: InstanceType<typeof DrCheckboxBase>['$props'] = indicator;
 declare const checkbox: InstanceType<typeof DrCheckbox>;
 const partial: typeof checkbox.$props = { modelValue: false, indeterminate: true };
@@ -213,6 +214,24 @@ const invalidPressed: DrButtonAria = { ariaPressed: 'false' };
 // @ts-expect-error A tooltip is not an ARIA popup type.
 const invalidPopup: DrIconButtonAria = { ariaHasPopup: 'tooltip' };
 void [iconButtonProps, missingIconTitle, invalidExpanded, invalidPressed, invalidPopup];
+
+const comboAria: DrButtonAria = {
+  role: 'combobox', ariaLabelledBy: 'label', ariaActiveDescendant: 'option', ariaExpanded: true, ariaControls: 'list',
+};
+const comboButton: DrButtonBaseProps = { aria: comboAria };
+// @ts-expect-error Only the combobox role is supported.
+const invalidButtonRole: DrButtonAria = { role: 'listbox' };
+// @ts-expect-error An active descendant is identified by its DOM ID.
+const invalidActiveId: DrButtonAria = { ariaActiveDescendant: 1 };
+// @ts-expect-error The label reference must be a string.
+const invalidButtonLabel: DrButtonAria = { ariaLabelledBy: true };
+// @ts-expect-error Autocomplete belongs to editable triggers.
+const editableButton: DrButtonAria = { ariaAutocomplete: 'list' };
+// @ts-expect-error Icon buttons do not implement a select-only combobox.
+const iconCombo: DrIconButtonAria = { role: 'combobox' };
+// @ts-expect-error Icon buttons do not manage virtual focus.
+const iconActiveId: DrIconButtonAria = { ariaActiveDescendant: 'option' };
+void [comboButton, invalidButtonRole, invalidActiveId, invalidButtonLabel, editableButton, iconCombo, iconActiveId];
 
 declare const button: InstanceType<typeof DrButton>;
 const buttonProps: typeof button.$props = {

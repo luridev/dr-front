@@ -137,7 +137,7 @@ test.describe('DrDropdown lifecycle', () => {
   for (const selectTrigger of ['dom', 'base', 'custom']) {
     test(`a second activation of a select-only ${selectTrigger} trigger requests only a close`, async ({ mount, page }) => {
       const root = await mount(story, { combobox: 'select-only', selectTrigger });
-      const trigger = selectTrigger === 'dom' ? root.getByRole('combobox') : root.getByRole('button', { name: 'Search' });
+      const trigger = root.getByRole(selectTrigger === 'custom' ? 'button' : 'combobox', { name: 'Search' });
       const list = page.getByRole('listbox');
 
       await trigger.click();
@@ -149,9 +149,50 @@ test.describe('DrDropdown lifecycle', () => {
     });
   }
 
+  for (const selectTrigger of ['dom', 'base']) {
+    test(`select-only ${selectTrigger} links the focused combobox to the current option`, async ({ mount, page }) => {
+      const props = { combobox: 'select-only', selectTrigger };
+      const root = await mount(story, props);
+      const trigger = root.getByRole('combobox', { name: 'Search' });
+      const list = page.getByRole('listbox', { name: 'Results' });
+      const options = list.getByRole('option');
+
+      await expect(trigger).toHaveAttribute('aria-haspopup', 'listbox');
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).not.toHaveAttribute('aria-autocomplete');
+      await expect(trigger).not.toHaveAttribute('aria-controls');
+      await expect(trigger).not.toHaveAttribute('aria-activedescendant');
+
+      await trigger.press('Home');
+      await expect(list).toBeVisible();
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      await expect(list).toHaveId(/\S/);
+      await expect(trigger).toHaveAttribute('aria-controls', await list.getAttribute('id') ?? '');
+
+      const firstId = await options.first().getAttribute('id') ?? '';
+      await expect(trigger).toHaveAttribute('aria-activedescendant', firstId);
+
+      await page.keyboard.press('ArrowDown');
+      await expect(trigger).not.toHaveAttribute('aria-activedescendant', firstId);
+      await expect(trigger).toHaveAttribute('aria-activedescendant', await options.nth(1).getAttribute('id') ?? '');
+      await root.update({ ...props, items: ['Three'] });
+      await expect(options).toHaveCount(1);
+      await expect(trigger).toHaveAttribute('aria-activedescendant', await options.getAttribute('id') ?? '');
+      await expect(trigger).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(list).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      await expect(trigger).not.toHaveAttribute('aria-controls');
+      await expect(trigger).not.toHaveAttribute('aria-activedescendant');
+    });
+  }
+
   test('releasing outside the select-only trigger keeps focus and the list open', async ({ mount, page }) => {
     const root = await mount(story, { combobox: 'select-only', selectTrigger: 'base' });
-    const trigger = root.getByRole('button', { name: 'Search' });
+    const trigger = root.getByRole('combobox', { name: 'Search' });
     const list = page.getByRole('listbox');
 
     await trigger.click();

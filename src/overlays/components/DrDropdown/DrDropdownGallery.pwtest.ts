@@ -3,6 +3,31 @@ import { expect, test } from '~/tests/playwright/fixtures';
 const story = 'overlays/components/DrDropdown/DrDropdownGallery';
 
 test.describe('DrDropdown Gallery', () => {
+  test('the select-only trigger keeps its label when a mobile dialog changes the value', async ({ mount, page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const root = await mount(story);
+    const trigger = root.getByRole('combobox', { name: 'Copy destination', includeHidden: true });
+    const dialog = page.getByRole('dialog', { name: 'Copy destination' });
+    const list = dialog.getByRole('listbox', { name: 'Copy destination' });
+
+    await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    await trigger.click();
+    await expect(list).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(trigger).toHaveAttribute('aria-controls', await dialog.getAttribute('id') ?? '');
+    await expect(trigger).not.toHaveAttribute('aria-activedescendant');
+
+    const option = list.getByRole('option', { selected: false }).first();
+    const value = await option.innerText();
+    await option.click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toHaveText(value);
+    await expect(trigger).toHaveAccessibleName('Copy destination');
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).not.toHaveAttribute('aria-controls');
+  });
+
   test('an active suggestion stays linked to the editor without claiming text or IME keys', async ({ mount, page }) => {
     const root = await mount(story);
     const input = root.getByRole('combobox', { name: 'Find a notebook' });
@@ -68,7 +93,10 @@ test.describe('DrDropdown Gallery', () => {
     await expect(editor).toBeFocused();
     await editor.fill('New title');
     await page.getByRole('button', { name: 'Save' }).click();
-    await expect(root.getByRole('button', { name: 'Edit note' })).toBeFocused();
+    const edit = root.getByRole('button', { name: 'Edit note' });
+    await expect(edit).toBeFocused();
+    await expect(edit).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(edit).not.toHaveAttribute('aria-activedescendant');
     await expect(root.getByText('New title')).toBeVisible();
   });
 

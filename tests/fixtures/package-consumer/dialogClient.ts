@@ -3,7 +3,8 @@ import './dialog.css';
 import { createDialogApp } from './dialogHydration';
 
 const background = document.getElementById('hydrated-background');
-const choice = document.querySelector('[role="combobox"]');
+const choice = document.querySelector('button[role="combobox"][aria-haspopup="listbox"]');
+const priority = document.querySelector('button[role="combobox"][aria-haspopup="grid"]');
 const languages = document.querySelector('button[aria-haspopup="listbox"]:not([role])');
 const description = languages?.getAttribute('aria-describedby');
 const summary = description && document.getElementById(description);
@@ -16,6 +17,9 @@ if (actions.length === 0 || actions.some(button => button.tabIndex !== -1)) {
 createDialogApp().mount('#dialog-app');
 if (!choice?.id || document.getElementById(choice.id) !== choice) {
   throw new Error('Hydration replaced the Select or changed its server-rendered ID.');
+}
+if (!priority?.isConnected || priority.getAttribute('aria-labelledby') !== 'priority-label') {
+  throw new Error('Hydration replaced the grid trigger or lost its label.');
 }
 if (!languages?.id || document.getElementById(languages.id) !== languages ||
     !description || !summary || document.getElementById(description) !== summary ||

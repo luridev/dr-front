@@ -240,6 +240,28 @@ test.describe('DrButtonContract', () => {
     await expect(icon).not.toHaveAttribute('aria-pressed');
   });
 
+  test('combobox semantics are opt-in and preserve external descriptions and feedback', async ({ mount }) => {
+    const component = await mount(storyId);
+    const action = component.getByRole('button', { name: 'Action', exact: true });
+    const standalone = component.getByRole('button', { name: 'Standalone' });
+
+    for (const button of [action, standalone]) {
+      await expect(button).not.toHaveAttribute('role');
+      await expect(button).not.toHaveAttribute('aria-labelledby');
+      await expect(button).not.toHaveAttribute('aria-activedescendant');
+    }
+
+    await component.update({
+      aria: { role: 'combobox', ariaExpanded: false, ariaLabel: 'Action type', ariaDescribedBy: 'action-hint' },
+      message: 'Review changes',
+    });
+
+    const combo = component.getByRole('combobox', { name: 'Action type' });
+    await expect(combo).toHaveAccessibleDescription('External hint Review changes');
+    await expect(combo).toHaveAttribute('aria-expanded', 'false');
+    await expect(component.getByRole('button', { name: 'Action type' })).toHaveId('contract-icon');
+  });
+
   test('keeps focus and updates feedback as descriptions change', async ({ mount }) => {
     const aria = { ariaDescribedBy: 'action-hint' };
     const component = await mount(storyId, { aria });

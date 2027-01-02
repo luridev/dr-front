@@ -93,6 +93,10 @@ const { createDialogApp } = await import('./dialogHydration.ts');
 const dialogHtml = await renderToString(createDialogApp());
 assert.match(dialogHtml, /hydrated-background/);
 assert.match(dialogHtml, /id="hydrated-trigger"/);
+const priorityButton = dialogHtml.match(/<button\b[^>]*aria-labelledby="priority-label"[^>]*>/u)?.[0] ?? '';
+assert.match(priorityButton, / role="combobox"/u);
+assert.match(priorityButton, / aria-haspopup="grid"/u);
+assert.match(priorityButton, / aria-expanded="false"/u);
 assert.match(dialogHtml, /aria-expanded="false"/);
 assert.doesNotMatch(dialogHtml, /Close panel|<button[^>]*aria-activedescendant=/);
 // Only the clear button has a target on the server. All popup triggers are closed.
